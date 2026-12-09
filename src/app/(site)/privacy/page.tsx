@@ -6,8 +6,8 @@ export default function Page() {
   return (
     <>
       {!approved && <div className="draft-banner" role="note"><div className="wrap">DRAFT — this page has not been approved by the business and must not go live in this form.</div></div>}
-      <div className="p-head round-b"><div className="wrap"><h1 className="poster p-lg">Privacy notice</h1></div></div>
-      <section className="blk blk-cream" style={{ marginTop: 'calc(-1 * clamp(32px, 6vw, 96px))', paddingTop: 'calc(clamp(56px, 8vw, 120px) + clamp(32px, 6vw, 96px))' }}><div className="wrap">
+      <section className="pagehead"><div className="wrap"><h1 className="serif t-xl">\1</h1></div></section>
+      <section className="sec" style={{ paddingTop: 0 }}><div className="wrap">
         <div className="prose">
           <p>This page describes what the enquiry form does today. Legal wording, the data controller&rsquo;s identity and retention periods are pending approval from the business.</p>
           <h2>What we collect</h2>

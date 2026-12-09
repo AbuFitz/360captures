@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   // Search indexing stays OFF until the client verifies the canonical domain and approves launch.
   robots: process.env.LAUNCH_APPROVED === 'yes' ? undefined : { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: '#5a22d4', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#09080c', width: 'device-width', initialScale: 1 };
 
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, email: SITE.email,

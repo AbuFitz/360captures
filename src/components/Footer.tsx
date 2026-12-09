@@ -9,7 +9,7 @@ export function Footer() {
       <div className="wrap">
         <p className="foot-word" aria-hidden="true">360 Captures</p>
         <div className="foot-grid">
-          <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}><Brand /><p style={{ maxWidth: 300, opacity: .8 }}>360 video booth hire. Based in Hertfordshire, covering anywhere in the UK.</p>
+          <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}><Brand /><p className="muted" style={{ maxWidth: 300 }}>360 video booth hire. Based in Hertfordshire, covering anywhere in the UK.</p>
             <div className="social"><a href={SITE.instagram} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on Instagram"><IconInstagram /></a><a href={SITE.tiktok} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on TikTok"><IconTikTok /></a></div></div>
           <div><h2>Explore</h2><ul><li><Link href="/experience">The booth</Link></li><li><Link href="/events">Events</Link></li><li><Link href="/#packages">Packages</Link></li><li><Link href="/#faq">FAQ</Link></li></ul></div>
           <div><h2>Company</h2><ul><li><Link href="/about">About</Link></li><li><Link href="/contact">Contact</Link></li><li><Link href="/book">Book now</Link></li></ul></div>

@@ -7,3 +7,9 @@
 | Old-site video | — | Source evidence only (not published). Used for the colour scheme (black, gold, violet/magenta, gold glitter) and the client's own wording: hero line, four key features, event types, FAQ questions, package inclusions. |
 
 Wording taken from the old site is the client's own but unverified; confirm before launch. Historical prices are not published.
+
+## 3D booth (added)
+`src/components/BoothScene.tsx` is a **procedural** Three.js model (LED-rimmed platform, orbiting arm and phone, banner stand). It was built from the old-site render and written description — the client's equipment photos were not available as files, so it is NOT matched to the real equipment. Replace/refine when the photos are in the repo. A static SVG shows with reduced motion, no WebGL, or before load.
+
+## Social strip
+`SocialReel.tsx` links only to the two verified profiles. Verified from public pages (9 Dec 2026): Instagram bio "360 PhotoBooth with LED Enclosure · 4K Visuals · Custom Filters Available · Props"; TikTok bio the same wording. No post media is hotlinked or reused; approved clip covers can be added as cards.

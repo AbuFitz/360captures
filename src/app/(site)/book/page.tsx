@@ -11,7 +11,7 @@ export default async function Book({ searchParams }: { searchParams: Promise<{ p
   const initialType = ['wedding', 'corporate', 'other'].includes(sp.type ?? '') ? (sp.type as string) : '';
   return (
     <>
-      <div className="p-head round-b" style={{ paddingBottom: 'calc(clamp(48px, 7vw, 96px) + 32px)' }}><div className="wrap"><h1 className="poster p-xl">Book your <span className="hl">event</span></h1><p className="body-l">Send your details and we&rsquo;ll get back to you to discuss availability. <strong>An enquiry isn&rsquo;t a confirmed booking.</strong></p></div></div>
+      <section className="pagehead"><div className="wrap"><span className="eyebrow">Book</span><h1 className="serif t-xxl">Book your <em>event</em></h1><p className="lead">Send your details and we&rsquo;ll get back to you to discuss availability. <strong>An enquiry isn&rsquo;t a confirmed booking.</strong></p></div></section>
       <div className="wrap"><div className="paper"><EnquiryForm packages={packages} initialPackage={initialPackage} initialType={initialType} /></div></div>
     </>
   );
