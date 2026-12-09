@@ -1,5 +1,4 @@
 import pg from 'pg';
-// @ts-expect-error plain JS helper
 import { resetDatabase } from '../../scripts/db.mjs';
 
 export const TEST_URL = process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:54329/test_captures';
