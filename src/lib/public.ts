@@ -8,9 +8,9 @@ export async function getPublishedPackages(): Promise<PublicPackage[]> {
   } catch { return []; }   // site must still render (and say nothing false) if the database is unreachable
 }
 export const FAQ = [
-  { q: 'Where do you cover?', a: 'Based in Hertfordshire. Available across Watford and surrounding areas, London, Luton, Harrow, Essex and the rest of the UK. Tell us where your event is when you enquire.' },
-  { q: 'How do I book?', a: 'Choose a package and send your event details; we will contact you to confirm availability.' },
+  { q: 'Which areas do you cover in the UK?', a: 'We are based in Hertfordshire and cover anywhere in the UK, including Watford and surrounding areas, London, Luton, Harrow and Essex. Tell us where your event is when you enquire.' },
+  { q: 'Is there a limit on the number of 360 videos I can take?', a: 'Ask us — we will confirm exactly what your package includes when we talk through your event.' },
+  { q: 'Can I add my own song to the video?', a: 'Yes. Our visuals are HD with any music of your choice.' },
+  { q: 'Can I add my own brand or filters?', a: 'Custom filters are available to tailor to your event. Tell us what you have in mind.' },
   { q: 'Is my booking confirmed when I enquire?', a: 'No. An enquiry is a request, not a booking. We will confirm separately once we have agreed the details and checked availability.' },
-  { q: 'Can I customise the visuals?', a: 'Custom filters are available — ask us about options.' },
-  { q: 'What equipment is included?', a: 'We offer a 360 photo booth with LED enclosure, 4K visuals and props. Ask us to confirm your package details.' },
 ];

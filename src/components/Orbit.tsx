@@ -1,21 +1,22 @@
-/** Decorative: the 360° path around the platform, ringed in the LED colours seen on the real equipment. Not a photograph. */
+/** Decorative LED-ring turntable. Pure SVG, aria-hidden: it is a graphic, not a photograph of the client's equipment. */
 export function Orbit() {
-  const ticks = Array.from({ length: 120 }, (_, i) => { const a = (i * 3 * Math.PI) / 180, major = i % 10 === 0, r1 = major ? 452 : 462, r2 = 474; return <line key={i} x1={500 + r1 * Math.sin(a)} y1={500 - r1 * Math.cos(a)} x2={500 + r2 * Math.sin(a)} y2={500 - r2 * Math.cos(a)} strokeWidth={major ? 2.4 : 1.2} />; });
+  const leds = Array.from({ length: 36 }, (_, i) => { const a = (i * 10 * Math.PI) / 180; const hue = [262, 300, 45][i % 3]; return { x: 300 + 232 * Math.sin(a), y: 300 - 232 * Math.cos(a), hue, d: (i % 6) * 0.45 }; });
   return (
-    <div className="s-orbit" aria-hidden="true">
-      <svg viewBox="0 0 1000 1000" focusable="false">
-        <defs>
-          <linearGradient id="led" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2f6bff" /><stop offset=".3" stopColor="#a24bff" /><stop offset=".55" stopColor="#ff3d6e" /><stop offset=".8" stopColor="#ff9a2e" /><stop offset="1" stopColor="#35d07f" /></linearGradient>
-          <linearGradient id="gd" x1="0" x2="1"><stop offset="0" stopColor="#b98623" /><stop offset=".45" stopColor="#f6dc8b" /><stop offset="1" stopColor="#c99a2e" /></linearGradient>
-          <path id="circ" d="M500,500 m-392,0 a392,392 0 1,1 784,0 a392,392 0 1,1 -784,0" />
-          <filter id="glow"><feGaussianBlur stdDeviation="9" /></filter>
-        </defs>
-        <circle cx="500" cy="500" r="330" fill="none" stroke="url(#led)" strokeWidth="16" opacity=".55" filter="url(#glow)" />
-        <circle cx="500" cy="500" r="330" fill="none" stroke="url(#led)" strokeWidth="5" />
-        <circle cx="500" cy="500" r="296" fill="#0a0a0b" stroke="#2a2a31" />
-        <g className="spin" stroke="#f4d57f" opacity=".75">{ticks}</g>
-        <g className="spin2"><text fontFamily="var(--cond)" fontWeight="800" fontSize="44" letterSpacing="9" fill="none" stroke="url(#gd)" strokeWidth="1.2"><textPath href="#circ">360 PHOTO BOOTH ✦ LED ENCLOSURE ✦ 4K VISUALS ✦ CUSTOM FILTERS ✦ PROPS ✦ </textPath></text></g>
-      </svg>
-    </div>
+    <svg className="orbit" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="o-disc" cx="50%" cy="42%" r="60%"><stop offset="0" stopColor="#2a2238" /><stop offset="1" stopColor="#0b0911" /></radialGradient>
+        <linearGradient id="o-gold" x1="0" x2="1"><stop offset="0" stopColor="#a9741a" /><stop offset=".45" stopColor="#f6dd93" /><stop offset="1" stopColor="#d9a63b" /></linearGradient>
+        <radialGradient id="o-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#7a3fe0" stopOpacity=".55" /><stop offset="1" stopColor="#7a3fe0" stopOpacity="0" /></radialGradient>
+      </defs>
+      <circle cx="300" cy="300" r="290" fill="url(#o-glow)" />
+      <g className="ring2"><circle cx="300" cy="300" r="268" fill="none" stroke="url(#o-gold)" strokeWidth="1.5" strokeDasharray="2 12" strokeLinecap="round" /></g>
+      <circle cx="300" cy="300" r="250" fill="url(#o-disc)" stroke="url(#o-gold)" strokeWidth="3" />
+      <g className="ring">{leds.map((l, i) => <circle key={i} className="led" style={{ animationDelay: `${l.d}s` }} cx={l.x} cy={l.y} r="7" fill={`hsl(${l.hue} 90% 62%)`} />)}</g>
+      <circle cx="300" cy="300" r="196" fill="none" stroke="rgba(246,221,147,.35)" strokeWidth="1.5" />
+      <text x="300" y="318" textAnchor="middle" fontFamily="var(--display)" fontWeight="900" fontSize="96" letterSpacing="10" fill="url(#o-gold)">360°</text>
+      <text x="300" y="356" textAnchor="middle" fontFamily="var(--display)" fontWeight="800" fontSize="22" letterSpacing="9" fill="#e9e6ef">CAPTURES</text>
+      <path d="M300 300 C 372 232 430 196 486 120" fill="none" stroke="#d6d1e2" strokeWidth="5" strokeLinecap="round" opacity=".55" />
+      <circle cx="486" cy="120" r="11" fill="#08070b" stroke="url(#o-gold)" strokeWidth="3" />
+    </svg>
   );
 }
