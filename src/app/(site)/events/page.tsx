@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { BookButton } from '@/components/BookButton';
 import { CtaBand } from '@/components/CtaBand';
 export const metadata: Metadata = { title: 'Events we cover', description: '360 video booth hire for weddings, birthday parties, proms, graduation parties and corporate events across Hertfordshire, London and the UK.' };
 const BLOCKS = [
@@ -11,7 +11,7 @@ export default function Events() {
   return (<>
     <section className="pagehead"><div className="wrap"><span className="eyebrow">Events</span><h1 className="serif t-xxl">Whatever you&rsquo;re <em>celebrating</em></h1><p className="lead">From weddings to corporate celebrations, we create an experience guests enjoy together.</p></div></section>
     <section className="sec" style={{ paddingTop: 0 }}><div className="wrap"><div className="ev-list">
-      {BLOCKS.map((b) => <div key={b.id} id={b.id} className="ev" style={{ scrollMarginTop: 96, gridTemplateColumns: undefined }}><h3>{b.h}</h3><p className="lead" style={{ fontSize: '1.1rem' }}>{b.p}</p><Link href={`/book?type=${b.type}`} className="btn btn-gold">Enquire</Link></div>)}
+      {BLOCKS.map((b) => <div key={b.id} id={b.id} className="ev" style={{ scrollMarginTop: 96, gridTemplateColumns: undefined }}><h3>{b.h}</h3><p className="lead" style={{ fontSize: '1.1rem' }}>{b.p}</p><BookButton type={b.type}>Enquire</BookButton></div>)}
     </div></div></section>
     <CtaBand />
   </>);

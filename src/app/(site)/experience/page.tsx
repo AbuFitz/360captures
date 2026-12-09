@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { BookButton } from '@/components/BookButton';
 import { BoothViewer } from '@/components/BoothViewer';
 import { CtaBand } from '@/components/CtaBand';
 export const metadata: Metadata = { title: 'The 360 video booth', description: 'A wireless 360 video booth with LED enclosure, 4K visuals, custom filters and props, run by our on-site team across the UK.' };
@@ -15,7 +15,7 @@ const ROWS = [
 export default function Experience() {
   return (<>
     <section className="pagehead"><div className="wrap two">
-      <div><span className="eyebrow">The booth</span><h1 className="serif t-xxl">Step on. <em>Spin.</em> Share.</h1><p className="lead">Guests stand on the platform while the arm circles them, filming a smooth 360 clip they can take away.</p><div className="hero-acts"><Link href="/book" className="btn btn-gold">Book now</Link></div></div>
+      <div><span className="eyebrow">The booth</span><h1 className="serif t-xxl">Step on. <em>Spin.</em> Share.</h1><p className="lead">Guests stand on the platform while the arm circles them, filming a smooth 360 clip they can take away.</p><div className="hero-acts"><BookButton>Check your date</BookButton></div></div>
       <BoothViewer />
     </div></section>
     <section className="sec" style={{ paddingTop: 0 }}><div className="wrap">

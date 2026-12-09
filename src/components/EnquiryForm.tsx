@@ -8,7 +8,7 @@ const EMPTY = { name: '', email: '', phone: '', event_type: '', venue_name: '', 
 const dur = (m: number) => (m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hour' : 'hours'}` : `${m} minutes`);
 const money = (p: number | null) => (p == null ? 'Enquire for pricing' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100));
 
-export function EnquiryForm({ packages, initialPackage, initialType }: { packages: PublicPackage[]; initialPackage: string; initialType: string }) {
+export function EnquiryForm({ packages, initialPackage, initialType, onClose, onDone }: { packages: PublicPackage[]; initialPackage: string; initialType: string; onClose?: () => void; onDone?: () => void }) {
   const [v, setV] = useState<Fields>({ ...EMPTY, package_id: initialPackage, event_type: initialType });
   const [guestUnknown, setGuestUnknown] = useState(false);
   const [dateNotSet, setDateNotSet] = useState(false);
@@ -34,7 +34,7 @@ export function EnquiryForm({ packages, initialPackage, initialType }: { package
         body: JSON.stringify({ ...v, idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) { setRef(data.ref); setState('done'); window.scrollTo({ top: 0 }); return; }
+      if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); if (onClose) document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); else window.scrollTo({ top: 0 }); return; }
       if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); setTimeout(() => (document.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus(), 0); return; }
       setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed'); setTimeout(() => errBox.current?.focus(), 0);
     } catch {
@@ -49,7 +49,7 @@ export function EnquiryForm({ packages, initialPackage, initialType }: { package
         <p className="lede">We&rsquo;ve received your event details. Our team will be in touch to discuss availability.</p>
         <div className="notice warn"><strong>Your booking is not confirmed yet.</strong> We&rsquo;ll confirm separately once we&rsquo;ve agreed the details.</div>
         <div><div className="label">Reference</div><div className="ref">{ref}</div></div>
-        <p><Link href="/" className="tlink">Back to home</Link></p>
+        <p>{onClose ? <button type="button" className="btn btn-primary" onClick={onClose}>Close</button> : <Link href="/" className="tlink">Back to home</Link>}</p>
       </div>
     );
   }
