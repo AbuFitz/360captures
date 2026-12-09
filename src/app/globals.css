@@ -1,6 +1,7 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/onest/index.css';
 @import '@fontsource/allura/400.css';
+@import '@fontsource-variable/bricolage-grotesque/wdth.css';
 
 :root {
   --bg: #f6f7f9; --surface: #ffffff; --silver: #e9ebef; --line: #d9dce3;

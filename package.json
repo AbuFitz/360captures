@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/onest": "5.3.2",
     "@fontsource/allura": "5.3.1",
     "@fullcalendar/core": "6.1.22",
