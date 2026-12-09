@@ -24,3 +24,6 @@ Inspect exact client handles in docs/CONTENT.md. If browser access fails, ask fo
 3. Implement local DB migrations, auth, policies, enquiry endpoint, booking transactions, package admin and calendar. Use local or isolated test DB pending project credentials.
 4. Integrate owner-provided Supabase project only when authorised; configure environment variables via secure environment, never commit keys; configure notifications if verified.
 5. Run acceptance tests in CRM spec; screenshot desktop/mobile at 375/390/768/1440, check navigation, no overflow, contrast, performance, real end-to-end persistence and negative auth tests. Document setup, migrations, seed, operational handoff, release blockers. Do not claim launch ready until all gates clear.
+
+## Mandatory expanded specifications (9 Dec 2026)
+Read docs/DESIGN-SPEC.md and docs/CALENDAR-TEAM.md in full before implementation. These override conflicting earlier tentative directions (including hero video, roles, and integration scope). The supplied real equipment photos and logo are the basis for art direction; binary assets are not yet in repo and must be transferred separately. Implement staff assignments, permissions, ICS feeds, and Google/Microsoft adapters with clear configuration gates. Do not pretend integrations are live. Follow section-level and responsive QA gates.
