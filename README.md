@@ -1,0 +1,2 @@
+# 360 Captures & Events — OneSimpleSite
+Build a bespoke public website and integrated private booking CRM. Start with [CLAUDE.md](CLAUDE.md), [content and sources](docs/CONTENT.md), and [CRM architecture](docs/CRM.md). This repository is public: never commit customer data, credentials, private media or unapproved assets. Client supplied video is retained in the originating ChatGPT conversation, not bundled here. This is a planning/content handoff, not an implemented application.
