@@ -35,8 +35,10 @@ export default async function Home() {
         <div className="hero-acts"><BookButton>Check your date</BookButton><Link href="/experience" className="btn btn-line">How it works</Link></div>
         <div className="hero-tags" aria-label="Highlights"><span className="tag">LED enclosure</span><span className="tag">4K visuals</span><span className="tag">Custom filters</span><span className="tag">Props</span></div>
       </div>
-      <BoothViewer className="hero-booth" />
+      <div className="hero-booth-wrap"><svg className="spin-badge" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="sb" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs><circle cx="100" cy="100" r="98" fill="#09080c" stroke="#e8c474" strokeOpacity=".5" /><text><textPath href="#sb">360 VIDEO BOOTH HIRE • SLOW-MOTION •&nbsp;</textPath></text><text x="100" y="118" textAnchor="middle" style={{ font: '800 44px var(--serif)', letterSpacing: '-0.05em', fill: '#f4efe6' }}>360°</text></svg><BoothViewer className="hero-booth" /></div>
     </div></section>
+
+    <div className="loud" aria-hidden="true"><div className="loud-in">{[0, 1].map((k) => <div key={k} style={{ display: 'flex' }}>{['360°', 'Slow-motion', 'LED lit', '4K', 'Instant share', 'Props'].map((w) => <span key={w}>{w}</span>)}</div>)}</div></div>
 
     <section className="sec" aria-labelledby="what-h"><div className="wrap">
       <div className="sec-head"><span className="eyebrow">What is a 360 video booth?</span><h2 id="what-h" className="serif t-xl">A camera that <em>circles your guests</em></h2><p className="lead">Unlike a photo booth that takes stills, a 360 booth films a short slow-motion video from every angle — the kind of clip people actually post.</p></div>

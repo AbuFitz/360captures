@@ -2,8 +2,8 @@
 @import '@fontsource-variable/onest/index.css';
 @import '@fontsource/allura/400.css';
 @import '@fontsource-variable/bricolage-grotesque/wdth.css';
-@import '@fontsource/instrument-serif/latin-400.css';
-@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource-variable/unbounded/wght.css';
+@import '@fontsource-variable/manrope/wght.css';
 
 :root {
   --bg: #f6f7f9; --surface: #ffffff; --silver: #e9ebef; --line: #d9dce3;
@@ -12,7 +12,7 @@
   --gold: #b8923e; --night: #111317; --night-2: #1b1e24;
   --ok: #17643a; --ok-wash: #e4f4ea; --warn: #8a5300; --warn-wash: #fff1d6; --bad: #b3261e; --bad-wash: #fde8e6;
   --display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
-  --body: 'Onest Variable', 'Onest', system-ui, sans-serif;
+  --body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
   --gutter: 20px; --max: 1240px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
   --focus: 0 0 0 3px #fff, 0 0 0 5px var(--cobalt);
