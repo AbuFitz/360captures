@@ -80,7 +80,7 @@ export function Follow() {
 
 export function Closing({ title = <>Tell us the date. <em>We&rsquo;ll bring the booth.</em></> }: { title?: React.ReactNode }) {
   return (
-    <section className="sec closing"><div className="in">
+    <section className="sec closing foil round"><div className="in">
       <h2 className="d2">{title}</h2>
       <p>Date, venue and rough guest numbers is all we need to check availability. An enquiry isn&rsquo;t a confirmed booking.</p>
       <div className="acts"><BookButton>Check your date</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
@@ -109,4 +109,9 @@ export function EventPanels() {
       ))}
     </ul>
   );
+}
+
+/** Section heading: oversized outline index behind a two-line title. */
+export function Title({ n, a, b, as: Tag = 'h2' }: { n?: string; a: React.ReactNode; b?: React.ReactNode; as?: 'h1' | 'h2' }) {
+  return <header className="stitle">{n && <span className="stitle-n" aria-hidden="true">{n}</span>}<Tag className="stitle-h"><span className="s1">{a}</span>{b && <span className="s2">{b}</span>}</Tag></header>;
 }

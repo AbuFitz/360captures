@@ -1,9 +1,11 @@
 import { BookButton } from '@/components/BookButton';
-import { Hotspots } from '@/components/Hotspots';
+import { AreaMap } from '@/components/AreaMap';
+import Link from 'next/link';
+import { AREAS } from '@/lib/areas';
 import { PHOTOS } from '@/lib/photos';
 import { Bokeh } from '@/components/Bokeh';
 import { MediaReel } from '@/components/MediaReel';
-import { Closing, EventPanels, Follow, INCLUDED, Steps } from '@/components/Sections';
+import { Closing, EventPanels, Follow, INCLUDED, Steps, Title } from '@/components/Sections';
 import { FAQ, getPublishedPackages } from '@/lib/public';
 import { PRICES } from '@/lib/pricing';
 import { SITE } from '@/lib/site';
@@ -15,8 +17,11 @@ const INCLUDES = ['Props', 'Custom filters', 'Instant video sharing', 'On-site s
 
 export default async function Home() {
   const heroD = mediaExists('hero-desktop.webp') ? '/media/hero-desktop.webp' : '/media/booth-enclosure.webp';
+  const orb = mediaExists('hero-mobile.webp') ? '/media/hero-mobile.webp' : '/media/booth-platform.webp';
   const heroM = mediaExists('hero-mobile.webp') ? '/media/hero-mobile.webp' : '/media/booth-platform.webp';
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
   return (<>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
     <div className="hero-wrap"><section className="hero">
       <div className="in hero-in">
         <p className="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="8" width="13" height="10" rx="2" /><path d="m15 12 6-3v8l-6-3" /><circle cx="6" cy="5" r="2" /><circle cx="11" cy="5" r="2" /></svg>360 video booth hire</p>
@@ -36,35 +41,34 @@ export default async function Home() {
       <a className="hero-hint" href="#how"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 6 6 6 6-6M6 12l6 6 6-6" /></svg><span>Explore the experience</span></a>
     </section></div>
 
-    <section id="how" className="sec aur"><div className="in">
-      <p className="kick">How it works</p><h2 className="d2">Step on. Spin. <em>Share.</em></h2>
+    <section id="how" className="sec noir round"><div className="in">
+      <Title n="01" a="Step on." b="Spin. Share." />
       <Steps />
     </div></section>
 
-    <section className="sec fx"><Bokeh opacity={0.35} /><div className="in">
-      <p className="kick">What you get</p><h2 className="d2">The booth, the lights <em>and the team</em></h2>
-      <div className="bento">
-        <figure className="bento-img ringed"><img src={PHOTOS.platform.src} alt={PHOTOS.platform.alt} width={PHOTOS.platform.w} height={PHOTOS.platform.h} loading="lazy" decoding="async" /></figure>
-        {INCLUDED.map(([h, t], i) => <article key={h} className="tile"><span className="tile-n">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p>{t}</p></article>)}
-        <a className="tile tile-go" href="#packages"><h3>See packages</h3><p>Hire lengths and prices.</p><span className="ev-go" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span></a>
+    <section className="sec foil island wyg"><div className="in wyg-grid">
+      <div className="wyg-left">
+        <Title n="02" a="The booth, the lights" b="and the team" />
+        <div className="orb" aria-hidden="true">
+          <svg className="orb-txt" viewBox="0 0 200 200"><defs><path id="o" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0" /></defs><text><textPath href="#o">360° video booth · LED enclosure · props · custom filters · </textPath></text></svg>
+          <span className="orb-ring" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={orb} alt="" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div>
+        <ol className="wyg-list">{INCLUDED.map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ol>
+        <a className="btn btn-ink wyg-cta" href="#packages">See packages</a>
       </div>
     </div></section>
 
     <section className="sec"><div className="in">
-      <p className="kick">The set-up</p><h2 className="d2">Take a closer look <em>at the kit</em></h2>
-      <div className="hs-pair">
-        <Hotspots photo={PHOTOS.enclosure} spots={[{ x: 58, y: 40, label: 'Curved enclosure with LED strips' }, { x: 80, y: 40, label: 'Branded totem with tablet' }, { x: 20, y: 57, label: 'Props table' }, { x: 39, y: 68, label: 'Rope and posts to mark the queue' }]} />
-        <Hotspots photo={PHOTOS.platform} spots={[{ x: 24, y: 14, label: 'Ring light and phone on a pole' }, { x: 37, y: 44, label: 'Branded totem' }, { x: 40, y: 87, label: 'Platform with colour-changing LED edge' }, { x: 83, y: 74, label: 'Rope and steel posts' }]} />
-      </div>
-    </div></section>
-
-    <section className="sec"><div className="in">
-      <p className="kick">Events</p><h2 className="d2">Whatever you&rsquo;re <em>celebrating</em></h2>
+      <Title n="03" a="Whatever you&rsquo;re" b="celebrating" />
       <EventPanels />
     </div></section>
 
-    <section id="packages" className="sec aur"><div className="in">
-      <p className="kick">Packages</p><h2 className="d2">Choose your time <em>on the platform</em></h2>
+    <section id="packages" className="sec noir round"><div className="in">
+      <Title n="04" a="Choose your time" b="on the platform" />
       <div className="pks">{PRICES.map((c) => (
         <article key={c.hours} className="pk"><h3>{c.hours} hours</h3>
           <dl className="rates"><div><dt>With LED enclosure</dt><dd>£{c.led}</dd></div><div><dt>Without enclosure</dt><dd>£{c.plain}</dd></div></dl>
@@ -75,14 +79,24 @@ export default async function Home() {
       <p className="fine">We&rsquo;ll confirm availability for your date when you enquire.</p>
     </div></section>
 
-    <section id="moments" className="sec aur"><div className="in">
-      <p className="kick">Real events, real clips</p><h2 className="d2">Always <em>on the move</em></h2>
+    <section id="moments" className="sec"><div className="in">
+      <Title n="05" a="Always" b="on the move" />
       <MediaReel />
       <div style={{ height: 48 }} /><Follow />
     </div></section>
 
+    <section className="sec noir round"><div className="in areasplit">
+      <div>
+        <Title n="06" a="Where" b="we work" />
+        <p className="lead">Based in Hertfordshire and covering Watford, London, Luton, Harrow, Essex and the rest of the UK.</p>
+        <ul className="chips" style={{ marginTop: 24 }}>{AREAS.map((x) => <li key={x.slug}><Link href={`/areas/${x.slug}`}>{x.name}</Link></li>)}</ul>
+        <p className="fine"><Link className="tlink" href="/areas">All areas we cover</Link></p>
+      </div>
+      <AreaMap pins={AREAS.map((x) => ({ name: x.name, lat: x.lat, lng: x.lng, href: `/areas/${x.slug}` }))} center={[51.7, -0.1]} zoom={9} />
+    </div></section>
+
     <section id="faq" className="sec"><div className="in faq-wrap">
-      <div className="faq-head"><p className="kick">Questions</p><h2 className="d2">Good to <em>know</em></h2><p className="lead">Something we haven&rsquo;t covered? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></div>
+      <div className="faq-head"><Title n="07" a="Good to" b="know" /><p className="lead">Something we haven&rsquo;t covered? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></div>
       <div className="faq">{FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
     </div></section>
 

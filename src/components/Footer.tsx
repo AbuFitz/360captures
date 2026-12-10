@@ -9,7 +9,7 @@ export function Footer() {
     <footer className="foot">
       <div className="in foot-grid">
         <div className="foot-brand"><Brand size={96} /><p>360 video booth hire for events. Based in Hertfordshire, covering London and the UK.</p></div>
-        <nav aria-label="Footer"><h2>Site</h2>{SITE.nav.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}<BookButton className="flink">Check your date</BookButton></nav>
+        <nav aria-label="Footer"><h2>Site</h2>{SITE.nav.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}<Link href="/areas">Areas</Link><BookButton className="flink">Check your date</BookButton></nav>
         <div><h2>Say hello</h2><a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <div className="soc"><a href={SITE.instagram} rel="noopener noreferrer" target="_blank" aria-label="Instagram"><IconInstagram /></a><a href={SITE.tiktok} rel="noopener noreferrer" target="_blank" aria-label="TikTok"><IconTikTok /></a><a href={SITE.facebook} rel="noopener noreferrer" target="_blank" aria-label="Facebook"><IconFacebook /></a></div></div>
       </div>

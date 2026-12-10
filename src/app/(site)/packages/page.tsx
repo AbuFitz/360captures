@@ -9,7 +9,7 @@ const INCLUDES = ['Props', 'Custom filters', 'Instant video sharing', 'On-site s
 export default async function Packages() {
   return (<>
     <PageHead kicker="Packages" title={<>Pick your time <em>on the platform</em></>} lead="Choose how long you want the booth. We’ll confirm availability for your date when you enquire." />
-    <section className="sec aur"><div className="in">
+    <section className="sec noir round"><div className="in">
       <div className="pks">{PRICES.map((c) => (
         <article key={c.hours} className="pk"><h3>{c.hours} hours</h3>
           <dl className="rates"><div><dt>With LED enclosure</dt><dd>£{c.led}</dd></div><div><dt>Without enclosure</dt><dd>£{c.plain}</dd></div></dl>

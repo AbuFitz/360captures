@@ -26,12 +26,12 @@ function Video({ id }: { id: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const el = box.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '0px 300px' });
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '0px 1000px' });
     io.observe(el); return () => io.disconnect();
   }, []);
   return (
     <li ref={box} className="rl tt">
-      {on && <iframe title="TikTok video from 360 Captures & Events" src={`https://www.tiktok.com/player/v1/${id}?autoplay=1&muted=1&loop=1&controls=0&description=0&music_info=0&rel=0&native_context_menu=0`} allow="autoplay; fullscreen; picture-in-picture" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />}
+      {on && <iframe onLoad={(e) => e.currentTarget.classList.add('ready')} title="TikTok video from 360 Captures & Events" src={`https://www.tiktok.com/player/v1/${id}?autoplay=1&muted=1&loop=1&controls=0&description=0&music_info=0&rel=0&native_context_menu=0`} allow="autoplay; fullscreen; picture-in-picture" loading="eager" referrerPolicy="strict-origin-when-cross-origin" />}
       <a className="tt-link" href={`${SITE.tiktok}/video/${id}`} target="_blank" rel="noopener noreferrer">Watch on TikTok</a>
     </li>
   );

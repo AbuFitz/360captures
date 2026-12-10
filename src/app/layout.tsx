@@ -20,6 +20,7 @@ const jsonLd = {
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB">
+      <head><link rel="preconnect" href="https://www.tiktok.com" /><link rel="dns-prefetch" href="https://www.tiktok.com" /><link rel="preconnect" href="https://tile.openstreetmap.org" /></head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
