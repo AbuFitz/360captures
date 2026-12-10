@@ -1,4 +1,5 @@
 import { Balloon } from './Balloon';
+import { ClosingBalloon } from './ClosingBalloon';
 import Link from 'next/link';
 import { BookButton } from './BookButton';
 import { EVENT_PAGES } from '@/lib/events';
@@ -81,7 +82,7 @@ export function Follow() {
 
 export function Closing({ title = <>Tell us the date. <em>We&rsquo;ll bring the booth.</em></> }: { title?: React.ReactNode }) {
   return (
-    <section className="sec closing foil round"><div className="in">
+    <section className="sec closing foil round closing-sculpted"><ClosingBalloon /><div className="in">
       <h2 className="d2">{title}</h2>
       <p>Date, venue and rough guest numbers is all we need to check availability. An enquiry isn&rsquo;t a confirmed booking.</p>
       <div className="acts"><BookButton>Check your date</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
