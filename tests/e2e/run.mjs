@@ -25,10 +25,10 @@ try {
   const pub = await mk(390, 844);
   await pub.p.goto(`${BASE}/book?package=${pkg}&type=wedding`);
   assert.match(await pub.p.textContent('.summary'), /E2E test package/); ok('package selection carries into enquiry summary');
-  await pub.p.click('button[type=submit]');
+  await pub.p.click('button:has-text("Next")'); await pub.p.click('button:has-text("Next")'); await pub.p.click('button[type=submit]');
   await pub.p.waitForSelector('text=Please fix the highlighted fields'); ok('validation errors shown, nothing saved');
   assert.equal((await db.query('select count(*)::int n from app.enquiries')).rows[0].n, 0);
-  await pub.p.fill('#venue_name', 'The Old Barn'); await pub.p.check('label.check:has-text("Date not set yet") input'); await pub.p.check('label.check:has-text("Not sure yet") input');
+  await pub.p.fill('#venue_name', 'The Old Barn'); await pub.p.check('label.check:has-text("Date not set yet") input'); await pub.p.click('button:has-text("Next")'); await pub.p.check('label.check:has-text("Not sure yet") input'); await pub.p.click('button:has-text("Next")');
   await pub.p.fill('#name', 'Pat Customer'); await pub.p.fill('#email', 'pat@example.test'); await pub.p.fill('#phone', '07123 456789');
   // simulate a server failure first → input preserved, retry succeeds, no duplicate
   let failOnce = true;

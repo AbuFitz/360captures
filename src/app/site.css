@@ -240,3 +240,11 @@ body.menu-open { overflow: hidden; }
 @keyframes slide { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .spin-badge, .loud-in { animation: none; } .loud-in { flex-wrap: wrap; width: auto; } }
 .ev .btn { justify-self: start; }
+
+.rc-fb { background: radial-gradient(100% 80% at 100% 0, #1877f2aa, transparent 60%), linear-gradient(160deg, #0f1b3d, #09080c); }
+.stepper { list-style: none; margin: 0 0 22px; padding: 0; display: flex; gap: 8px; }
+.stepper li { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .875rem; color: #6b5f7c; padding-top: 10px; border-top: 3px solid #d9cfba; }
+.stepper li span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #d9cfba; color: #17111f; font-size: .8rem; }
+.stepper li[aria-current="step"], .stepper li.done { color: #17111f; border-top-color: #17111f; } .stepper li[aria-current="step"] span, .stepper li.done span { background: #17111f; color: #f6f1e8; }
+.stepbox[hidden], .sheet [hidden] { display: none !important; }
+.sheet .form .btn { width: 100%; }

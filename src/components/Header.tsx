@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { IconInstagram, IconTikTok } from './Icons';
+import { IconFacebook, IconInstagram, IconTikTok } from './Icons';
 import { SITE } from '@/lib/site';
 import { useBooking } from './BookingProvider';
 
@@ -33,7 +33,7 @@ export function Header({ brand, drawerBrand }: { brand: React.ReactNode; drawerB
             <button type="button" className="p-sheet-book" onClick={() => { close(); book(); }}>Book now</button>
           </nav>
           <div className="p-sheet-foot"><a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <div className="social"><a href={SITE.instagram} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on Instagram"><IconInstagram /></a><a href={SITE.tiktok} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on TikTok"><IconTikTok /></a></div></div>
+            <div className="social"><a href={SITE.instagram} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on Instagram"><IconInstagram /></a><a href={SITE.tiktok} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on TikTok"><IconTikTok /></a><a href={SITE.facebook} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on Facebook"><IconFacebook /></a></div></div>
         </div>
       </dialog>
     </header>

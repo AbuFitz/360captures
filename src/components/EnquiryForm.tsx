@@ -16,6 +16,8 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
   const [state, setState] = useState<'idle' | 'submitting' | 'failed' | 'done'>('idle');
   const [formError, setFormError] = useState('');
   const [ref, setRef] = useState('');
+  const [step, setStep] = useState(1);
+  const STEP_OF: Record<string, number> = { package_id: 1, event_type: 1, venue_name: 1, venue_postcode: 1, preferred_date: 1, preferred_start: 1, guest_count: 2, message: 2, name: 3, email: 3, phone: 3 };
   const key = useRef<string>('');
   const lock = useRef(false);                       // blocks accidental double submit before React re-renders
   const errBox = useRef<HTMLDivElement>(null);
@@ -26,6 +28,7 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (step < 3) { setStep((n) => n + 1); return; }
     if (lock.current) return;
     lock.current = true; setState('submitting'); setFormError('');
     try {
@@ -35,7 +38,7 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); if (onClose) document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); else window.scrollTo({ top: 0 }); return; }
-      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); setTimeout(() => (document.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus(), 0); return; }
+      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); setStep(Math.min(...Object.keys(data.fields).map((k) => STEP_OF[k] ?? 3))); setTimeout(() => (document.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus(), 0); return; }
       setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed'); setTimeout(() => errBox.current?.focus(), 0);
     } catch {
       setFormError('We couldn’t reach the server. Check your connection and try again — nothing was sent.'); setState('failed'); setTimeout(() => errBox.current?.focus(), 0);
@@ -63,6 +66,9 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
         {state === 'failed' && <div className="notice bad" role="alert" tabIndex={-1} ref={errBox}><strong>Your enquiry wasn&rsquo;t sent.</strong> {formError} Your answers are still here — use <em>Send enquiry</em> to retry.</div>}
         {Object.keys(errors).length > 0 && <div className="notice bad" role="alert">Please fix the highlighted fields.</div>}
 
+        <ol className="stepper" aria-label="Progress">{['Event', 'Details', 'You'].map((l, i) => <li key={l} aria-current={step === i + 1 ? 'step' : undefined} className={step > i + 1 ? 'done' : ''}><span>{i + 1}</span>{l}</li>)}</ol>
+
+        <div hidden={step !== 1} className="stepbox">
         {packages.length > 0 && (
           <fieldset>
             <legend>Hire package</legend>
@@ -95,10 +101,19 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
             <div className="field"><label htmlFor="preferred_date">Event date</label><input id="preferred_date" type="date" disabled={dateNotSet} value={dateNotSet ? '' : v.preferred_date} onChange={set('preferred_date')} {...f('preferred_date')} /><label className="check"><input type="checkbox" checked={dateNotSet} onChange={(e) => setDateNotSet(e.target.checked)} />Date not set yet</label><E k="preferred_date" /></div>
             <div className="field"><label htmlFor="preferred_start">Preferred start time <span className="muted">(optional)</span></label><input id="preferred_start" type="time" value={v.preferred_start} onChange={set('preferred_start')} {...f('preferred_start')} /></div>
           </div>
+        </fieldset>
+        </div>
+
+        <div hidden={step !== 2} className="stepbox">
+        <fieldset>
+          <legend>A little more</legend>
           <div className="field" style={{ maxWidth: 320 }}><label htmlFor="guest_count">Number of guests</label><input id="guest_count" type="number" inputMode="numeric" min={1} disabled={guestUnknown} value={guestUnknown ? '' : v.guest_count} onChange={set('guest_count')} {...f('guest_count')} /><label className="check"><input type="checkbox" checked={guestUnknown} onChange={(e) => setGuestUnknown(e.target.checked)} />Not sure yet</label><E k="guest_count" /></div>
           <div className="field"><label htmlFor="message">Anything else we should know? <span className="muted">(optional)</span></label><textarea id="message" value={v.message} onChange={set('message')} maxLength={2000} /></div>
         </fieldset>
 
+        </div>
+
+        <div hidden={step !== 3} className="stepbox">
         <fieldset>
           <legend>Your details</legend>
           <div className="field"><label htmlFor="name">Full name</label><input id="name" type="text" autoComplete="name" value={v.name} onChange={set('name')} {...f('name')} /><E k="name" /></div>
@@ -108,9 +123,12 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
           </div>
           <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
         </fieldset>
+        </div>
 
         <div style={{ display: 'grid', gap: 14 }}>
-          <button type="submit" className="btn btn-primary" disabled={busy} aria-disabled={busy} style={{ justifySelf: 'start', minWidth: 200 }}>
+          {step < 3 && <button type="button" className="btn btn-primary" onClick={() => setStep((n) => n + 1)}>Next</button>}
+          {step > 1 && <button type="button" className="btn btn-ghost" onClick={() => setStep((n) => n - 1)}>Back</button>}
+          <button type="submit" hidden={step !== 3} className="btn btn-primary" disabled={busy} aria-disabled={busy} style={{ justifySelf: 'start', minWidth: 200 }}>
             {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : state === 'failed' ? 'Send enquiry again' : 'Send enquiry'}
           </button>
           <p className="small muted">This sends an enquiry — it doesn&rsquo;t confirm a booking. We&rsquo;ll use your details only to reply about your event. See our <Link className="tlink" href="/privacy">privacy notice</Link>.</p>

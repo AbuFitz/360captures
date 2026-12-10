@@ -15,7 +15,7 @@ export const viewport: Viewport = { themeColor: '#09080c', width: 'device-width'
 
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, email: SITE.email,
-  sameAs: [SITE.instagram, SITE.tiktok], areaServed: ['Watford', 'London', 'Luton', 'Harrow', 'Essex', 'United Kingdom'],
+  sameAs: [SITE.instagram, SITE.tiktok, SITE.facebook], areaServed: ['Watford', 'London', 'Luton', 'Harrow', 'Essex', 'United Kingdom'],
 };
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
