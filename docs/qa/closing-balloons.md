@@ -1,45 +1,20 @@
-# Interactive foil balloons — booking CTA
+# Generated foil balloon images
 
-Scope: `ClosingBalloon`, its lazy scene, the existing closing-section CSS, original meshes and their build/QA tools. Booking logic and all other sections are unchanged.
+The user changed direction from interactive 3D to generated image cutouts. The booking CTA and every existing faux-3D number now use a matching family of generated champagne-gold foil images. No booking logic, copy, other section designs or real equipment/guest photos were changed.
 
-## Research and choice
+## Assets
 
-- [Birthday Balloons numbers by imaginibus](https://sketchfab.com/3d-models/birthday-balloons-numbers-16632cdfe1054f1bb2b4b9124417f093): downloadable CC Attribution set, listed at 577,300 triangles. Considered, not downloaded or used. A matching degree and more control over web geometry were needed.
-- [Blender cloth pressure](https://docs.blender.org/manual/en/latest/physics/cloth/settings/physical_properties.html) and [pinning](https://docs.blender.org/manual/en/latest/physics/cloth/settings/shape.html): researched inflation against fixed seams. A deterministic implicit pressure envelope is easier to regenerate and optimise for this small fixed character set than shipping a cloth solver.
-- [Three.js MeshPhysicalMaterial](https://threejs.org/docs/pages/MeshPhysicalMaterial.html): metallic PBR with an environment map, modest clearcoat and ACES tone mapping. Reflections come from a real PMREM-filtered studio scene with bright softboxes and dark reflection cards. No runtime HDR downloads.
-- [R3F performance](https://r3f.docs.pmnd.rs/advanced/scaling-performance): demand rendering, bounded pixel ratio, geometry/material reuse and visibility-based scheduling.
+`public/media/balloons/360-gold-{800,1600}.webp` is a generated 360° balloon group with a raised degree symbol. The smaller variant is selected below 900px; the larger is used on desktop. Both have genuine alpha, including the holes, and no strings. The generated group sits behind the existing booking writing with the same responsive composition and text veil.
 
-No third-party models, fonts, SVGs or generated illustrations are used in the new artwork. The meshes and procedural modelling scripts are original. Three.js, R3F, glTF Transform and Meshoptimizer use MIT licences; Blender is an offline modelling/export tool, not a runtime dependency.
+`public/media/balloons/digit-{0..7}.webp` are individually generated matching cutouts at 320px high. These replace both the section labels 01–07 and the three step numbers. `Balloon` composes digit images with a shared accessible label. Images have explicit dimensions, native lazy loading and asynchronous decoding. The combined eight digits are about 214 KiB; the CTA image is about 123 KiB for phones and 390 KiB for desktop.
 
-## Geometry and rendering
+The images are decorative AI-generated artwork, not photographs of a client's actual balloons or events. They were created with the built-in image generator, using the new 360° artwork as the material reference for the digits. Generation prompts are in `balloon-image-prompts.json`. Original PNGs were generated in the task workspace and retained by the image service; the production WebPs are tracked here. The first number 1 was followed by a background-extraction edit before use. Alpha and final browser rendering were checked.
 
-Each character is a closed 3D inflated envelope built around original curves. The 6 is one continuous joined envelope. Fine displaced puckers taper into taut faces; raised welded edges are actual geometry. Blender smooths/decimates and exports four independent meshes. Meshoptimizer quantizes/compresses the GLB. Approximately 172,500 triangles total, four draw calls per scene frame, 684 KiB for the model. The degree has its own size, transform, hit target and spring.
+The obsolete SVG balloon geometry/filter, WebGL scene, GLB, still-render fallback, modelling scripts, Three.js/R3F runtime dependencies and mesh build dependencies have been removed. Artwork renders in server HTML and works without JavaScript or WebGL. Reduced motion requires no special graphics path because these images are static.
 
-Quantization's per-node matrices are baked into **float** positions after loading. Applying these matrices directly to normalized Int16 attributes corrupts the geometry. This was caught and fixed during screenshot QA.
+## Asset processing
 
-Spring physics uses small bounded integration steps. Mouse movement pulls the hit character; click/touch gives that character a buoyant impulse. Touch uses `pan-y`, preserving normal page scrolling. Copy stays above the art, and booking links retain pointer access. Desktop places the sculpture behind the copy with a full-height soft veil. Phones/tablets use a lower artboard to preserve reading and button access.
-
-The scene module/GLB load only as the section approaches. Pixel ratio is capped at 1.5. The scene requests at most 30 frames/s while visible; no continuous rendering offscreen, in a hidden tab or with reduced motion. Reduced motion renders the real geometry once without floating or responses to pointer input.
-
-The transparent WebP is a still capture of the **same actual WebGL scene**. It is used during loading, without JavaScript/WebGL, after context loss, or after a scene/model failure. It does not replace the interactive scene on supported browsers. Error boundaries contain graphics failures within the decoration.
-
-## Regenerate assets
-
-From the repository root, with Blender 4.3+ and a Python environment containing numpy, scipy, scikit-image and Pillow:
-
-```sh
-python scripts/balloons/generate.py
-blender -b -t 2 -P scripts/balloons/export.py
-node scripts/balloons/pack.mjs
-npm run build
-node scripts/balloons/render-fallback.mjs
-python - <<'PY'
-from PIL import Image
-Image.open('/tmp/360-foil-fallback.png').save('public/media/balloons/360-foil-fallback.webp', quality=90, method=6)
-PY
-```
-
-The renderer requires Playwright Chromium (`npx playwright install chromium`), or `CHROMIUM` pointing to an installed binary. `CHROMIUM_ARGS` optionally accepts a JSON array of launch arguments. Model sources, seams, lighting and materials are all included in this repository.
+`node scripts/balloons/prepare-images.mjs /path/to/manifest.json` uses Sharp (installed with Next.js) to trim transparent padding, resize and encode generated PNGs, preserving alpha. A manifest is an array of `{ "name": "360" | "0" ... "7", "path": "/absolute/source.png" }`. It creates the production assets and their dimension metadata. This is image encoding only; artwork and background extraction are performed by the image generator.
 
 ## Verification
 
@@ -49,15 +24,6 @@ npm run build
 node tests/e2e/closing-balloon.mjs
 ```
 
-Browser QA runs against a production Next server without a database or enquiry submission. Screenshots go to `/tmp/360-balloon-qa` by default (`BALLOON_SHOTS` overrides this). It checks:
+The browser script uses Playwright Chromium. It supports `CHROMIUM` for an installed binary and `CHROMIUM_ARGS` for a JSON array of optional launch arguments. Screenshots go to `/tmp/360-balloon-images-qa` (`BALLOON_SHOTS` overrides this).
 
-- Deferred canvas creation and actual WebGL rendering.
-- Reduced-motion stillness by counting real GPU draws.
-- Independent raycasts and spring impulses for 3, 6, 0 and degree, observing real GPU model matrices.
-- Offscreen and hidden-tab suspension (one already queued frame may finish).
-- Desktop at 1440, phones at 375/390 and tablet at 768; no horizontal overflow.
-- Touch input and access to the existing booking dialog.
-- WebGL-unavailable, context-loss, failed-model and JavaScript-disabled fallback paths.
-- No unexpected page exceptions.
-
-Executed in headless Chromium with software WebGL (SwiftShader). Screenshots were inspected and the mask, mesh transforms, reflection finish and crease density refined. Real phone hardware and other browser engines have not been tested. Database/CRM tests are outside this isolated visual change.
+Checks cover all seven section labels and all three step images, complete image loading, no residual SVG filters or WebGL setup, responsive source selection and no overflow at 375/390/768/1440, the email link, booking dialog, touch access and JavaScript-disabled rendering. Screenshots of the step section and closing CTA were inspected. Tests run against a production build in headless Chromium; mobile checks are emulation, not physical phone testing. No enquiry is submitted and the database/CRM is outside this change.
