@@ -1,6 +1,8 @@
 import { BookButton } from '@/components/BookButton';
 import { Gallery } from '@/components/Gallery';
 import { PHOTOS } from '@/lib/photos';
+import { Bokeh } from '@/components/Bokeh';
+import { TikTokStrip } from '@/components/TikTokStrip';
 import { Closing, EventRows, Follow, Included, Moments, Steps } from '@/components/Sections';
 import { FAQ, getPublishedPackages } from '@/lib/public';
 import { duration, gbp } from '@/lib/format';
@@ -15,6 +17,7 @@ export default async function Home() {
     : [{ id: '', name: '4 hours', price: 'Enquire for pricing', note: 'Choose with or without the LED enclosure.' }, { id: '', name: '6 hours', price: 'Enquire for pricing', note: 'Choose with or without the LED enclosure.' }];
   return (<>
     <section className="hero">
+      <Bokeh />
       <picture>
         <source media="(min-width: 760px)" srcSet="/media/booth-enclosure.webp" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -28,12 +31,14 @@ export default async function Home() {
       </div>
     </section>
 
+    <div className="band" aria-hidden="true"><div className="band-in">{[0, 1].map((k) => <div key={k} style={{ display: 'flex' }}>{['360° video booth', 'Slow-motion', 'LED lit', '4K', 'Instant sharing', 'Props'].map((w) => <span key={w}>{w}</span>)}</div>)}</div></div>
+
     <section id="how" className="sec light"><div className="in split">
       <div><p className="kick">How it works</p><h2 className="d2">Step on. Spin. <em>Share.</em></h2><Steps /></div>
       <figure className="side"><img src={PHOTOS.platform.src} alt={PHOTOS.platform.alt} width={PHOTOS.platform.w} height={PHOTOS.platform.h} loading="lazy" decoding="async" /></figure>
     </div></section>
 
-    <section className="sec"><div className="in">
+    <section className="sec fx"><Bokeh opacity={0.4} /><div className="glow" style={{ right: '-10%', top: '10%' }} /><div className="in">
       <p className="kick">What you get</p><h2 className="d2">The booth, the lights <em>and the team</em></h2>
       <Included />
     </div></section>
@@ -55,9 +60,10 @@ export default async function Home() {
       <p className="fine">We&rsquo;ll confirm hours and pricing for your date when you enquire.</p>
     </div></section>
 
-    <section className="sec"><div className="in">
-      <p className="kick">From our feeds</p><h2 className="d2">See it <em>in action</em></h2>
-      <Moments />
+    <section className="sec fx"><div className="glow" style={{ left: '-15%', top: '0' }} /><div className="in">
+      <p className="kick">Live from our TikTok</p><h2 className="d2">See it <em>in action</em></h2>
+      <TikTokStrip />
+      <div style={{ height: 40 }} /><Moments />
       <div style={{ height: 48 }} /><Follow />
     </div></section>
 

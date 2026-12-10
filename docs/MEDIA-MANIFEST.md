@@ -33,3 +33,7 @@ Deliberately not used: covers with guests' names in overlays, a street shot, and
 - Facebook flyer lists event types: weddings, birthday parties, corporate events, graduation parties, prom parties.
 - Facebook location says London; old site says Hertfordshire. Needs confirming.
 - Client to confirm guests in the social clips are happy for those covers to appear on the site.
+
+## Licensed atmosphere
+- `public/media/gold-bokeh.mp4` (+ `-poster.jpg`): "Glowing golden bokeh particles background" by Chandresh Uike, Pexels (https://www.pexels.com/video/glowing-golden-bokeh-particles-background-34645311/). Pexels Licence: free for commercial use, no attribution required. Trimmed to 10 s, 960 px wide, audio removed. Used only as abstract background texture, never as footage of the client's events.
+- TikTok videos are shown through TikTok's official player (`tiktok.com/player/v1/<id>`, from the oEmbed endpoint), so they play from TikTok with attribution and are not copied. IDs: 7414179705043062049, 7360786170327960865, 7357296688387656993, 7324836965378034977, 7309746676791594272, 7281375680980356384.
