@@ -38,11 +38,10 @@ function Video({ id }: { id: string }) {
 }
 
 export function MediaReel() {
-  const [paused, setPaused] = useState(false);
   const list = (dup: boolean) => ITEMS.map((it, i) => it.k === 'v'
     ? <Video key={`${dup}v${it.id}`} id={it.id} />
     : (
-      <li key={`${dup}p${it.src}`} className={`rl ph ${i % 2 ? 'tall' : ''}`}>
+      <li key={`${dup}p${it.src}`} className={`rl rph ${i % 2 ? 'tall' : ''}`}>
         <a href={it.href} target="_blank" rel="noopener noreferrer" tabIndex={dup ? -1 : 0}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={it.src} alt={dup ? '' : it.cap} width={405} height={720} decoding="async" />
@@ -51,12 +50,11 @@ export function MediaReel() {
       </li>
     ));
   return (
-    <div className={`reel${paused ? ' paused' : ''}`}>
+    <div className="reel">
       <ul className="reel-track" aria-label="Moments from our Instagram and TikTok">
         {list(false)}
         <span className="reel-dup" aria-hidden="true" style={{ display: 'contents' }}>{list(true)}</span>
       </ul>
-      <button type="button" className="reel-pause" onClick={() => setPaused((x) => !x)} aria-pressed={paused}>{paused ? 'Play scrolling' : 'Pause scrolling'}</button>
     </div>
   );
 }
