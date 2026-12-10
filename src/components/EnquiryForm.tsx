@@ -1,13 +1,17 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicPackage } from '@/lib/public';
 
 type Fields = Record<string, string>;
-const EMPTY = { name: '', email: '', phone: '', event_type: '', venue_name: '', venue_postcode: '', guest_count: '', preferred_date: '', preferred_start: '', message: '', package_id: '' };
+const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', message: '', package_id: '' };
 const dur = (m: number) => (m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hour' : 'hours'}` : `${m} minutes`);
 const money = (p: number | null) => (p == null ? 'Enquire for pricing' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100));
+const TYPES = [['wedding', 'Wedding'], ['corporate', 'Corporate event'], ['private', 'Birthday or party'], ['other', 'Something else']] as const;
 
+type StepKey = 'package_id' | 'event_type' | 'preferred_date' | 'venue_name' | 'guest_count' | 'name' | 'email' | 'phone' | 'message';
+
+/** One question per screen. Choice questions advance on tap; everything else on Continue / Enter. */
 export function EnquiryForm({ packages, initialPackage, initialType, onClose, onDone }: { packages: PublicPackage[]; initialPackage: string; initialType: string; onClose?: () => void; onDone?: () => void }) {
   const [v, setV] = useState<Fields>({ ...EMPTY, package_id: initialPackage, event_type: initialType });
   const [guestUnknown, setGuestUnknown] = useState(false);
@@ -16,19 +20,42 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
   const [state, setState] = useState<'idle' | 'submitting' | 'failed' | 'done'>('idle');
   const [formError, setFormError] = useState('');
   const [ref, setRef] = useState('');
-  const [step, setStep] = useState(1);
-  const STEP_OF: Record<string, number> = { package_id: 1, event_type: 1, venue_name: 1, venue_postcode: 1, preferred_date: 1, preferred_start: 1, guest_count: 2, message: 2, name: 3, email: 3, phone: 3 };
-  const key = useRef<string>('');
-  const lock = useRef(false);                       // blocks accidental double submit before React re-renders
-  const errBox = useRef<HTMLDivElement>(null);
+  const steps = useMemo<StepKey[]>(() => [...(packages.length ? ['package_id' as const] : []), ...(initialType ? [] : ['event_type' as const]), 'preferred_date', 'venue_name', 'guest_count', 'name', 'email', 'phone', 'message'], [packages.length, initialType]);
+  const [i, setI] = useState(() => (initialPackage ? 1 : 0) && packages.length ? 1 : 0);
+  const key = useRef(''); const lock = useRef(false); const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { key.current = crypto.randomUUID(); }, []);
+  const cur = steps[i]; const last = i === steps.length - 1;
+  useEffect(() => { // move focus to the new question so keyboard and screen-reader users follow along
+    const el = document.querySelector<HTMLElement>('.q input:not([type=radio]):not([type=checkbox]), .q textarea');
+    (el ?? head.current)?.focus({ preventScroll: true });
+  }, [i]);
 
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setV((o) => ({ ...o, [k]: e.target.value })); if (errors[k]) setErrors((o) => { const n = { ...o }; delete n[k]; return n; }); };
+  const put = (k: string, val: string) => { setV((o) => ({ ...o, [k]: val })); if (errors[k]) setErrors((o) => { const n = { ...o }; delete n[k]; return n; }); };
   const pkg = packages.find((p) => p.id === v.package_id);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (step < 3) { setStep((n) => n + 1); return; }
+  function check(k: StepKey): string {
+    const t = v[k]?.trim() ?? '';
+    switch (k) {
+      case 'event_type': return t ? '' : 'Choose an event type';
+      case 'preferred_date': return dateNotSet || t ? '' : 'Choose a date, or tap “Not sure yet”';
+      case 'venue_name': return t.length >= 2 ? '' : 'Enter the venue, or the town if it isn’t decided';
+      case 'guest_count': return guestUnknown || (Number(t) >= 1) ? '' : 'Enter a guest count, or tap “Not sure yet”';
+      case 'name': return t.length >= 2 ? '' : 'Enter your name';
+      case 'email': return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? '' : 'Enter a valid email address';
+      case 'phone': return t.replace(/\D/g, '').length >= 9 ? '' : 'Enter a phone number we can reach you on';
+      default: return '';
+    }
+  }
+  const go = (n: number) => { setI(Math.max(0, Math.min(steps.length - 1, n))); };
+  function next(e?: React.FormEvent) {
+    e?.preventDefault();
+    const msg = check(cur);
+    if (msg) { setErrors((o) => ({ ...o, [cur]: msg })); return; }
+    if (!last) go(i + 1); else void send();
+  }
+  const pick = (k: string, val: string) => { put(k, val); setTimeout(() => setI((n) => Math.min(steps.length - 1, n + 1)), 160); };
+
+  async function send() {
     if (lock.current) return;
     lock.current = true; setState('submitting'); setFormError('');
     try {
@@ -37,113 +64,85 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
         body: JSON.stringify({ ...v, idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); if (onClose) document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); else window.scrollTo({ top: 0 }); return; }
-      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); setStep(Math.min(...Object.keys(data.fields).map((k) => STEP_OF[k] ?? 3))); setTimeout(() => (document.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus(), 0); return; }
-      setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed'); setTimeout(() => errBox.current?.focus(), 0);
-    } catch {
-      setFormError('We couldn’t reach the server. Check your connection and try again — nothing was sent.'); setState('failed'); setTimeout(() => errBox.current?.focus(), 0);
-    } finally { lock.current = false; }
+      if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); return; }
+      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); const first = Math.min(...Object.keys(data.fields).map((k) => { const x = steps.indexOf(k as StepKey); return x < 0 ? steps.length - 1 : x; })); setI(first); return; }
+      setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed');
+    } catch { setFormError('We couldn’t reach the server. Check your connection and try again. Nothing was sent.'); setState('failed'); }
+    finally { lock.current = false; }
   }
 
   if (state === 'done') {
     return (
       <div className="success" role="status">
-        <h2 className="h2">Thanks — we&rsquo;ve received your enquiry.</h2>
-        <p className="lede">We&rsquo;ve received your event details. Our team will be in touch to discuss availability.</p>
-        <div className="notice warn"><strong>Your booking is not confirmed yet.</strong> We&rsquo;ll confirm separately once we&rsquo;ve agreed the details.</div>
-        <div><div className="label">Reference</div><div className="ref">{ref}</div></div>
-        <p>{onClose ? <button type="button" className="btn btn-primary" onClick={onClose}>Close</button> : <Link href="/" className="tlink">Back to home</Link>}</p>
+        <h2>Thanks, we&rsquo;ve got it.</h2>
+        <p className="lede">Our team will be in touch to talk through availability for your date.</p>
+        <div className="notice"><strong>This isn&rsquo;t a confirmed booking yet.</strong> We&rsquo;ll confirm separately once we&rsquo;ve agreed the details.</div>
+        <div><div className="label">Your reference</div><div className="ref">{ref}</div></div>
+        {onClose ? <button type="button" className="btn btn-primary" onClick={onClose}>Close</button> : <Link href="/" className="tlink">Back to home</Link>}
       </div>
     );
   }
-  const f = (k: string) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${k}-err` : undefined } as const);
-  const E = ({ k }: { k: string }) => (errors[k] ? <div className="err" id={`${k}-err`}>{errors[k]}</div> : null);
+
   const busy = state === 'submitting';
+  const err = (k: string) => errors[k] ? <p className="err" id={`${k}-err`} role="alert">{errors[k]}</p> : null;
+  const inv = (k: string) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${k}-err` : undefined } as const);
+  const Q = ({ t, hint, children }: { t: string; hint?: string; children: React.ReactNode }) => (<div className="q"><h3 ref={head} tabIndex={-1} id="q-h">{t}</h3>{hint && <p className="hint">{hint}</p>}{children}</div>);
 
   return (
-    <div className="book-grid">
-      <form className="form" onSubmit={submit} noValidate aria-busy={busy}>
-        {state === 'failed' && <div className="notice bad" role="alert" tabIndex={-1} ref={errBox}><strong>Your enquiry wasn&rsquo;t sent.</strong> {formError} Your answers are still here — use <em>Send enquiry</em> to retry.</div>}
-        {Object.keys(errors).length > 0 && <div className="notice bad" role="alert">Please fix the highlighted fields.</div>}
+    <form className="wiz" onSubmit={next} noValidate aria-busy={busy} aria-labelledby="q-h">
+      <div className="wiz-top">
+        <button type="button" className="wiz-back" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Back to the previous question">←</button>
+        <div className="wiz-bar" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Question ${i + 1} of ${steps.length}`}><span style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
+        <span className="wiz-n" aria-hidden="true">{i + 1}/{steps.length}</span>
+      </div>
 
-        <ol className="stepper" aria-label="Progress">{['Event', 'Details', 'You'].map((l, i) => <li key={l} aria-current={step === i + 1 ? 'step' : undefined} className={step > i + 1 ? 'done' : ''}><span>{i + 1}</span>{l}</li>)}</ol>
+      {state === 'failed' && <div className="notice bad" role="alert"><strong>Your enquiry wasn&rsquo;t sent.</strong> {formError} Your answers are still here, so tap <em>Send enquiry</em> to retry.</div>}
 
-        <div hidden={step !== 1} className="stepbox">
-        {packages.length > 0 && (
-          <fieldset>
-            <legend>Hire package</legend>
-            <div className="choice">
-              {packages.map((p) => (
-                <label key={p.id}><input type="radio" name="package" checked={v.package_id === p.id} onChange={() => setV((o) => ({ ...o, package_id: p.id }))} /><span>{p.name} — {dur(p.duration_minutes)} <span className="muted">· {money(p.price_pence)}</span></span></label>
-              ))}
-              <label><input type="radio" name="package" checked={v.package_id === ''} onChange={() => setV((o) => ({ ...o, package_id: '' }))} /><span>Not sure yet — talk it through with me</span></label>
-            </div>
-            <E k="package_id" />
-          </fieldset>
-        )}
+      {cur === 'package_id' && (
+        <Q t="Which package are you thinking of?" hint="You can change this later.">
+          <div className="opts">
+            {packages.map((p) => <button type="button" key={p.id} className="opt" aria-pressed={v.package_id === p.id} onClick={() => pick('package_id', p.id)}><b>{p.name}</b><span>{dur(p.duration_minutes)} · {money(p.price_pence)}</span></button>)}
+            <button type="button" className="opt" aria-pressed={v.package_id === ''} onClick={() => pick('package_id', '')}><b>Not sure yet</b><span>Talk it through with me</span></button>
+          </div>{err('package_id')}
+        </Q>)}
 
-        <fieldset>
-          <legend>Your event</legend>
-          <div className="field">
-            <span className="lbl" id="type-l">Event type</span>
-            <div className="choice c3" role="radiogroup" aria-labelledby="type-l" {...f('event_type')}>
-              {[['wedding', 'Wedding'], ['corporate', 'Corporate event'], ['other', 'Something else']].map(([val, label]) => (
-                <label key={val}><input type="radio" name="event_type" value={val} checked={v.event_type === val} onChange={set('event_type')} />{label}</label>
-              ))}
-            </div>
-            <E k="event_type" />
-          </div>
-          <div className="row2">
-            <div className="field"><label htmlFor="venue_name">Venue name</label><input id="venue_name" type="text" autoComplete="off" value={v.venue_name} onChange={set('venue_name')} {...f('venue_name')} /><span className="hint">Or the town, if the venue isn&rsquo;t decided.</span><E k="venue_name" /></div>
-            <div className="field"><label htmlFor="venue_postcode">Venue postcode <span className="muted">(optional)</span></label><input id="venue_postcode" type="text" autoComplete="postal-code" value={v.venue_postcode} onChange={set('venue_postcode')} {...f('venue_postcode')} /><E k="venue_postcode" /></div>
-          </div>
-          <div className="row2">
-            <div className="field"><label htmlFor="preferred_date">Event date</label><input id="preferred_date" type="date" disabled={dateNotSet} value={dateNotSet ? '' : v.preferred_date} onChange={set('preferred_date')} {...f('preferred_date')} /><label className="check"><input type="checkbox" checked={dateNotSet} onChange={(e) => setDateNotSet(e.target.checked)} />Date not set yet</label><E k="preferred_date" /></div>
-            <div className="field"><label htmlFor="preferred_start">Preferred start time <span className="muted">(optional)</span></label><input id="preferred_start" type="time" value={v.preferred_start} onChange={set('preferred_start')} {...f('preferred_start')} /></div>
-          </div>
-        </fieldset>
-        </div>
+      {cur === 'event_type' && (
+        <Q t="What are you celebrating?">
+          <div className="opts" role="group" aria-labelledby="q-h">{TYPES.map(([val, label]) => <button type="button" key={val} className="opt" aria-pressed={v.event_type === val} onClick={() => pick('event_type', val)}><b>{label}</b></button>)}</div>{err('event_type')}
+        </Q>)}
 
-        <div hidden={step !== 2} className="stepbox">
-        <fieldset>
-          <legend>A little more</legend>
-          <div className="field" style={{ maxWidth: 320 }}><label htmlFor="guest_count">Number of guests</label><input id="guest_count" type="number" inputMode="numeric" min={1} disabled={guestUnknown} value={guestUnknown ? '' : v.guest_count} onChange={set('guest_count')} {...f('guest_count')} /><label className="check"><input type="checkbox" checked={guestUnknown} onChange={(e) => setGuestUnknown(e.target.checked)} />Not sure yet</label><E k="guest_count" /></div>
-          <div className="field"><label htmlFor="message">Anything else we should know? <span className="muted">(optional)</span></label><textarea id="message" value={v.message} onChange={set('message')} maxLength={2000} /></div>
-        </fieldset>
+      {cur === 'preferred_date' && (
+        <Q t="When is it?" hint="A rough date is fine. We’ll check availability.">
+          <input id="preferred_date" type="date" disabled={dateNotSet} value={dateNotSet ? '' : v.preferred_date} onChange={(e) => put('preferred_date', e.target.value)} {...inv('preferred_date')} aria-label="Event date" />
+          <label className="check"><input type="checkbox" checked={dateNotSet} onChange={(e) => { setDateNotSet(e.target.checked); setErrors((o) => { const n = { ...o }; delete n.preferred_date; return n; }); }} />Not sure yet</label>{err('preferred_date')}
+        </Q>)}
 
-        </div>
+      {cur === 'venue_name' && (
+        <Q t="Where is it?" hint="The venue, or just the town if it isn’t decided.">
+          <input id="venue_name" type="text" autoComplete="off" value={v.venue_name} onChange={(e) => put('venue_name', e.target.value)} {...inv('venue_name')} aria-label="Venue or town" />{err('venue_name')}
+        </Q>)}
 
-        <div hidden={step !== 3} className="stepbox">
-        <fieldset>
-          <legend>Your details</legend>
-          <div className="field"><label htmlFor="name">Full name</label><input id="name" type="text" autoComplete="name" value={v.name} onChange={set('name')} {...f('name')} /><E k="name" /></div>
-          <div className="row2">
-            <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={set('email')} {...f('email')} /><E k="email" /></div>
-            <div className="field"><label htmlFor="phone">Phone</label><input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={v.phone} onChange={set('phone')} {...f('phone')} /><E k="phone" /></div>
-          </div>
+      {cur === 'guest_count' && (
+        <Q t="Roughly how many guests?">
+          <input id="guest_count" type="number" inputMode="numeric" min={1} disabled={guestUnknown} value={guestUnknown ? '' : v.guest_count} onChange={(e) => put('guest_count', e.target.value)} {...inv('guest_count')} aria-label="Number of guests" />
+          <label className="check"><input type="checkbox" checked={guestUnknown} onChange={(e) => { setGuestUnknown(e.target.checked); setErrors((o) => { const n = { ...o }; delete n.guest_count; return n; }); }} />Not sure yet</label>{err('guest_count')}
+        </Q>)}
+
+      {cur === 'name' && <Q t="What’s your name?"><input id="name" type="text" autoComplete="name" value={v.name} onChange={(e) => put('name', e.target.value)} {...inv('name')} aria-label="Full name" />{err('name')}</Q>}
+      {cur === 'email' && <Q t="Your email?" hint="We’ll reply here."><input id="email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={(e) => put('email', e.target.value)} {...inv('email')} aria-label="Email" />{err('email')}</Q>}
+      {cur === 'phone' && <Q t="And a phone number?" hint="Only used to talk about your event."><input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={v.phone} onChange={(e) => put('phone', e.target.value)} {...inv('phone')} aria-label="Phone" />{err('phone')}</Q>}
+      {cur === 'message' && (
+        <Q t="Anything else we should know?" hint="Optional: music, theme, timings, questions.">
+          <textarea id="message" value={v.message} onChange={(e) => put('message', e.target.value)} maxLength={2000} aria-label="Message" />
           <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
-        </fieldset>
-        </div>
+        </Q>)}
 
-        <div style={{ display: 'grid', gap: 14 }}>
-          {step < 3 && <button type="button" className="btn btn-primary" onClick={() => setStep((n) => n + 1)}>Next</button>}
-          {step > 1 && <button type="button" className="btn btn-ghost" onClick={() => setStep((n) => n - 1)}>Back</button>}
-          <button type="submit" hidden={step !== 3} className="btn btn-primary" disabled={busy} aria-disabled={busy} style={{ justifySelf: 'start', minWidth: 200 }}>
-            {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : state === 'failed' ? 'Send enquiry again' : 'Send enquiry'}
-          </button>
-          <p className="small muted">This sends an enquiry — it doesn&rsquo;t confirm a booking. We&rsquo;ll use your details only to reply about your event. See our <Link className="tlink" href="/privacy">privacy notice</Link>.</p>
-        </div>
-      </form>
-
-      <aside className="summary" aria-label="Enquiry summary">
-        <h2 className="h3" style={{ fontSize: '1.25rem' }}>Your enquiry</h2>
-        <dl>
-          <div><dt>Package</dt><dd>{pkg ? `${pkg.name} — ${dur(pkg.duration_minutes)}` : packages.length ? 'Not chosen yet' : 'We’ll discuss hire length and pricing with you'}</dd></div>
-          {pkg && <div><dt>Price</dt><dd>{money(pkg.price_pence)}</dd></div>}
-          <div><dt>Status once sent</dt><dd>Enquiry received — not a confirmed booking</dd></div>
-        </dl>
-        <p className="small muted">Prefer email? <a className="tlink" href="mailto:info@360captures-events.co.uk">info@360captures-events.co.uk</a></p>
-      </aside>
-    </div>
+      {cur !== 'package_id' && cur !== 'event_type' && (
+        <button type="submit" className="btn btn-primary wiz-next" disabled={busy} aria-disabled={busy}>
+          {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : last ? (state === 'failed' ? 'Send enquiry again' : 'Send enquiry') : 'Continue'}
+        </button>)}
+      {last && <p className="small muted">Sending an enquiry doesn&rsquo;t confirm a booking. We use your details only to reply. <Link className="tlink" href="/privacy">Privacy notice</Link>.</p>}
+      {(cur === 'package_id' || cur === 'event_type') && pkg && <p className="small muted">{pkg.name} selected.</p>}
+    </form>
   );
 }

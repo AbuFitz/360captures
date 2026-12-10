@@ -12,7 +12,7 @@ export function Gallery({ items, className = '' }: { items: Photo[]; className?:
     <>
       <div className={`gal ${className}`}>
         {items.map((x, k) => (
-          <figure key={x.src} className="rv">
+          <figure key={x.src}>
             <button type="button" aria-label={`Enlarge photo: ${x.cap}`} onClick={() => { setI(k); ref.current?.showModal(); }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={x.src} alt={x.alt} width={x.w} height={x.h} loading="lazy" decoding="async" />

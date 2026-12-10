@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { BookButton } from './BookButton';
+import { EVENT_PAGES } from '@/lib/events';
 import { Arrow, IconFacebook, IconInstagram, IconTikTok } from './Icons';
 import { SITE } from '@/lib/site';
 
@@ -9,7 +11,7 @@ export const STEPS = [
 ] as const;
 
 export function Steps() {
-  return <ol className="steps">{STEPS.map(([h, p], i) => <li key={h} className="rv"><span className="num" aria-hidden="true">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>;
+  return <ol className="steps">{STEPS.map(([h, p], i) => <li key={h}><span className="num" aria-hidden="true">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>;
 }
 
 export const INCLUDED = [
@@ -23,21 +25,35 @@ export const INCLUDED = [
 ] as const;
 
 export function Included() {
-  return <dl className="incl">{INCLUDED.map(([h, p]) => <div key={h} className="rv"><dt>{h}</dt><dd>{p}</dd></div>)}</dl>;
+  return <dl className="incl">{INCLUDED.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl>;
 }
-
-export const EVENTS = [
-  ['Weddings', 'wedding', 'Give every guest a turn on the platform, from the first dance to the last song.'],
-  ['Corporate events', 'corporate', 'A talking point for launches, parties and away days.'],
-  ['Birthdays', 'other', 'The party piece for milestone birthdays and everything in between.'],
-  ['Proms & graduations', 'other', 'Big nights deserve a big clip to remember them by.'],
-] as const;
 
 export function EventRows({ detail = false }: { detail?: boolean }) {
   return (
     <ul className="evrows">
-      {EVENTS.map(([h, t, p]) => (
-        <li key={h} className="rv"><BookButton type={t} className="evrow"><span className="evt">{h}</span>{detail && <span className="evd">{p}</span>}<span className="ev-go" aria-hidden="true"><Arrow /></span></BookButton></li>
+      {EVENT_PAGES.map((e) => (
+        <li key={e.slug}><Link href={`/events/${e.slug}`} className="evrow"><span className="evt">{e.name}</span>{detail && <span className="evd">{e.lead}</span>}<span className="ev-go" aria-hidden="true"><Arrow /></span></Link></li>
+      ))}
+    </ul>
+  );
+}
+
+export const MOMENTS = [
+  { src: '/media/social/celebration-booth.webp', cap: 'Guests on the platform', from: 'Instagram', href: SITE.instagram },
+  { src: '/media/social/friends-platform.webp', cap: 'Friends in the spin', from: 'TikTok', href: SITE.tiktok },
+  { src: '/media/social/couple-overlay.webp', cap: 'A couple with a custom overlay', from: 'Instagram', href: SITE.instagram },
+  { src: '/media/social/booth-room.webp', cap: 'Set up and ready', from: 'Instagram', href: SITE.instagram },
+] as const;
+
+/** Real thumbnails from the client's own Instagram and TikTok; each tile opens the profile. */
+export function Moments() {
+  return (
+    <ul className="moments" aria-label="From our Instagram and TikTok">
+      {MOMENTS.map((m) => (
+        <li key={m.src}><a href={m.href} target="_blank" rel="noopener noreferrer">
+          <img src={m.src} alt={m.cap} width={405} height={720} decoding="async" />
+          <span className="m-tag">{m.from}</span><span className="m-cap">{m.cap}</span>
+        </a></li>
       ))}
     </ul>
   );
@@ -52,7 +68,7 @@ export function Follow() {
   return (
     <ul className="evrows follow">
       {L.map(([href, n, h, icon]) => (
-        <li key={n} className="rv"><a className="evrow" href={href} target="_blank" rel="noopener noreferrer"><span className="evt sm">{icon}{n}</span><span className="evd">{h}</span><span className="ev-go" aria-hidden="true"><Arrow /></span></a></li>
+        <li key={n}><a className="evrow" href={href} target="_blank" rel="noopener noreferrer"><span className="evt sm">{icon}{n}</span><span className="evd">{h}</span><span className="ev-go" aria-hidden="true"><Arrow /></span></a></li>
       ))}
     </ul>
   );
@@ -61,9 +77,9 @@ export function Follow() {
 export function Closing({ title = <>Tell us the date. <em>We&rsquo;ll bring the booth.</em></> }: { title?: React.ReactNode }) {
   return (
     <section className="sec closing"><div className="in">
-      <h2 className="d2 rv">{title}</h2>
-      <p className="rv">Date, venue and rough guest numbers is all we need to check availability. An enquiry isn&rsquo;t a confirmed booking.</p>
-      <div className="acts rv"><BookButton>Check your date</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
+      <h2 className="d2">{title}</h2>
+      <p>Date, venue and rough guest numbers is all we need to check availability. An enquiry isn&rsquo;t a confirmed booking.</p>
+      <div className="acts"><BookButton>Check your date</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
     </div></section>
   );
 }

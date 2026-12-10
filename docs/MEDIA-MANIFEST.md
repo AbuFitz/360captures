@@ -15,3 +15,21 @@ Source: files the client supplied by upload to this repo (commit d903b70, 10 Dec
 ## Open
 - Client to confirm these photos may be published (they are the client's own equipment shots).
 - Provenance of the logo is the client's upload; vector original still preferable.
+
+## Social thumbnails (fetched 10 Dec 2026 from the client's own public profiles)
+Source pages: instagram.com/360captures_events, tiktok.com/@360capturesevents, facebook.com (client page). Fetched with TinyFish from public pages only; no login, no bypass. Copied locally (not hotlinked) to `public/media/social/`.
+
+| File | Origin | Shows |
+|---|---|---|
+| `booth-room.webp` | Instagram reel cover | Booth set up in a room, no people |
+| `celebration-booth.webp` | Instagram reel cover | Guests on the platform at a venue |
+| `couple-overlay.webp` | Instagram reel cover | A couple in the booth with a custom overlay |
+| `friends-platform.webp` | TikTok cover | Group of friends on the platform |
+
+Deliberately not used: covers with guests' names in overlays, a street shot, and individual portraits. Tiles link to the profiles (the mapping between cover images and specific post URLs could not be verified).
+
+## Findings for the client
+- Instagram shows a price list post (4h / 6h, with or without enclosure, props and custom filters included). **Prices are not published on the site** until the client confirms they are current; the *structure* (4 hours / 6 hours, enclosure optional) is used on the Packages page.
+- Facebook flyer lists event types: weddings, birthday parties, corporate events, graduation parties, prom parties.
+- Facebook location says London; old site says Hertfordshire. Needs confirming.
+- Client to confirm guests in the social clips are happy for those covers to appear on the site.

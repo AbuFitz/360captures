@@ -34,7 +34,7 @@ export function BookingProvider({ packages, children }: { packages: PublicPackag
         <div className="sheet-in">
           <div className="sheet-bar"><span className="sheet-grab" aria-hidden="true" /><h2 id="sheet-h">Check your date</h2><button type="button" className="sheet-x" onClick={close} aria-label="Close booking form">✕</button></div>
           <div className="sheet-body">
-            <p className="sheet-lede">Tell us about your event and we&rsquo;ll come back on availability. <strong>An enquiry isn&rsquo;t a confirmed booking.</strong></p>
+            
             {seed.n > 0 && <EnquiryForm key={seed.n} packages={packages} initialPackage={seed.pkg} initialType={seed.type} onClose={close} onDone={() => { stale.current = true; }} />}
           </div>
         </div>
