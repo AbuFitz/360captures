@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BoothViewer } from '@/components/BoothViewer';
+import { RealBooth } from '@/components/RealBooth';
 import { SocialReel } from '@/components/SocialReel';
 import { CtaBand } from '@/components/CtaBand';
 import { BookButton } from '@/components/BookButton';
@@ -47,6 +48,11 @@ export default async function Home() {
         <li className="step"><h3>Spin</h3><p>The arm carrying the camera sweeps around them, filming a smooth 360-degree clip in a few seconds.</p></li>
         <li className="step"><h3>Share</h3><p>The clip is turned into slow-motion video with music and effects, ready to share straight away.</p></li>
       </ol>
+    </div></section>
+
+    <section className="sec" style={{ paddingTop: 0 }} aria-labelledby="real-h"><div className="wrap">
+      <div className="sec-head"><span className="eyebrow">The real thing</span><h2 id="real-h" className="serif t-xl">Our booth, <em>at an event</em></h2></div>
+      <RealBooth />
     </div></section>
 
     <section className="sec" style={{ paddingTop: 0 }} aria-labelledby="feat-h"><div className="wrap">

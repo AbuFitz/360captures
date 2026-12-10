@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { BookButton } from '@/components/BookButton';
 import { BoothViewer } from '@/components/BoothViewer';
+import { RealBooth } from '@/components/RealBooth';
 import { CtaBand } from '@/components/CtaBand';
 export const metadata: Metadata = { title: 'The 360 video booth', description: 'A wireless 360 video booth with LED enclosure, 4K visuals, custom filters and props, run by our on-site team across the UK.' };
 const ROWS = [
@@ -21,7 +22,7 @@ export default function Experience() {
     <section className="sec" style={{ paddingTop: 0 }}><div className="wrap">
       <div className="sec-head"><span className="eyebrow">What you get</span><h2 className="serif t-xl">Everything on the <em>day</em></h2></div>
       <div className="rows">{ROWS.map(([h, p]) => <div key={h}><h3>{h}</h3><p className="lead">{p}</p></div>)}</div>
-      <p className="note">The 3D booth above is an illustration. Photographs of the real equipment will be added once approved.</p>
+      <RealBooth /><p className="note">The 3D booth above is an illustration; the photographs show our actual equipment.</p>
     </div></section>
     <CtaBand />
   </>);

@@ -13,7 +13,7 @@ export function Brand({ dark: _dark = false }: { dark?: boolean }) {
   return (
     <Link href="/" className="brand" aria-label={`${SITE.name} — home`}>
       {hasLogo
-        ? <Image className="brand-logo" src={`/media/${MEDIA.logo.file}`} alt="" width={160} height={88} priority />
+        ? <Image className="brand-logo" src={`/media/${MEDIA.logo.file}`} alt="" width={1176} height={873} priority />
         : <span className="lockup" aria-hidden="true"><b>360<sup>°</sup></b><i>CAPTURES</i><em>&amp; Events</em></span>}
     </Link>
   );

@@ -13,3 +13,6 @@ Wording taken from the old site is the client's own but unverified; confirm befo
 
 ## Social strip
 `SocialReel.tsx` links only to the two verified profiles. Verified from public pages (9 Dec 2026): Instagram bio "360 PhotoBooth with LED Enclosure · 4K Visuals · Custom Filters Available · Props"; TikTok bio the same wording. No post media is hotlinked or reused; approved clip covers can be added as cards.
+
+## Update 10 Dec 2026
+Client uploaded the logo and equipment photos. See `docs/MEDIA-MANIFEST.md` — the real logo, enclosure and platform photos are now live; the guest photo is withheld pending permission. The "provisional lockup" is only a fallback when `public/media/logo.webp` is missing.

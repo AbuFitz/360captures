@@ -45,20 +45,15 @@ export default function BoothScene({ onFail, still }: { onFail: () => void; stil
         const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
       };
       const goldGrad = (c: CanvasRenderingContext2D, w: number) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#a9741a'); g.addColorStop(.45, '#f6dd93'); g.addColorStop(1, '#d9a63b'); return g; };
-      const deckTex = tex(1024, 1024, (c) => {
-        const g = c.createRadialGradient(512, 512, 40, 512, 512, 512); g.addColorStop(0, '#fbf7ee'); g.addColorStop(1, '#d9d3c6'); c.fillStyle = g; c.fillRect(0, 0, 1024, 1024);
-        c.strokeStyle = goldGrad(c, 1024); c.lineWidth = 10; c.beginPath(); c.arc(512, 512, 470, 0, 7); c.stroke();
-        c.lineWidth = 3; c.beginPath(); c.arc(512, 512, 440, 0, 7); c.stroke();
-        c.fillStyle = goldGrad(c, 1024); c.textAlign = 'center'; c.font = '600 250px "Bricolage Grotesque Variable", Arial Black, sans-serif'; c.fillText('360°', 512, 560);
-        c.fillStyle = '#16101f'; c.font = '700 54px Arial, sans-serif'; (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '18px'; c.fillText('CAPTURES', 512, 650);
-      });
-      const bannerTex = tex(512, 1536, (c) => {
-        c.fillStyle = '#0b0710'; c.fillRect(0, 0, 512, 1536);
-        c.strokeStyle = goldGrad(c, 512); c.lineWidth = 6; c.strokeRect(24, 24, 464, 1488);
-        c.fillStyle = goldGrad(c, 512); c.textAlign = 'center'; c.font = '300 170px "Bricolage Grotesque Variable", Arial, sans-serif'; c.fillText('360°', 256, 330);
-        c.fillStyle = '#f4efe6'; c.font = '700 66px Arial, sans-serif'; (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '12px'; c.fillText('CAPTURES', 256, 420);
-        c.fillStyle = goldGrad(c, 512); c.font = 'italic 70px Georgia, serif'; (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px'; c.fillText('& Events', 256, 500);
-      });
+      // Real equipment has a black deck and totem printed with the client logo; draw the real logo once it loads.
+      const logoImg = new Image(); logoImg.src = '/media/logo-sm.webp';
+      const paintLogo = (c: CanvasRenderingContext2D, w: number, h: number, fit: number, cy: number) => {
+        c.fillStyle = '#0a0810'; c.fillRect(0, 0, w, h);
+        if (logoImg.complete && logoImg.naturalWidth) { const lw = w * fit, lh = lw * logoImg.naturalHeight / logoImg.naturalWidth; c.drawImage(logoImg, (w - lw) / 2, cy - lh / 2, lw, lh); }
+      };
+      const deckTex = tex(1024, 1024, (c) => { paintLogo(c, 1024, 1024, 0.78, 512); c.strokeStyle = goldGrad(c, 1024); c.lineWidth = 6; c.beginPath(); c.arc(512, 512, 480, 0, 7); c.stroke(); });
+      const bannerTex = tex(512, 1536, (c) => { paintLogo(c, 512, 1536, 0.86, 300); });
+      logoImg.onload = () => { for (const [t, f] of [[deckTex, () => paintLogo(deckTex.image.getContext('2d')!, 1024, 1024, 0.78, 512)], [bannerTex, () => paintLogo(bannerTex.image.getContext('2d')!, 512, 1536, 0.86, 300)]] as const) { f(); t.needsUpdate = true; } if (still) renderer.render(scene, camera); };
 
       deckTex.center.set(0.5, 0.5); deckTex.rotation = Math.PI / 2;
       const black = new THREE.MeshPhysicalMaterial({ color: 0x0d0a12, metalness: 0.7, roughness: 0.28, clearcoat: 0.6 });
@@ -66,7 +61,7 @@ export default function BoothScene({ onFail, still }: { onFail: () => void; stil
 
       // platform
       const base = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.06, 0.26, 128), black); base.position.y = 0.13; rig.add(base);
-      const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.86, 1.86, 0.05, 128), [new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.5 }), new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.5 })]);
+      const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.86, 1.86, 0.05, 128), [new THREE.MeshStandardMaterial({ color: 0x0a0810, roughness: 0.5 }), new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.5 })]);
       deck.position.y = 0.285; rig.add(deck);
       // LED rim (instanced emissive beads whose hue travels around the platform)
       const N = 96; const bead = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 12, 12), new THREE.MeshBasicMaterial({ toneMapped: false }), N);
