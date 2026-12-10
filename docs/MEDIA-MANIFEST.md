@@ -38,8 +38,8 @@ Deliberately not used: covers with guests' names in overlays, a street shot, and
 - `public/media/gold-bokeh.mp4` (+ `-poster.jpg`): "Glowing golden bokeh particles background" by Chandresh Uike, Pexels (https://www.pexels.com/video/glowing-golden-bokeh-particles-background-34645311/). Pexels Licence: free for commercial use, no attribution required. Trimmed to 10 s, 960 px wide, audio removed. Used only as abstract background texture, never as footage of the client's events.
 - TikTok videos are shown through TikTok's official player (`tiktok.com/player/v1/<id>`, from the oEmbed endpoint), so they play from TikTok with attribution and are not copied. IDs: 7414179705043062049, 7360786170327960865, 7357296688387656993, 7324836965378034977, 7309746676791594272, 7281375680980356384.
 
-## Hero render (pending transfer)
-The client's hero render (desktop) and compressed mobile version were shared in chat only; the binaries are not in the repo. Add them as `public/media/hero-desktop.webp` and `public/media/hero-mobile.webp`; the home page uses them automatically (falls back to the real venue photos until then). Provenance and permission to be recorded here when added. If the render is AI-generated it must not be presented as a photo of a real event.
+## Hero render
+`public/media/hero-desktop.webp` (1672×941) and `hero-mobile.webp` (941×1672) are converted from the client-supplied renders in `docs/source-assets/`. They are a rendered illustration of the client's booth (including a props table that is not the real set-up); permission and provenance to be confirmed by the client, and it should not be presented as a photo of a real event.
 
 ## Added social covers (client confirmed guests in them are fine to show)
 `welcome-sign.webp`, `anniversary-dance.webp`, `engagement.webp`, `engagement-friends.webp` — downloaded from the client's public Instagram covers (not hotlinked).
