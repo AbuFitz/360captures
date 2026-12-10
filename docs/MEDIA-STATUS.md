@@ -16,3 +16,6 @@ Wording taken from the old site is the client's own but unverified; confirm befo
 
 ## Update 10 Dec 2026
 Client uploaded the logo and equipment photos. See `docs/MEDIA-MANIFEST.md` — the real logo, enclosure and platform photos are now live; the guest photo is withheld pending permission. The "provisional lockup" is only a fallback when `public/media/logo.webp` is missing.
+
+## Redesign, 10 Dec 2026 (second pass)
+The public front-end was deleted and rebuilt: black/white/gold, Inter Tight + Instrument Serif, full-bleed real photography, typographic rows instead of cards, mobile-first with a thumb-reach booking dock and full-screen menu, booking always a popup. The procedural 3D booth was **removed** (it did not match the real equipment); the real photos replace it. Three.js is no longer a dependency.

@@ -12,8 +12,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <div className="site">
       <BookingProvider packages={packages}>
         <a className="skip" href="#main">Skip to content</a>
-        <Header brand={<Brand />} drawerBrand={<Brand />} />
-        <main id="main" className="s-main">{children}</main>
+        <Header brand={<Brand size={44} />} />
+        <main id="main">{children}</main>
         <Footer />
         <Dock />
       </BookingProvider>

@@ -1,39 +1,39 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconFacebook, IconInstagram, IconTikTok } from './Icons';
 import { SITE } from '@/lib/site';
 import { useBooking } from './BookingProvider';
 
-export function Header({ brand, drawerBrand }: { brand: React.ReactNode; drawerBrand: React.ReactNode }) {
+export function Header({ brand }: { brand: React.ReactNode }) {
   const path = usePathname();
   const { open: book } = useBooking();
   const dlg = useRef<HTMLDialogElement>(null);
-  const open = () => { dlg.current?.showModal(); document.body.classList.add('menu-open'); };
-  const close = () => dlg.current?.close();
+  const [solid, setSolid] = useState(false);
+  useEffect(() => { const f = () => setSolid(window.scrollY > 24); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   useEffect(() => { const d = dlg.current; if (!d) return; const f = () => document.body.classList.remove('menu-open'); d.addEventListener('close', f); return () => d.removeEventListener('close', f); }, []);
   useEffect(() => { if (dlg.current?.open) dlg.current.close(); }, [path]);
+  const open = () => { dlg.current?.showModal(); document.body.classList.add('menu-open'); };
+  const close = () => dlg.current?.close();
   const cur = (h: string) => (h === path ? 'page' : undefined);
   return (
-    <header className="p-nav">
-      <div className="p-pill">
-        {brand}
-        <nav className="p-links" aria-label="Main">{SITE.nav.map((n) => <Link key={n.href} href={n.href} aria-current={cur(n.href)}>{n.label}</Link>)}</nav>
-        <div className="p-right">
-          <button type="button" className="p-book" onClick={() => book()}>Book now</button>
-          <button type="button" className="p-menu" onClick={open} aria-haspopup="dialog">Menu</button>
-        </div>
+    <header className={`nav${solid ? ' solid' : ''}`}>
+      {brand}
+      <nav className="nav-links" aria-label="Main">{SITE.nav.map((n) => <Link key={n.href} href={n.href} aria-current={cur(n.href)}>{n.label}</Link>)}</nav>
+      <div className="nav-r">
+        <button type="button" className="btn btn-gold nav-book" onClick={() => book()}>Check your date</button>
+        <button type="button" className="nav-menu" onClick={open} aria-haspopup="dialog" aria-label="Open menu"><span /><span /></button>
       </div>
-      <dialog ref={dlg} className="p-sheet" aria-label="Site menu">
-        <div className="p-sheet-in">
-          <div className="p-sheet-top">{drawerBrand}<button type="button" className="p-sheet-x" onClick={close}>Close</button></div>
-          <nav aria-label="Mobile">
-            {SITE.nav.map((n) => <Link key={n.href} href={n.href} aria-current={cur(n.href)} onClick={close}>{n.label}</Link>)}
-            <button type="button" className="p-sheet-book" onClick={() => { close(); book(); }}>Book now</button>
-          </nav>
-          <div className="p-sheet-foot"><a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <div className="social"><a href={SITE.instagram} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on Instagram"><IconInstagram /></a><a href={SITE.tiktok} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on TikTok"><IconTikTok /></a><a href={SITE.facebook} rel="noopener noreferrer" target="_blank" aria-label="360 Captures on Facebook"><IconFacebook /></a></div></div>
+      <dialog ref={dlg} className="menu" aria-label="Site menu">
+        <div className="menu-top">{brand}<button type="button" className="nav-menu x" onClick={close} aria-label="Close menu"><span /><span /></button></div>
+        <nav aria-label="Mobile">
+          {[{ href: '/', label: 'Home' }, ...SITE.nav].map((n) => <Link key={n.href} href={n.href} aria-current={cur(n.href)} onClick={close}>{n.label}</Link>)}
+        </nav>
+        <div className="menu-foot">
+          <button type="button" className="btn btn-gold" onClick={() => { close(); book(); }}>Check your date</button>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <div className="soc"><a href={SITE.instagram} rel="noopener noreferrer" target="_blank" aria-label="Instagram"><IconInstagram /></a><a href={SITE.tiktok} rel="noopener noreferrer" target="_blank" aria-label="TikTok"><IconTikTok /></a><a href={SITE.facebook} rel="noopener noreferrer" target="_blank" aria-label="Facebook"><IconFacebook /></a></div>
         </div>
       </dialog>
     </header>

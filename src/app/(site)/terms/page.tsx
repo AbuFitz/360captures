@@ -5,9 +5,9 @@ const approved = process.env.LEGAL_APPROVED === 'yes';
 export default function Page() {
   return (
     <>
-      {!approved && <div className="draft-banner" role="note"><div className="wrap">DRAFT — this page has not been approved by the business and must not go live in this form.</div></div>}
-      <section className="pagehead"><div className="wrap"><h1 className="serif t-xl">\1</h1></div></section>
-      <section className="sec" style={{ paddingTop: 0 }}><div className="wrap">
+      {!approved && <div className="draft-banner" role="note"><div className="in">DRAFT — this page has not been approved by the business and must not go live in this form.</div></div>}
+      <section className="ph"><div className="in"><h1 className="d1">Terms</h1></div></section>
+      <section className="sec tight"><div className="in">
         <div className="prose">
           <p>Hire terms (deposit, cancellation, venue requirements, insurance, travel) have not yet been supplied by the business and are intentionally not stated here.</p>
           <h2>Enquiries and bookings</h2>
