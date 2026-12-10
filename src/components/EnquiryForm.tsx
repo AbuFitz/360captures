@@ -4,12 +4,45 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicPackage } from '@/lib/public';
 
 type Fields = Record<string, string>;
-const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', message: '', package_id: '' };
+const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', preferred_start: '', message: '', package_id: '' };
 const dur = (m: number) => (m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hour' : 'hours'}` : `${m} minutes`);
 const money = (p: number | null) => (p == null ? 'Enquire for pricing' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100));
 const TYPES = [['wedding', 'Wedding'], ['corporate', 'Corporate event'], ['private', 'Birthday or party'], ['other', 'Something else']] as const;
 
 type StepKey = 'package_id' | 'event_type' | 'preferred_date' | 'venue_name' | 'guest_count' | 'name' | 'email' | 'phone' | 'message';
+
+function Q({ t, hint, children }: { t: string; hint?: string; children: React.ReactNode }) { return (<div className="q"><h3 tabIndex={-1} id="q-h">{t}</h3>{hint && <p className="hint">{hint}</p>}{children}</div>); }
+
+const SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const t12 = (t: string) => { const h = Number(t.slice(0, 2)); return `${h % 12 || 12}${t.slice(2)} ${h < 12 ? 'am' : 'pm'}`; };
+
+/** Month calendar, then start-time chips once a day is chosen. */
+function DatePicker({ date, time, onDate, onTime }: { date: string; time: string; onDate: (d: string) => void; onTime: (t: string) => void }) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const [m, setM] = useState(() => { const d = date ? new Date(date + 'T12:00:00') : today; return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const first = (m.getDay() + 6) % 7; // Monday first
+  const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+  const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => new Date(m.getFullYear(), m.getMonth(), i + 1))];
+  const canPrev = m > new Date(today.getFullYear(), today.getMonth(), 1);
+  return (
+    <div className="dp">
+      <div className="dp-head">
+        <button type="button" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() - 1, 1))} disabled={!canPrev} aria-label="Previous month">‹</button>
+        <b aria-live="polite">{m.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
+        <button type="button" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month">›</button>
+      </div>
+      <div className="dp-grid" role="grid" aria-label="Choose a date">
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="dp-dow" aria-hidden="true">{d}</span>)}
+        {cells.map((d, i) => d ? (
+          <button key={i} type="button" className="dp-day" disabled={d < today} aria-pressed={date === iso(d)} aria-label={d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => onDate(iso(d))}>{d.getDate()}</button>
+        ) : <span key={i} />)}
+      </div>
+      {date && (<div className="dp-times"><p className="dp-sub">Preferred start time <span>(we&rsquo;ll confirm)</span></p>
+        <div className="dp-slots" role="group" aria-label="Preferred start time">{SLOTS.map((t) => <button key={t} type="button" aria-pressed={time === t} onClick={() => onTime(time === t ? '' : t)}>{t12(t)}</button>)}</div></div>)}
+    </div>
+  );
+}
 
 /** One question per screen. Choice questions advance on tap; everything else on Continue / Enter. */
 export function EnquiryForm({ packages, initialPackage, initialType, onClose, onDone }: { packages: PublicPackage[]; initialPackage: string; initialType: string; onClose?: () => void; onDone?: () => void }) {
@@ -22,12 +55,12 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
   const [ref, setRef] = useState('');
   const steps = useMemo<StepKey[]>(() => [...(packages.length ? ['package_id' as const] : []), ...(initialType ? [] : ['event_type' as const]), 'preferred_date', 'venue_name', 'guest_count', 'name', 'email', 'phone', 'message'], [packages.length, initialType]);
   const [i, setI] = useState(() => (initialPackage ? 1 : 0) && packages.length ? 1 : 0);
-  const key = useRef(''); const lock = useRef(false); const head = useRef<HTMLHeadingElement>(null);
+  const key = useRef(''); const lock = useRef(false);
   useEffect(() => { key.current = crypto.randomUUID(); }, []);
   const cur = steps[i]; const last = i === steps.length - 1;
   useEffect(() => { // move focus to the new question so keyboard and screen-reader users follow along
     const el = document.querySelector<HTMLElement>('.q input:not([type=radio]):not([type=checkbox]), .q textarea');
-    (el ?? head.current)?.focus({ preventScroll: true });
+    (el ?? document.getElementById('q-h'))?.focus({ preventScroll: true });
   }, [i]);
 
   const put = (k: string, val: string) => { setV((o) => ({ ...o, [k]: val })); if (errors[k]) setErrors((o) => { const n = { ...o }; delete n[k]; return n; }); };
@@ -61,7 +94,7 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...v, idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
+        body: JSON.stringify({ ...v, idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, preferred_start: dateNotSet ? '' : v.preferred_start, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); return; }
@@ -86,7 +119,6 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
   const busy = state === 'submitting';
   const err = (k: string) => errors[k] ? <p className="err" id={`${k}-err`} role="alert">{errors[k]}</p> : null;
   const inv = (k: string) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${k}-err` : undefined } as const);
-  const Q = ({ t, hint, children }: { t: string; hint?: string; children: React.ReactNode }) => (<div className="q"><h3 ref={head} tabIndex={-1} id="q-h">{t}</h3>{hint && <p className="hint">{hint}</p>}{children}</div>);
 
   return (
     <form className="wiz" onSubmit={next} noValidate aria-busy={busy} aria-labelledby="q-h">
@@ -113,7 +145,7 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
 
       {cur === 'preferred_date' && (
         <Q t="When is it?" hint="A rough date is fine. We’ll check availability.">
-          <input id="preferred_date" type="date" disabled={dateNotSet} value={dateNotSet ? '' : v.preferred_date} onChange={(e) => put('preferred_date', e.target.value)} {...inv('preferred_date')} aria-label="Event date" />
+          {!dateNotSet && <DatePicker date={v.preferred_date} time={v.preferred_start} onDate={(d) => put('preferred_date', d)} onTime={(t) => put('preferred_start', t)} />}
           <label className="check"><input type="checkbox" checked={dateNotSet} onChange={(e) => { setDateNotSet(e.target.checked); setErrors((o) => { const n = { ...o }; delete n.preferred_date; return n; }); }} />Not sure yet</label>{err('preferred_date')}
         </Q>)}
 

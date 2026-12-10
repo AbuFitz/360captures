@@ -38,7 +38,6 @@ export default async function Home() {
         </picture>
       </div>
       <ul className="hero-feats m-only"><li><Icon4K />4K visuals</li><li><IconFilter />Custom filters</li><li><IconLayers />Props included</li></ul>
-      <a className="hero-hint" href="#how"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 6 6 6 6-6M6 12l6 6 6-6" /></svg><span>Explore the experience</span></a>
     </section></div>
 
     <section id="how" className="sec noir round"><div className="in">

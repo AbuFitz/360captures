@@ -21,12 +21,13 @@ function build(): Item[] {
 }
 const ITEMS = build();
 
-function Video({ id }: { id: string }) {
+function Video({ id, eager, n }: { id: string; eager: boolean; n: number }) {
   const box = useRef<HTMLLIElement>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
     const el = box.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '0px 1000px' });
+    if (eager) { const t = setTimeout(() => setOn(true), 150 + n * 250); return () => clearTimeout(t); }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { rootMargin: '0px 1500px' });
     io.observe(el); return () => io.disconnect();
   }, []);
   return (
@@ -39,7 +40,7 @@ function Video({ id }: { id: string }) {
 
 export function MediaReel() {
   const list = (dup: boolean) => ITEMS.map((it, i) => it.k === 'v'
-    ? <Video key={`${dup}v${it.id}`} id={it.id} />
+    ? <Video key={`${dup}v${it.id}`} id={it.id} eager={!dup} n={i} />
     : (
       <li key={`${dup}p${it.src}`} className={`rl rph ${i % 2 ? 'tall' : ''}`}>
         <a href={it.href} target="_blank" rel="noopener noreferrer" tabIndex={dup ? -1 : 0}>
