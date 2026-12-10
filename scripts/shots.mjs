@@ -10,8 +10,8 @@ for (const w of widthsArg.split(',').map(Number)) {
   const page = await ctx.newPage();
   for (const p of paths.split(',')) {
     await page.goto(base + p, { waitUntil: 'networkidle' }); await page.waitForTimeout(1500);
-    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
-    await page.waitForTimeout(600);
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 140)); } window.scrollTo(0, 0); });
+    await page.waitForTimeout(2200);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const name = `${label}-${p.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'home'}-${w}.png`;
     await page.screenshot({ path: `${out}/${name}`, fullPage: true });

@@ -43,6 +43,10 @@ export const MOMENTS = [
   { src: '/media/social/friends-platform.webp', cap: 'Friends in the spin', from: 'TikTok', href: SITE.tiktok },
   { src: '/media/social/couple-overlay.webp', cap: 'A couple with a custom overlay', from: 'Instagram', href: SITE.instagram },
   { src: '/media/social/booth-room.webp', cap: 'Set up and ready', from: 'Instagram', href: SITE.instagram },
+  { src: '/media/social/welcome-sign.webp', cap: 'A first-anniversary party, black and gold', from: 'Instagram', href: SITE.instagram },
+  { src: '/media/social/anniversary-dance.webp', cap: 'Dancing under the fairy lights', from: 'Instagram', href: SITE.instagram },
+  { src: '/media/social/engagement.webp', cap: 'An engagement celebration', from: 'Instagram', href: SITE.instagram },
+  { src: '/media/social/engagement-friends.webp', cap: 'Friends join the spin', from: 'Instagram', href: SITE.instagram },
 ] as const;
 
 /** Real thumbnails from the client's own Instagram and TikTok; each tile opens the profile. */
