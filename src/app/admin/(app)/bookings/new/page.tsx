@@ -1,3 +1,4 @@
+import { WhenPicker } from './WhenPicker';
 import Link from 'next/link';
 import { requireManager } from '@/lib/auth';
 import { asMember } from '@/lib/db';
@@ -25,7 +26,7 @@ export default async function NewBooking({ searchParams }: { searchParams: Promi
         {e ? <p>Customer: <strong>{e.name}</strong> ({e.email}) · {e.venue_name}</p> : (
           <fieldset><legend>Customer</legend><div className="row2"><div className="field"><label htmlFor="name">Name</label><input id="name" name="name" type="text" required /></div><div className="field"><label htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" required /></div></div><div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div></fieldset>)}
         <fieldset><legend>When (UK time)</legend>
-          <div className="row2"><div className="field"><label htmlFor="start">Event start</label><input id="start" name="start" type="datetime-local" required defaultValue={start} /></div><div className="field"><label htmlFor="end">Event end</label><input id="end" name="end" type="datetime-local" required /></div></div>
+          <WhenPicker defaultDate={day} defaultTime={e?.preferred_start ? String(e.preferred_start).slice(0, 5) : '14:00'} />
           <div className="row2" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}><div className="field"><label htmlFor="setup">Setup (min)</label><input id="setup" name="setup" type="number" min="0" defaultValue={data.s.setup_minutes} /></div><div className="field"><label htmlFor="teardown">Teardown (min)</label><input id="teardown" name="teardown" type="number" min="0" defaultValue={data.s.teardown_minutes} /></div><div className="field"><label htmlFor="travel">Travel each way (min)</label><input id="travel" name="travel" type="number" min="0" defaultValue={data.s.travel_minutes} /></div></div>
           <p className="muted small">The booth is reserved from before setup and travel until after teardown and travel. The system refuses overlaps.</p></fieldset>
         <fieldset><legend>Details</legend>

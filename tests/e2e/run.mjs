@@ -60,11 +60,11 @@ try {
 
   // 3. convert → confirmed, conflicting manual booking refused with explanation
   await own.p.click('text=Convert to booking');
-  await own.p.fill('#start', '2027-06-12T14:00'); await own.p.fill('#end', '2027-06-12T18:00'); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
+  await own.p.fill('#wp-date', '2027-06-12'); await own.p.click('.wp-chips button:has-text("2:00pm")'); await own.p.click('.wp-chips button:has-text("4 hours")'); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
   await own.p.waitForSelector('text=Booking confirmed.'); const bookingUrl = own.p.url(); ok('enquiry converted to confirmed booking');
   await own.p.goto(`${BASE}/admin/bookings/new`);
   await own.p.fill('#name', 'Second Cust'); await own.p.fill('#phone', '07999 999999'); await own.p.fill('#email', 's@example.test'); await own.p.fill('#venue_name', 'Other Hall');
-  await own.p.fill('#start', '2027-06-12T16:00'); await own.p.fill('#end', '2027-06-12T20:00'); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
+  await own.p.fill('#wp-date', '2027-06-12'); await own.p.click('.wp-chips button:has-text("4:00pm")'); await own.p.click('.wp-chips button:has-text("4 hours")'); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
   await own.p.waitForSelector('text=already reserved'); ok('conflicting booking refused with a clear message'); 
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-conflict-1440.png`, fullPage: true });
 

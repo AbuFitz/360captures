@@ -1,3 +1,4 @@
+import { Balloon } from './Balloon';
 import Link from 'next/link';
 import { BookButton } from './BookButton';
 import { EVENT_PAGES } from '@/lib/events';
@@ -11,7 +12,7 @@ export const STEPS = [
 ] as const;
 
 export function Steps() {
-  return <ol className="steps">{STEPS.map(([h, p], i) => <li key={h}><span className="num" aria-hidden="true">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>;
+  return <ol className="steps">{STEPS.map(([h, p], i) => <li key={h}><span className="num bal" aria-hidden="true"><Balloon n={String(i + 1)} /></span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>;
 }
 
 export const INCLUDED = [
@@ -112,6 +113,6 @@ export function EventPanels() {
 }
 
 /** Section heading: oversized outline index behind a two-line title. */
-export function Title({ n, a, b, as: Tag = 'h2' }: { n?: string; a: React.ReactNode; b?: React.ReactNode; as?: 'h1' | 'h2' }) {
-  return <header className="stitle">{n && <span className="stitle-n" aria-hidden="true">{n}</span>}<Tag className="stitle-h"><span className="s1">{a}</span>{b && <span className="s2">{b}</span>}</Tag></header>;
+export function Title({ n, a, b, bal, as: Tag = 'h2' }: { n?: string; bal?: boolean; a: React.ReactNode; b?: React.ReactNode; as?: 'h1' | 'h2' }) {
+  return <header className="stitle">{n && <span className="bal" aria-hidden="true"><Balloon n={n} /></span>}<Tag className="stitle-h"><span className="s1">{a}</span>{b && <span className="s2">{b}</span>}</Tag></header>;
 }

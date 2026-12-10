@@ -45,19 +45,18 @@ export default async function Home() {
       <Steps />
     </div></section>
 
-    <section className="sec foil island wyg"><div className="in wyg-grid">
-      <div className="wyg-left">
-        <Title n="02" a="The booth, the lights" b="and the team" />
-        <div className="orb" aria-hidden="true">
-          <svg className="orb-txt" viewBox="0 0 200 200"><defs><path id="o" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0" /></defs><text><textPath href="#o">360° video booth · LED enclosure · props · custom filters · </textPath></text></svg>
-          <span className="orb-ring" />
+    <section className="sec noir round wyg"><div className="in">
+      <Title n="02" a="Everything&rsquo;s included," b="nothing to chase" />
+      <div className="wyg-grid">
+        <figure className="wyg-fig">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={orb} alt="" loading="lazy" decoding="async" />
+          <img src={orb} alt="The 360 video booth with its LED enclosure lit" loading="lazy" decoding="async" />
+          <figcaption>LED enclosure, platform and arm, set up at your venue.</figcaption>
+        </figure>
+        <div>
+          <ul className="wyg-list">{INCLUDED.map(([h, t]) => <li key={h}><span className="wyg-dot" aria-hidden="true" /><div><h3>{h}</h3><p>{t}</p></div></li>)}</ul>
+          <a className="btn btn-gold wyg-cta" href="#packages">See packages</a>
         </div>
-      </div>
-      <div>
-        <ol className="wyg-list">{INCLUDED.map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ol>
-        <a className="btn btn-ink wyg-cta" href="#packages">See packages</a>
       </div>
     </div></section>
 
