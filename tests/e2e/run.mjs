@@ -24,22 +24,24 @@ try {
   // 1. public enquiry: package carried into form, double click, persists, success only after commit
   const pub = await mk(390, 844);
   await pub.p.goto(`${BASE}/book?package=${pkg}&type=wedding`);
-  await pub.p.waitForSelector('text=When is it?'); ok('popup opens as a one-question-at-a-time form with package and type carried in');
-  await pub.p.click('button.wiz-next'); await pub.p.waitForSelector('text=Choose a date, or tap'); ok('validation error shown on the step, nothing saved');
+  await pub.p.waitForSelector('#brief-heading'); ok('two-step enquiry opens with event and package presets');
+  assert.equal(await pub.p.getByRole('button', { name: 'Wedding', exact: true }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await pub.p.inputValue('#package_id'), pkg);
+  await pub.p.getByRole('button', { name: 'Continue →' }).click(); await pub.p.waitForSelector('#preferred_date-err'); ok('event validation prevents progression, nothing saved');
   assert.equal((await db.query('select count(*)::int n from app.enquiries')).rows[0].n, 0);
-  await pub.p.check('label.check:has-text("Not sure yet") input'); await pub.p.click('button.wiz-next');
-  await pub.p.waitForSelector('text=Where is it?'); await pub.p.fill('#venue_name', 'The Old Barn'); await pub.p.click('button.wiz-next');
-  await pub.p.waitForSelector('text=Roughly how many guests?'); await pub.p.check('label.check:has-text("Not sure yet") input'); await pub.p.click('button.wiz-next');
-  await pub.p.fill('#name', 'Pat Customer'); await pub.p.click('button.wiz-next');
-  await pub.p.fill('#email', 'pat@example.test'); await pub.p.click('button.wiz-next');
-  await pub.p.fill('#phone', '07123 456789'); await pub.p.click('button.wiz-next');
-  await pub.p.waitForSelector('text=Anything else we should know?');
+  await pub.p.getByLabel('Date not set yet').check();
+  await pub.p.fill('#venue_name', 'The Old Barn');
+  await pub.p.getByLabel('Guest count not sure yet').check();
+  await pub.p.getByRole('button', { name: 'Continue →' }).click();
+  await pub.p.fill('#name', 'Pat Customer');
+  await pub.p.fill('#email', 'pat@example.test');
+  await pub.p.fill('#phone', '07123 456789');
   await pub.p.screenshot({ path: `${SHOTS}/e2e-book-last-step-390.png` });
   // simulate a server failure first → answers preserved, retry succeeds, no duplicate
   let failOnce = true;
   await pub.p.route('**/api/enquiries', (r) => { if (failOnce) { failOnce = false; r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'We could not save your enquiry.' }) }); } else r.continue(); });
   await pub.p.click('button[type=submit]');
-  await pub.p.waitForSelector('text=Your enquiry wasn’t sent'); ok('failure state keeps answers and offers retry');
+  await pub.p.waitForSelector('text=Your enquiry needs another try.'); ok('failure state keeps answers and offers retry');
   await pub.p.screenshot({ path: `${SHOTS}/e2e-book-failed-390.png`, fullPage: true });
   await pub.p.dblclick('button[type=submit]');
   await pub.p.waitForSelector('.ref');

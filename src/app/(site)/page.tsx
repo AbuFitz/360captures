@@ -2,12 +2,10 @@ import { BookButton } from '@/components/BookButton';
 import { AreaMap } from '@/components/AreaMap';
 import Link from 'next/link';
 import { AREAS } from '@/lib/areas';
-import { PHOTOS } from '@/lib/photos';
-import { Bokeh } from '@/components/Bokeh';
+import { PackageCards } from '@/components/PackageCards';
 import { MediaReel } from '@/components/MediaReel';
 import { Closing, EventPanels, Follow, INCLUDED, Steps, Title } from '@/components/Sections';
-import { FAQ, getPublishedPackages } from '@/lib/public';
-import { PRICES } from '@/lib/pricing';
+import { FAQ } from '@/lib/public';
 import { SITE } from '@/lib/site';
 import { mediaExists } from '@/lib/media';
 import { Icon4K, IconFilter, IconLayers } from '@/components/Icons';
@@ -22,10 +20,10 @@ export default async function Home() {
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
   return (<>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-    <div className="hero-wrap"><section className="hero">
+    <div className="hero-wrap home-hero"><section className="hero">
       <div className="in hero-in">
         <p className="pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="8" width="13" height="10" rx="2" /><path d="m15 12 6-3v8l-6-3" /><circle cx="6" cy="5" r="2" /><circle cx="11" cy="5" r="2" /></svg>360 video booth hire</p>
-        <h1 className="d0">A slow-motion <em>360° experience</em> for your event.</h1>
+        <h1 className="d0">Your event,<br /><em>in 360°.</em></h1>
         <p className="lead">Guests step onto the platform, our camera arm circles them, and seconds later they&rsquo;re holding a share-worthy clip.</p>
         <div className="acts"><BookButton className="btn btn-white">Book your event <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></BookButton><a className="btn btn-outline" href="#moments"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z" /></svg>See it in action</a></div>
         <ul className="hero-feats d-only"><li><Icon4K />4K visuals</li><li><IconFilter />Custom filters</li><li><IconLayers />Props included</li></ul>
@@ -37,10 +35,10 @@ export default async function Home() {
           <img src={heroD} alt="The 360 Captures & Events booth: platform with colour-changing LED edge, ring light on a pole, branded totem and rope barriers" fetchPriority="high" />
         </picture>
       </div>
-      <ul className="hero-feats m-only"><li><Icon4K />4K visuals</li><li><IconFilter />Custom filters</li><li><IconLayers />Props included</li></ul>
+      <a className="hero-scroll" href="#how">Step inside <span aria-hidden="true">↓</span></a><ul className="hero-feats m-only"><li><Icon4K />4K visuals</li><li><IconFilter />Custom filters</li><li><IconLayers />Props included</li></ul>
     </section></div>
 
-    <section id="how" className="sec noir round"><div className="in">
+    <section id="how" className="sec noir round how-section"><div className="in">
       <Title n="01" a="Step on." b="Spin. Share." />
       <Steps />
     </div></section>
@@ -60,19 +58,14 @@ export default async function Home() {
       </div>
     </div></section>
 
-    <section className="sec"><div className="in">
+    <section className="sec events-section"><div className="in">
       <Title n="03" a="Whatever you&rsquo;re" b="celebrating" />
       <EventPanels />
     </div></section>
 
     <section id="packages" className="sec noir round"><div className="in">
       <Title n="04" a="Choose your time" b="on the platform" />
-      <div className="pks">{PRICES.map((c) => (
-        <article key={c.hours} className="pk"><h3>{c.hours} hours</h3>
-          <dl className="rates"><div><dt>With LED enclosure</dt><dd>£{c.led}</dd></div><div><dt>Without enclosure</dt><dd>£{c.plain}</dd></div></dl>
-          <p>Props and custom filters included.</p>
-          <BookButton className="btn btn-gold">Enquire about this</BookButton></article>
-      ))}</div>
+      <PackageCards />
       <h3 className="both">Every package includes</h3><ul className="chips">{INCLUDES.map((x) => <li key={x}>{x}</li>)}</ul>
       <p className="fine">We&rsquo;ll confirm availability for your date when you enquire.</p>
     </div></section>
@@ -80,7 +73,7 @@ export default async function Home() {
     <section id="moments" className="sec"><div className="in">
       <Title n="05" a="Always" b="on the move" />
       <MediaReel />
-      <div style={{ height: 48 }} /><Follow />
+      <div className="social-follow"><Follow /></div>
     </div></section>
 
     <section className="sec noir round"><div className="in areasplit">

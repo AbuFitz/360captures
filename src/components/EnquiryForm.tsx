@@ -1,180 +1,136 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PublicPackage } from '@/lib/public';
+import { enquirySchema } from '@/lib/validation';
+import { displayEventDate, londonToday } from '@/lib/enquiry-date';
 
 type Fields = Record<string, string>;
 const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', preferred_start: '', message: '', package_id: '' };
-const dur = (m: number) => (m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hour' : 'hours'}` : `${m} minutes`);
-const money = (p: number | null) => (p == null ? 'Enquire for pricing' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100));
 const TYPES = [['wedding', 'Wedding'], ['corporate', 'Corporate event'], ['private', 'Birthday or party'], ['other', 'Something else']] as const;
+const EVENT_FIELDS = new Set(['event_type', 'preferred_date', 'preferred_start', 'venue_name', 'guest_count', 'package_id']);
+const validType = (type: string) => TYPES.some(([value]) => value === type) ? type : '';
+const hoursValue = (hours?: number) => hours === 4 || hours === 6 ? String(hours) : '';
+const stageTitles = ['Tell us about your event.', 'And a way to reach you.'];
 
-type StepKey = 'package_id' | 'event_type' | 'preferred_date' | 'venue_name' | 'guest_count' | 'name' | 'email' | 'phone' | 'message';
+type Props = { packages: PublicPackage[]; initialPackage: string; initialType: string; initialHours?: number; onClose?: () => void; onDone?: () => void; onBusy?: (value: boolean) => void };
 
-function Q({ t, hint, children }: { t: string; hint?: string; children: React.ReactNode }) { return (<div className="q"><h3 tabIndex={-1} id="q-h">{t}</h3>{hint && <p className="hint">{hint}</p>}{children}</div>); }
-
-const SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const t12 = (t: string) => { const h = Number(t.slice(0, 2)); return `${h % 12 || 12}${t.slice(2)} ${h < 12 ? 'am' : 'pm'}`; };
-
-/** Month calendar, then start-time chips once a day is chosen. */
-function DatePicker({ date, time, onDate, onTime }: { date: string; time: string; onDate: (d: string) => void; onTime: (t: string) => void }) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const [m, setM] = useState(() => { const d = date ? new Date(date + 'T12:00:00') : today; return new Date(d.getFullYear(), d.getMonth(), 1); });
-  const first = (m.getDay() + 6) % 7; // Monday first
-  const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-  const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => new Date(m.getFullYear(), m.getMonth(), i + 1))];
-  const canPrev = m > new Date(today.getFullYear(), today.getMonth(), 1);
-  return (
-    <div className="dp">
-      <div className="dp-head">
-        <button type="button" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() - 1, 1))} disabled={!canPrev} aria-label="Previous month">‹</button>
-        <b aria-live="polite">{m.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
-        <button type="button" onClick={() => setM(new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month">›</button>
-      </div>
-      <div className="dp-grid" role="grid" aria-label="Choose a date">
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="dp-dow" aria-hidden="true">{d}</span>)}
-        {cells.map((d, i) => d ? (
-          <button key={i} type="button" className="dp-day" disabled={d < today} aria-pressed={date === iso(d)} aria-label={d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => onDate(iso(d))}>{d.getDate()}</button>
-        ) : <span key={i} />)}
-      </div>
-      {date && (<div className="dp-times"><p className="dp-sub">Preferred start time <span>(we&rsquo;ll confirm)</span></p>
-        <div className="dp-slots" role="group" aria-label="Preferred start time">{SLOTS.map((t) => <button key={t} type="button" aria-pressed={time === t} onClick={() => onTime(time === t ? '' : t)}>{t12(t)}</button>)}</div></div>)}
-    </div>
-  );
-}
-
-/** One question per screen. Choice questions advance on tap; everything else on Continue / Enter. */
-export function EnquiryForm({ packages, initialPackage, initialType, onClose, onDone }: { packages: PublicPackage[]; initialPackage: string; initialType: string; onClose?: () => void; onDone?: () => void }) {
-  const [v, setV] = useState<Fields>({ ...EMPTY, package_id: initialPackage, event_type: initialType });
+export function EnquiryForm({ packages, initialPackage, initialType, initialHours, onClose, onDone, onBusy }: Props) {
+  const [v, setV] = useState<Fields>(() => ({ ...EMPTY, package_id: packages.some(p => p.id === initialPackage) ? initialPackage : '', event_type: validType(initialType) }));
+  const [hire, setHire] = useState(hoursValue(initialHours));
+  const [enclosure, setEnclosure] = useState('');
   const [guestUnknown, setGuestUnknown] = useState(false);
   const [dateNotSet, setDateNotSet] = useState(false);
   const [errors, setErrors] = useState<Fields>({});
+  const [stage, setStage] = useState(0);
   const [state, setState] = useState<'idle' | 'submitting' | 'failed' | 'done'>('idle');
   const [formError, setFormError] = useState('');
-  const [ref, setRef] = useState('');
-  const steps = useMemo<StepKey[]>(() => [...(packages.length ? ['package_id' as const] : []), ...(initialType ? [] : ['event_type' as const]), 'preferred_date', 'venue_name', 'guest_count', 'name', 'email', 'phone', 'message'], [packages.length, initialType]);
-  const [i, setI] = useState(() => (initialPackage ? 1 : 0) && packages.length ? 1 : 0);
-  const key = useRef(''); const lock = useRef(false);
-  useEffect(() => { key.current = crypto.randomUUID(); }, []);
-  const cur = steps[i]; const last = i === steps.length - 1;
-  useEffect(() => { // move focus to the new question so keyboard and screen-reader users follow along
-    const el = document.querySelector<HTMLElement>('.q input:not([type=radio]):not([type=checkbox]), .q textarea');
-    (el ?? document.getElementById('q-h'))?.focus({ preventScroll: true });
-  }, [i]);
-
-  const put = (k: string, val: string) => { setV((o) => ({ ...o, [k]: val })); if (errors[k]) setErrors((o) => { const n = { ...o }; delete n[k]; return n; }); };
-  const pkg = packages.find((p) => p.id === v.package_id);
-
-  function check(k: StepKey): string {
-    const t = v[k]?.trim() ?? '';
-    switch (k) {
-      case 'event_type': return t ? '' : 'Choose an event type';
-      case 'preferred_date': return dateNotSet || t ? '' : 'Choose a date, or tap “Not sure yet”';
-      case 'venue_name': return t.length >= 2 ? '' : 'Enter the venue, or the town if it isn’t decided';
-      case 'guest_count': return guestUnknown || (Number(t) >= 1) ? '' : 'Enter a guest count, or tap “Not sure yet”';
-      case 'name': return t.length >= 2 ? '' : 'Enter your name';
-      case 'email': return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? '' : 'Enter a valid email address';
-      case 'phone': return t.replace(/\D/g, '').length >= 9 ? '' : 'Enter a phone number we can reach you on';
-      default: return '';
-    }
-  }
-  const go = (n: number) => { setI(Math.max(0, Math.min(steps.length - 1, n))); };
-  function next(e?: React.FormEvent) {
-    e?.preventDefault();
-    const msg = check(cur);
-    if (msg) { setErrors((o) => ({ ...o, [cur]: msg })); return; }
-    if (!last) go(i + 1); else void send();
-  }
-  const pick = (k: string, val: string) => { put(k, val); setTimeout(() => setI((n) => Math.min(steps.length - 1, n + 1)), 160); };
-
-  async function send() {
-    if (lock.current) return;
-    lock.current = true; setState('submitting'); setFormError('');
-    try {
-      const res = await fetch('/api/enquiries', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...v, idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, preferred_start: dateNotSet ? '' : v.preferred_start, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); return; }
-      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); const first = Math.min(...Object.keys(data.fields).map((k) => { const x = steps.indexOf(k as StepKey); return x < 0 ? steps.length - 1 : x; })); setI(first); return; }
-      setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed');
-    } catch { setFormError('We couldn’t reach the server. Check your connection and try again. Nothing was sent.'); setState('failed'); }
-    finally { lock.current = false; }
-  }
-
-  if (state === 'done') {
-    return (
-      <div className="success" role="status">
-        <h2>Thanks, we&rsquo;ve got it.</h2>
-        <p className="lede">Our team will be in touch to talk through availability for your date.</p>
-        <div className="notice"><strong>This isn&rsquo;t a confirmed booking yet.</strong> We&rsquo;ll confirm separately once we&rsquo;ve agreed the details.</div>
-        <div><div className="label">Your reference</div><div className="ref">{ref}</div></div>
-        {onClose ? <button type="button" className="btn btn-primary" onClick={onClose}>Close</button> : <Link href="/" className="tlink">Back to home</Link>}
-      </div>
-    );
-  }
-
+  const [reference, setReference] = useState('');
+  const form = useRef<HTMLFormElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const key = useRef('');
+  const lock = useRef(false);
+  const abort = useRef<AbortController | null>(null);
   const busy = state === 'submitting';
-  const err = (k: string) => errors[k] ? <p className="err" id={`${k}-err`} role="alert">{errors[k]}</p> : null;
-  const inv = (k: string) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${k}-err` : undefined } as const);
 
-  return (
-    <form className="wiz" onSubmit={next} noValidate aria-busy={busy} aria-labelledby="q-h">
-      <div className="wiz-top">
-        <button type="button" className="wiz-back" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Back to the previous question">←</button>
-        <div className="wiz-bar" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Question ${i + 1} of ${steps.length}`}><span style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
-        <span className="wiz-n" aria-hidden="true">{i + 1}/{steps.length}</span>
-      </div>
+  useEffect(() => {
+    setV(previous => ({ ...previous, ...(validType(initialType) ? { event_type: initialType } : {}), ...(packages.some(p => p.id === initialPackage) ? { package_id: initialPackage } : {}) }));
+    if (hoursValue(initialHours)) setHire(hoursValue(initialHours));
+  }, [initialType, initialPackage, initialHours, packages]);
+  useEffect(() => { body.current?.scrollTo({ top: 0 }); heading.current?.focus({ preventScroll: true }); }, [stage, state === 'done']);
+  useEffect(() => () => abort.current?.abort(), []);
 
-      {state === 'failed' && <div className="notice bad" role="alert"><strong>Your enquiry wasn&rsquo;t sent.</strong> {formError} Your answers are still here, so tap <em>Send enquiry</em> to retry.</div>}
+  const put = (field: string, value: string) => {
+    setV(previous => ({ ...previous, [field]: value }));
+    setErrors(previous => { const next = { ...previous }; delete next[field]; return next; });
+  };
+  const err = (field: string) => errors[field] ? <p className="err" id={`${field}-err`} role="alert">{errors[field]}</p> : null;
+  const invalid = (field: string) => ({ 'aria-invalid': errors[field] ? true : undefined, 'aria-describedby': errors[field] ? `${field}-err` : undefined });
+  const selectedPackage = packages.find(p => p.id === v.package_id);
+  const eventName = TYPES.find(([type]) => type === v.event_type)?.[1] ?? 'Your event';
+  const hireName = selectedPackage?.name ?? (hire ? `${hire} hours` : 'Hire length to discuss');
+  function payload() {
+    key.current ||= crypto.randomUUID();
+    const preferences = !selectedPackage && (hire || enclosure) ? `Hire preference: ${hire ? `${hire} hours` : 'to discuss'}; LED enclosure: ${enclosure || 'to discuss'}.` : '';
+    return { ...v, message: [preferences, v.message.trim()].filter(Boolean).join('\n\n'), idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, preferred_start: dateNotSet ? '' : v.preferred_start, date_not_set: dateNotSet, website: (form.current?.elements.namedItem('website') as HTMLInputElement | null)?.value ?? '' };
+  }
+  function showErrors(fields: Fields) {
+    setErrors(fields);
+    const first = Object.keys(fields).find(field => EVENT_FIELDS.has(field));
+    const targetStage = first ? 0 : 1;
+    setStage(targetStage);
+    requestAnimationFrame(() => {
+      const target = form.current?.querySelector<HTMLElement>(`[data-field="${first ?? Object.keys(fields)[0]}"]`);
+      target?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      target?.focus({ preventScroll: true });
+    });
+  }
+  function validate(eventOnly: boolean) {
+    const result = enquirySchema.safeParse(payload());
+    if (result.success) return true;
+    const fields: Fields = {};
+    for (const issue of result.error.issues) {
+      const field = String(issue.path[0] ?? 'form');
+      if (!eventOnly || EVENT_FIELDS.has(field)) fields[field] ??= issue.message;
+    }
+    if (!Object.keys(fields).length) return true;
+    showErrors(fields); return false;
+  }
+  async function send() {
+    if (lock.current || !validate(false)) return;
+    lock.current = true; setState('submitting'); setFormError(''); onBusy?.(true);
+    const controller = new AbortController(); abort.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload()), signal: controller.signal });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.ok && typeof data.ref === 'string' && data.ref) { setReference(data.ref); setState('done'); onDone?.(); return; }
+      if (response.status === 422 && data.fields && Object.keys(data.fields).length) {
+        const fields = data.fields as Fields;
+        if (fields.package_id) setV(previous => ({ ...previous, package_id: '' }));
+        showErrors(fields); setState('idle');
+        if (fields.form || Object.keys(fields).some(field => !(field in EMPTY))) { setFormError('Please check your details and try again.'); setState('failed'); }
+        return;
+      }
+      setFormError(data.error || 'We couldn’t confirm receipt. Your answers are still here; please try again.'); setState('failed');
+    } catch { setFormError('We couldn’t confirm your enquiry was received. Your answers are still here; check your connection and retry.'); setState('failed'); }
+    finally { clearTimeout(timeout); lock.current = false; onBusy?.(false); }
+  }
+  function next(event: React.FormEvent) {
+    event.preventDefault(); if (busy) return;
+    if (stage === 0) { if (validate(true)) { setErrors({}); setStage(1); } }
+    else void send();
+  }
 
-      {cur === 'package_id' && (
-        <Q t="Which package are you thinking of?" hint="You can change this later.">
-          <div className="opts">
-            {packages.map((p) => <button type="button" key={p.id} className="opt" aria-pressed={v.package_id === p.id} onClick={() => pick('package_id', p.id)}><b>{p.name}</b><span>{dur(p.duration_minutes)} · {money(p.price_pence)}</span></button>)}
-            <button type="button" className="opt" aria-pressed={v.package_id === ''} onClick={() => pick('package_id', '')}><b>Not sure yet</b><span>Talk it through with me</span></button>
-          </div>{err('package_id')}
-        </Q>)}
-
-      {cur === 'event_type' && (
-        <Q t="What are you celebrating?">
-          <div className="opts" role="group" aria-labelledby="q-h">{TYPES.map(([val, label]) => <button type="button" key={val} className="opt" aria-pressed={v.event_type === val} onClick={() => pick('event_type', val)}><b>{label}</b></button>)}</div>{err('event_type')}
-        </Q>)}
-
-      {cur === 'preferred_date' && (
-        <Q t="When is it?" hint="A rough date is fine. We’ll check availability.">
-          {!dateNotSet && <DatePicker date={v.preferred_date} time={v.preferred_start} onDate={(d) => put('preferred_date', d)} onTime={(t) => put('preferred_start', t)} />}
-          <label className="check"><input type="checkbox" checked={dateNotSet} onChange={(e) => { setDateNotSet(e.target.checked); setErrors((o) => { const n = { ...o }; delete n.preferred_date; return n; }); }} />Not sure yet</label>{err('preferred_date')}
-        </Q>)}
-
-      {cur === 'venue_name' && (
-        <Q t="Where is it?" hint="The venue, or just the town if it isn’t decided.">
-          <input id="venue_name" type="text" autoComplete="off" value={v.venue_name} onChange={(e) => put('venue_name', e.target.value)} {...inv('venue_name')} aria-label="Venue or town" />{err('venue_name')}
-        </Q>)}
-
-      {cur === 'guest_count' && (
-        <Q t="Roughly how many guests?">
-          <input id="guest_count" type="number" inputMode="numeric" min={1} disabled={guestUnknown} value={guestUnknown ? '' : v.guest_count} onChange={(e) => put('guest_count', e.target.value)} {...inv('guest_count')} aria-label="Number of guests" />
-          <label className="check"><input type="checkbox" checked={guestUnknown} onChange={(e) => { setGuestUnknown(e.target.checked); setErrors((o) => { const n = { ...o }; delete n.guest_count; return n; }); }} />Not sure yet</label>{err('guest_count')}
-        </Q>)}
-
-      {cur === 'name' && <Q t="What’s your name?"><input id="name" type="text" autoComplete="name" value={v.name} onChange={(e) => put('name', e.target.value)} {...inv('name')} aria-label="Full name" />{err('name')}</Q>}
-      {cur === 'email' && <Q t="Your email?" hint="We’ll reply here."><input id="email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={(e) => put('email', e.target.value)} {...inv('email')} aria-label="Email" />{err('email')}</Q>}
-      {cur === 'phone' && <Q t="And a phone number?" hint="Only used to talk about your event."><input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={v.phone} onChange={(e) => put('phone', e.target.value)} {...inv('phone')} aria-label="Phone" />{err('phone')}</Q>}
-      {cur === 'message' && (
-        <Q t="Anything else we should know?" hint="Optional: music, theme, timings, questions.">
-          <textarea id="message" value={v.message} onChange={(e) => put('message', e.target.value)} maxLength={2000} aria-label="Message" />
-          <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
-        </Q>)}
-
-      {cur !== 'package_id' && cur !== 'event_type' && (
-        <button type="submit" className="btn btn-primary wiz-next" disabled={busy} aria-disabled={busy}>
-          {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : last ? (state === 'failed' ? 'Send enquiry again' : 'Send enquiry') : 'Continue'}
-        </button>)}
-      {last && <p className="small muted">Sending an enquiry doesn&rsquo;t confirm a booking. We use your details only to reply. <Link className="tlink" href="/privacy">Privacy notice</Link>.</p>}
-      {(cur === 'package_id' || cur === 'event_type') && pkg && <p className="small muted">{pkg.name} selected.</p>}
-    </form>
-  );
+  const summary = <dl className="brief-summary"><div><dt>Event</dt><dd>{eventName}</dd></div><div><dt>When</dt><dd>{dateNotSet ? 'Date to be decided' : displayEventDate(v.preferred_date)}{!dateNotSet && v.preferred_start && <span> · {v.preferred_start}</span>}</dd></div><div><dt>Where</dt><dd>{v.venue_name || 'Venue to be decided'}</dd></div><div><dt>Guests</dt><dd>{guestUnknown ? 'To be confirmed' : v.guest_count || 'To be confirmed'}</dd></div><div><dt>Hire</dt><dd>{hireName}{enclosure && !selectedPackage && <span> · {enclosure === 'with' ? 'with' : 'without'} enclosure</span>}</dd></div></dl>;
+  return <div className="booking-layout">
+    <aside className="booking-aside" aria-label="Your event summary"><p className="brief-label">Your 360° brief</p><h3>Your event<br /><em>at a glance.</em></h3>{summary}<p className="brief-note">We’ll check your date and confirm the details with you.</p><img src="/media/balloons/360-gold-800.webp" alt="" width="800" height="401" /></aside>
+    <div className="sheet-body" ref={body}>
+      {state === 'done' ? <div className="success" role="status"><span className="success-mark" aria-hidden="true">✓</span><h2 ref={heading} tabIndex={-1}>Thanks, we&rsquo;ve got it.</h2><p>Our team will be in touch to talk through availability for your date.</p><div className="notice"><strong>This isn&rsquo;t a confirmed booking yet.</strong> We’ll confirm separately once we’ve agreed the details.</div><div><span className="label">Your reference</span><div className="ref">{reference}</div></div>{onClose ? <button type="button" className="btn btn-primary" onClick={onClose}>Close</button> : <Link href="/">Back to home</Link>}</div> :
+      <form ref={form} className="event-brief" onSubmit={next} noValidate aria-busy={busy} aria-labelledby="brief-heading">
+        <nav className="brief-progress" aria-label="Enquiry progress"><span aria-current={stage === 0 ? 'step' : undefined}>01 <b>Your event</b></span><span aria-current={stage === 1 ? 'step' : undefined}>02 <b>Your details</b></span></nav>
+        <h3 id="brief-heading" ref={heading} tabIndex={-1}>{stageTitles[stage]}</h3>
+        <p className="brief-intro">{stage === 0 ? 'The essentials first. It’s fine if a few things are still undecided.' : 'We’ll use these details to reply about your event.'}</p>
+        {state === 'failed' && <div className="notice bad" role="alert"><strong>Your enquiry needs another try.</strong> {formError}</div>}
+        <fieldset disabled={busy} className="brief-fields">
+        {stage === 0 ? <>
+          <div className="field"><span id="event-type-label">What are you celebrating?</span><div className="event-options" role="group" aria-labelledby="event-type-label" data-field="event_type" tabIndex={-1} {...invalid('event_type')}>{TYPES.map(([type, name]) => <button key={type} type="button" aria-pressed={v.event_type === type} onClick={() => put('event_type', type)}>{name}<span aria-hidden="true">{v.event_type === type ? '✓' : '+'}</span></button>)}</div>{err('event_type')}</div>
+          <div className="brief-row"><div className="field"><label htmlFor="preferred_date">Event date</label><input id="preferred_date" data-field="preferred_date" type="date" min={londonToday()} value={dateNotSet ? '' : v.preferred_date} disabled={dateNotSet} onChange={e => put('preferred_date', e.target.value)} {...invalid('preferred_date')} /><label className="check"><input type="checkbox" checked={dateNotSet} onChange={e => { setDateNotSet(e.target.checked); setErrors(previous => { const next = { ...previous }; delete next.preferred_date; delete next.preferred_start; return next; }); }} />Date not set yet</label>{err('preferred_date')}</div><div className="field"><label htmlFor="preferred_start">Start time <span>(optional)</span></label><input id="preferred_start" data-field="preferred_start" type="time" disabled={dateNotSet} value={dateNotSet ? '' : v.preferred_start} onChange={e => put('preferred_start', e.target.value)} {...invalid('preferred_start')} />{err('preferred_start')}</div></div>
+          <div className="field"><label htmlFor="venue_name">Venue or town</label><input id="venue_name" data-field="venue_name" type="text" autoComplete="off" maxLength={160} value={v.venue_name} onChange={e => put('venue_name', e.target.value)} {...invalid('venue_name')} />{err('venue_name')}</div>
+          <div className="field"><label htmlFor="guest_count">Rough guest numbers</label><input id="guest_count" data-field="guest_count" type="number" inputMode="numeric" min={1} max={5000} step={1} disabled={guestUnknown} value={guestUnknown ? '' : v.guest_count} onChange={e => put('guest_count', e.target.value)} {...invalid('guest_count')} /><label className="check"><input type="checkbox" checked={guestUnknown} onChange={e => { setGuestUnknown(e.target.checked); setErrors(previous => { const next = { ...previous }; delete next.guest_count; return next; }); }} />Guest count not sure yet</label>{err('guest_count')}</div>
+          {packages.length ? <div className="field"><label htmlFor="package_id">Package</label><select id="package_id" data-field="package_id" value={v.package_id} onChange={e => put('package_id', e.target.value)} {...invalid('package_id')}><option value="">Help me choose</option>{packages.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>{err('package_id')}</div> : null}{!selectedPackage && <div className="brief-row"><div className="field"><label htmlFor="hire-hours">Hire length</label><select id="hire-hours" value={hire} onChange={e => setHire(e.target.value)}><option value="">Help me choose</option><option value="4">4 hours</option><option value="6">6 hours</option></select></div><div className="field"><label htmlFor="enclosure">LED enclosure</label><select id="enclosure" value={enclosure} onChange={e => setEnclosure(e.target.value)}><option value="">Not sure yet</option><option value="with">With enclosure</option><option value="without">Without enclosure</option></select></div></div>}
+        </> : <>
+          <div className="field"><label htmlFor="name">Your name</label><input id="name" data-field="name" type="text" autoComplete="name" maxLength={120} value={v.name} onChange={e => put('name', e.target.value)} {...invalid('name')} />{err('name')}</div>
+          <div className="field"><label htmlFor="email">Email address</label><input id="email" data-field="email" type="email" inputMode="email" autoComplete="email" maxLength={254} value={v.email} onChange={e => put('email', e.target.value)} {...invalid('email')} />{err('email')}</div>
+          <div className="field"><label htmlFor="phone">Phone number</label><input id="phone" data-field="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={30} value={v.phone} onChange={e => put('phone', e.target.value)} {...invalid('phone')} />{err('phone')}</div>
+          <div className="field"><label htmlFor="message">Anything else? <span>(optional)</span></label><textarea id="message" data-field="message" maxLength={1700} value={v.message} onChange={e => put('message', e.target.value)} {...invalid('message')} />{err('message')}</div>
+          <details className="brief-review"><summary>Review your event details</summary>{summary}</details>
+        </>}
+        <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
+        </fieldset>
+        <footer className="brief-actions">{stage > 0 && <button type="button" className="brief-back" disabled={busy} onClick={() => { setStage(0); setFormError(''); if (state === 'failed') setState('idle'); }}>← Back</button>}<button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : stage === 0 ? 'Continue →' : state === 'failed' ? 'Send enquiry again' : 'Send enquiry'}</button><p>An enquiry isn’t a confirmed booking. <Link href="/privacy">Privacy notice</Link>.</p></footer>
+      </form>}
+    </div>
+  </div>;
 }

@@ -1,61 +1,23 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { TIKTOK_IDS } from '@/lib/tiktok';
-import { MOMENTS } from '@/components/Sections';
+import { useEffect, useId, useRef, useState } from 'react';
+import { MOMENTS } from './Sections';
 import { SITE } from '@/lib/site';
 
-type Item = { k: 'p'; src: string; cap: string; from: string; href: string } | { k: 'v'; id: string };
-
-/** Photos (from the client's Instagram/TikTok) interleaved with live TikTok players, repeated so the reel never ends. */
-function build(): Item[] {
-  const out: Item[] = []; let p = 0, v = 0;
-  const pattern = 'PVPPVPV';
-  for (let i = 0; p < MOMENTS.length || v < TIKTOK_IDS.length; i++) {
-    let want = pattern[i % pattern.length];
-    if (want === 'P' && p >= MOMENTS.length) want = 'V';
-    if (want === 'V' && v >= TIKTOK_IDS.length) want = 'P';
-    if (want === 'P') { const m = MOMENTS[p++]; out.push({ k: 'p', src: m.src, cap: m.cap, from: m.from, href: m.href }); }
-    else out.push({ k: 'v', id: TIKTOK_IDS[v++] });
-  }
-  return out;
-}
-const ITEMS = build();
-
-function Video({ id, eager, n }: { id: string; eager: boolean; n: number }) {
-  const box = useRef<HTMLLIElement>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const el = box.current; if (!el) return;
-    if (eager) { const t = setTimeout(() => setOn(true), 150 + n * 250); return () => clearTimeout(t); }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { rootMargin: '0px 1500px' });
-    io.observe(el); return () => io.disconnect();
-  }, []);
-  return (
-    <li ref={box} className="rl tt">
-      {on && <iframe onLoad={(e) => e.currentTarget.classList.add('ready')} title="TikTok video from 360 Captures & Events" src={`https://www.tiktok.com/player/v1/${id}?autoplay=1&muted=1&loop=1&controls=0&description=0&music_info=0&rel=0&native_context_menu=0`} allow="autoplay; fullscreen; picture-in-picture" loading="eager" referrerPolicy="strict-origin-when-cross-origin" />}
-      <a className="tt-link" href={`${SITE.tiktok}/video/${id}`} target="_blank" rel="noopener noreferrer">Watch on TikTok</a>
-    </li>
-  );
-}
-
+/** A browsable contact sheet of real moments. No duplicate players or unsolicited autoplay. */
 export function MediaReel() {
-  const list = (dup: boolean) => ITEMS.map((it, i) => it.k === 'v'
-    ? <Video key={`${dup}v${it.id}`} id={it.id} eager={!dup} n={i} />
-    : (
-      <li key={`${dup}p${it.src}`} className={`rl rph ${i % 2 ? 'tall' : ''}`}>
-        <a href={it.href} target="_blank" rel="noopener noreferrer" tabIndex={dup ? -1 : 0}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={it.src} alt={dup ? '' : it.cap} width={405} height={720} decoding="async" />
-          <span className="m-tag">{it.from}</span><span className="m-cap">{it.cap}</span>
-        </a>
-      </li>
-    ));
-  return (
-    <div className="reel">
-      <ul className="reel-track" aria-label="Moments from our Instagram and TikTok">
-        {list(false)}
-        <span className="reel-dup" aria-hidden="true" style={{ display: 'contents' }}>{list(true)}</span>
-      </ul>
-    </div>
-  );
+  const rail = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const [edges, setEdges] = useState({ start: true, end: false });
+  useEffect(() => {
+    const el = rail.current; if (!el) return;
+    const update = () => setEdges({ start: el.scrollLeft < 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
+    el.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update); observer.observe(el); update();
+    return () => { observer.disconnect(); el.removeEventListener('scroll', update); };
+  }, []);
+  const move = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  return <div className="moment-sheet">
+    <div className="reel-toolbar"><a className="tlink" href={SITE.tiktok} target="_blank" rel="noopener noreferrer">Watch the videos on TikTok</a><div><button type="button" aria-label="Previous moments" aria-controls={id} disabled={edges.start} onClick={() => move(-1)}>←</button><button type="button" aria-label="Next moments" aria-controls={id} disabled={edges.end} onClick={() => move(1)}>→</button></div></div>
+    <div className="reel" id={id} ref={rail}><ul className="reel-track" aria-label="Moments from our Instagram and TikTok">{MOMENTS.map((moment, index) => <li className="rl photo-print" key={moment.src}><a href={moment.href} target="_blank" rel="noopener noreferrer"><img src={moment.src} alt={moment.cap} width="405" height="720" loading="lazy" decoding="async" /><span className="print-caption"><span>{String(index + 1).padStart(2, '0')}</span>{moment.cap}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></span></a></li>)}</ul></div>
+  </div>;
 }

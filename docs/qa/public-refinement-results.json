@@ -1,0 +1,501 @@
+{
+  "results": [
+    "double-tapping an event choice never skips the date",
+    "missing event fields and fractional guest counts stay on the event step with focused errors",
+    "phone validation, Back and close/reopen preserve the complete draft",
+    "422 returns to the right field; failure preserves answers; retry reuses the key; busy double clicks and reopening produce one request; success waits for acknowledgement",
+    "fresh enquiry resets after success; menu-to-book handoff keeps scroll locked; keyboard focus remains in dialog; Escape releases it",
+    "both hire buttons and /book deep links carry the selection; stale package presets cannot block completion",
+    "photo viewer locks the background and restores scrolling on Escape",
+    "failed map tiles show real coverage links",
+    "photo rail supports buttons and reduced motion without autoplay players",
+    "real API rejects invalid data and cross-origin submission",
+    "16 public routes and both form steps fit at 360, 390, 430, 768, 1024 and 1440px; footer logo absent throughout",
+    "200% text on a short mobile viewport remains scrollable and can reach the contact step",
+    "touch booking works with normal motion enabled"
+  ],
+  "metrics": [
+    {
+      "width": 360,
+      "path": "/",
+      "height": 10054
+    },
+    {
+      "width": 360,
+      "path": "/experience",
+      "height": 4327
+    },
+    {
+      "width": 360,
+      "path": "/events",
+      "height": 2864
+    },
+    {
+      "width": 360,
+      "path": "/gallery",
+      "height": 3197
+    },
+    {
+      "width": 360,
+      "path": "/packages",
+      "height": 3527
+    },
+    {
+      "width": 360,
+      "path": "/about",
+      "height": 2329
+    },
+    {
+      "width": 360,
+      "path": "/contact",
+      "height": 2069
+    },
+    {
+      "width": 360,
+      "path": "/areas",
+      "height": 2872
+    },
+    {
+      "width": 360,
+      "path": "/privacy",
+      "height": 1784
+    },
+    {
+      "width": 360,
+      "path": "/terms",
+      "height": 1376
+    },
+    {
+      "width": 360,
+      "path": "/events/weddings",
+      "height": 3624
+    },
+    {
+      "width": 360,
+      "path": "/events/corporate",
+      "height": 3205
+    },
+    {
+      "width": 360,
+      "path": "/events/birthdays",
+      "height": 3178
+    },
+    {
+      "width": 360,
+      "path": "/events/proms-graduations",
+      "height": 3178
+    },
+    {
+      "width": 360,
+      "path": "/areas/london",
+      "height": 3413
+    },
+    {
+      "width": 360,
+      "path": "/areas/hertfordshire",
+      "height": 3507
+    },
+    {
+      "width": 390,
+      "path": "/",
+      "height": 10076
+    },
+    {
+      "width": 390,
+      "path": "/experience",
+      "height": 4302
+    },
+    {
+      "width": 390,
+      "path": "/events",
+      "height": 2910
+    },
+    {
+      "width": 390,
+      "path": "/gallery",
+      "height": 3256
+    },
+    {
+      "width": 390,
+      "path": "/packages",
+      "height": 3408
+    },
+    {
+      "width": 390,
+      "path": "/about",
+      "height": 2277
+    },
+    {
+      "width": 390,
+      "path": "/contact",
+      "height": 2016
+    },
+    {
+      "width": 390,
+      "path": "/areas",
+      "height": 2819
+    },
+    {
+      "width": 390,
+      "path": "/privacy",
+      "height": 1702
+    },
+    {
+      "width": 390,
+      "path": "/terms",
+      "height": 1346
+    },
+    {
+      "width": 390,
+      "path": "/events/weddings",
+      "height": 3621
+    },
+    {
+      "width": 390,
+      "path": "/events/corporate",
+      "height": 3190
+    },
+    {
+      "width": 390,
+      "path": "/events/birthdays",
+      "height": 3164
+    },
+    {
+      "width": 390,
+      "path": "/events/proms-graduations",
+      "height": 3164
+    },
+    {
+      "width": 390,
+      "path": "/areas/london",
+      "height": 3285
+    },
+    {
+      "width": 390,
+      "path": "/areas/hertfordshire",
+      "height": 3478
+    },
+    {
+      "width": 430,
+      "path": "/",
+      "height": 10200
+    },
+    {
+      "width": 430,
+      "path": "/experience",
+      "height": 4324
+    },
+    {
+      "width": 430,
+      "path": "/events",
+      "height": 3041
+    },
+    {
+      "width": 430,
+      "path": "/gallery",
+      "height": 3330
+    },
+    {
+      "width": 430,
+      "path": "/packages",
+      "height": 3325
+    },
+    {
+      "width": 430,
+      "path": "/about",
+      "height": 2312
+    },
+    {
+      "width": 430,
+      "path": "/contact",
+      "height": 1992
+    },
+    {
+      "width": 430,
+      "path": "/areas",
+      "height": 2781
+    },
+    {
+      "width": 430,
+      "path": "/privacy",
+      "height": 1676
+    },
+    {
+      "width": 430,
+      "path": "/terms",
+      "height": 1347
+    },
+    {
+      "width": 430,
+      "path": "/events/weddings",
+      "height": 3744
+    },
+    {
+      "width": 430,
+      "path": "/events/corporate",
+      "height": 3248
+    },
+    {
+      "width": 430,
+      "path": "/events/birthdays",
+      "height": 3221
+    },
+    {
+      "width": 430,
+      "path": "/events/proms-graduations",
+      "height": 3240
+    },
+    {
+      "width": 430,
+      "path": "/areas/london",
+      "height": 3113
+    },
+    {
+      "width": 430,
+      "path": "/areas/hertfordshire",
+      "height": 3260
+    },
+    {
+      "width": 768,
+      "path": "/",
+      "height": 8574
+    },
+    {
+      "width": 768,
+      "path": "/experience",
+      "height": 4818
+    },
+    {
+      "width": 768,
+      "path": "/events",
+      "height": 2584
+    },
+    {
+      "width": 768,
+      "path": "/gallery",
+      "height": 4193
+    },
+    {
+      "width": 768,
+      "path": "/packages",
+      "height": 3140
+    },
+    {
+      "width": 768,
+      "path": "/about",
+      "height": 2746
+    },
+    {
+      "width": 768,
+      "path": "/contact",
+      "height": 2202
+    },
+    {
+      "width": 768,
+      "path": "/areas",
+      "height": 2699
+    },
+    {
+      "width": 768,
+      "path": "/privacy",
+      "height": 1753
+    },
+    {
+      "width": 768,
+      "path": "/terms",
+      "height": 1468
+    },
+    {
+      "width": 768,
+      "path": "/events/weddings",
+      "height": 2791
+    },
+    {
+      "width": 768,
+      "path": "/events/corporate",
+      "height": 2766
+    },
+    {
+      "width": 768,
+      "path": "/events/birthdays",
+      "height": 2740
+    },
+    {
+      "width": 768,
+      "path": "/events/proms-graduations",
+      "height": 2740
+    },
+    {
+      "width": 768,
+      "path": "/areas/london",
+      "height": 3225
+    },
+    {
+      "width": 768,
+      "path": "/areas/hertfordshire",
+      "height": 3302
+    },
+    {
+      "width": 1024,
+      "path": "/",
+      "height": 7391
+    },
+    {
+      "width": 1024,
+      "path": "/experience",
+      "height": 3378
+    },
+    {
+      "width": 1024,
+      "path": "/events",
+      "height": 2291
+    },
+    {
+      "width": 1024,
+      "path": "/gallery",
+      "height": 3234
+    },
+    {
+      "width": 1024,
+      "path": "/packages",
+      "height": 2633
+    },
+    {
+      "width": 1024,
+      "path": "/about",
+      "height": 1767
+    },
+    {
+      "width": 1024,
+      "path": "/contact",
+      "height": 1989
+    },
+    {
+      "width": 1024,
+      "path": "/areas",
+      "height": 2162
+    },
+    {
+      "width": 1024,
+      "path": "/privacy",
+      "height": 1524
+    },
+    {
+      "width": 1024,
+      "path": "/terms",
+      "height": 1232
+    },
+    {
+      "width": 1024,
+      "path": "/events/weddings",
+      "height": 2351
+    },
+    {
+      "width": 1024,
+      "path": "/events/corporate",
+      "height": 2325
+    },
+    {
+      "width": 1024,
+      "path": "/events/birthdays",
+      "height": 2325
+    },
+    {
+      "width": 1024,
+      "path": "/events/proms-graduations",
+      "height": 2378
+    },
+    {
+      "width": 1024,
+      "path": "/areas/london",
+      "height": 2554
+    },
+    {
+      "width": 1024,
+      "path": "/areas/hertfordshire",
+      "height": 2633
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "height": 8679
+    },
+    {
+      "width": 1440,
+      "path": "/experience",
+      "height": 3676
+    },
+    {
+      "width": 1440,
+      "path": "/events",
+      "height": 2746
+    },
+    {
+      "width": 1440,
+      "path": "/gallery",
+      "height": 3925
+    },
+    {
+      "width": 1440,
+      "path": "/packages",
+      "height": 2969
+    },
+    {
+      "width": 1440,
+      "path": "/about",
+      "height": 2052
+    },
+    {
+      "width": 1440,
+      "path": "/contact",
+      "height": 2128
+    },
+    {
+      "width": 1440,
+      "path": "/areas",
+      "height": 2337
+    },
+    {
+      "width": 1440,
+      "path": "/privacy",
+      "height": 1578
+    },
+    {
+      "width": 1440,
+      "path": "/terms",
+      "height": 1285
+    },
+    {
+      "width": 1440,
+      "path": "/events/weddings",
+      "height": 2646
+    },
+    {
+      "width": 1440,
+      "path": "/events/corporate",
+      "height": 2646
+    },
+    {
+      "width": 1440,
+      "path": "/events/birthdays",
+      "height": 2620
+    },
+    {
+      "width": 1440,
+      "path": "/events/proms-graduations",
+      "height": 2695
+    },
+    {
+      "width": 1440,
+      "path": "/areas/london",
+      "height": 2713
+    },
+    {
+      "width": 1440,
+      "path": "/areas/hertfordshire",
+      "height": 2785
+    }
+  ],
+  "exceptions": [],
+  "boundary": "Mocked submit responses; real 422/403 guards. Database persistence and notification delivery not tested."
+}

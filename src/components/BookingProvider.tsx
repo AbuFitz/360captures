@@ -2,43 +2,50 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { EnquiryForm } from './EnquiryForm';
 import type { PublicPackage } from '@/lib/public';
+import { syncDialogScroll } from '@/lib/dialog-scroll';
 
-type Preset = { type?: string; packageId?: string };
-const Ctx = createContext<{ open: (p?: Preset) => void }>({ open: () => {} });
+export type BookingPreset = { type?: string; packageId?: string; hireHours?: number };
+const Ctx = createContext<{ open: (preset?: BookingPreset) => void }>({ open: () => {} });
 export const useBooking = () => useContext(Ctx);
 
-/** Booking is always a popup: a bottom sheet on phones, a centred panel on larger screens. */
 export function BookingProvider({ packages, children }: { packages: PublicPackage[]; children: React.ReactNode }) {
-  const dlg = useRef<HTMLDialogElement>(null);
-  const [seed, setSeed] = useState({ n: 0, type: '', pkg: '' });
-  const stale = useRef(false);
-  const open = useCallback((p: Preset = {}) => {
-    setSeed((s) => (p.type || p.packageId || stale.current || s.n === 0 ? { n: s.n + 1, type: p.type ?? '', pkg: p.packageId ?? '' } : s));
-    stale.current = false;
-    const d = dlg.current; if (d && !d.open) { d.showModal(); document.body.classList.add('menu-open'); }
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [session, setSession] = useState<{ id: number; preset: BookingPreset }>({ id: 0, preset: {} });
+  const complete = useRef(false);
+  const busy = useRef(false);
+  const open = useCallback((preset: BookingPreset = {}) => {
+    // Closing/reopening keeps the draft and any in-flight request. A completed enquiry starts fresh.
+    if (!busy.current) {
+      const fresh = complete.current;
+      setSession(previous => fresh || previous.id === 0
+        ? { id: previous.id + 1, preset }
+        : { ...previous, preset: { ...previous.preset, ...preset } });
+      complete.current = false;
+    }
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+    syncDialogScroll();
   }, []);
-  const close = useCallback(() => dlg.current?.close(), []);
+  const close = useCallback(() => dialog.current?.close(), []);
   useEffect(() => {
-    const d = dlg.current; if (!d) return;
-    const onClose = () => document.body.classList.remove('menu-open');
-    d.addEventListener('close', onClose); return () => d.removeEventListener('close', onClose);
+    const el = dialog.current;
+    if (!el) return;
+    el.addEventListener('close', syncDialogScroll);
+    return () => { el.removeEventListener('close', syncDialogScroll); el.close(); syncDialogScroll(); };
   }, []);
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    if (q.has('book')) { open({ type: q.get('type') ?? undefined, packageId: q.get('package') ?? undefined }); window.history.replaceState(null, '', window.location.pathname + window.location.hash); }
+    const params = new URLSearchParams(location.search);
+    if (!params.has('book')) return;
+    const hours = Number(params.get('hours'));
+    open({ type: params.get('type') ?? undefined, packageId: params.get('package') ?? undefined, hireHours: hours === 4 || hours === 6 ? hours : undefined });
+    history.replaceState(null, '', location.pathname + location.hash);
   }, [open]);
-  return (
-    <Ctx.Provider value={{ open }}>
-      {children}
-      <dialog ref={dlg} className="sheet" aria-labelledby="sheet-h" onClick={(e) => { if (e.target === dlg.current) close(); }}>
-        <div className="sheet-in">
-          <div className="sheet-bar"><span className="sheet-grab" aria-hidden="true" /><h2 id="sheet-h">Check your date</h2><button type="button" className="sheet-x" onClick={close} aria-label="Close booking form">✕</button></div>
-          <div className="sheet-body">
-            
-            {seed.n > 0 && <EnquiryForm key={seed.n} packages={packages} initialPackage={seed.pkg} initialType={seed.type} onClose={close} onDone={() => { stale.current = true; }} />}
-          </div>
-        </div>
-      </dialog>
-    </Ctx.Provider>
-  );
+  return <Ctx.Provider value={{ open }}>
+    {children}
+    <dialog ref={dialog} className="sheet" aria-labelledby="sheet-h" onClick={e => { if (e.target === dialog.current) close(); }}>
+      <div className="sheet-in">
+        <header className="sheet-bar"><h2 id="sheet-h">Check your date</h2><button type="button" className="sheet-x" onClick={close} aria-label="Close booking form">×</button></header>
+        {session.id > 0 && <EnquiryForm key={session.id} packages={packages} initialPackage={session.preset.packageId ?? ''} initialType={session.preset.type ?? ''} initialHours={session.preset.hireHours} onClose={close} onBusy={value => { busy.current = value; }} onDone={() => { complete.current = true; }} />}
+      </div>
+    </dialog>
+  </Ctx.Provider>;
 }

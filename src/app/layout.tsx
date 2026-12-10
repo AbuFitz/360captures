@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './admin.css';
 import './site.css';
+import './site-refinement.css';
+import './booking.css';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
