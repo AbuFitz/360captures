@@ -741,21 +741,22 @@ body.menu-open .dock { display: none; }
 .site .closing-sculpted .btn { min-height: 52px; }
 .site .closing-sculpted .btn-line { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .site .closing-sculpted :focus-visible { outline-color: #080808; }
-.closing-balloon { position: absolute; z-index: 0; pointer-events: none; width: min(66%, 1010px); right: -4%; bottom: -10%; opacity: .82; transform: rotate(-4deg); }
-.closing-balloon svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Interactive foil sculpture: a separate artboard behind the existing CTA. */
+.closing-balloon { position: absolute; z-index: 0; width: min(78%, 1180px); height: 100%; right: -4%; top: 0; }
+.closing-balloon canvas { display: block; }
+.closing-balloon-fallback { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: contain; pointer-events: none; }
+.closing-balloon-fallback[hidden] { display: none; }
 @media (min-width: 900px) {
-  .site .closing-sculpted { min-height: clamp(490px, 41vw, 660px); display: grid; align-items: center; }
-  .closing-balloon { right: -3%; bottom: -7%; }
-  .site .closing-sculpted > .in::before { content: ''; position: absolute; z-index: -1; inset: -24px auto -24px -24px; width: min(100%, 670px); background: linear-gradient(90deg, #f2eee4 48%, rgba(242,238,228,.87) 70%, transparent 100%); pointer-events: none; }
+  .site .closing-sculpted { min-height: clamp(540px, 45vw, 720px); display: grid; align-items: center; }
+  .closing-balloon::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #f2eee4 0%, rgba(242,238,228,.82) 15%, rgba(242,238,228,.25) 36%, transparent 57%); pointer-events: none; }
 }
 @media (max-width: 899px) {
-  .site .closing-sculpted { padding-block: 64px clamp(142px, 32vw, 280px); }
-  .closing-balloon { width: min(100%, 650px); right: -5%; bottom: -4%; opacity: .8; }
+  .site .closing-sculpted { padding-block: 64px clamp(220px, 53vw, 390px); }
+  .closing-balloon { width: 105%; height: clamp(245px, 59vw, 430px); right: -3%; top: auto; bottom: -14px; }
   .site .closing-sculpted .d2 { font-size: clamp(2.15rem, 6vw, 4rem); max-width: 13em; }
   .site .closing-sculpted .acts { gap: 10px; }
 }
 @media (max-width: 480px) {
   .site .closing-sculpted .acts { display: grid; justify-items: stretch; }
   .site .closing-sculpted .btn-line { font-size: .875rem; padding-inline: 12px; }
-  .closing-balloon { right: -6%; bottom: -1%; width: 106%; }
 }
