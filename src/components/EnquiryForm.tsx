@@ -2,14 +2,15 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicPackage } from '@/lib/public';
+import { londonToday } from '@/lib/enquiry-date';
 
 type Fields = Record<string, string>;
-const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', preferred_start: '', message: '', package_id: '' };
+const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', preferred_start: '', hire: '', enclosure: '', message: '', package_id: '' };
 const dur = (m: number) => (m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hour' : 'hours'}` : `${m} minutes`);
 const money = (p: number | null) => (p == null ? 'Enquire for pricing' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100));
 const TYPES = [['wedding', 'Wedding'], ['corporate', 'Corporate event'], ['private', 'Birthday or party'], ['other', 'Something else']] as const;
 
-type StepKey = 'package_id' | 'event_type' | 'preferred_date' | 'venue_name' | 'guest_count' | 'name' | 'email' | 'phone' | 'message';
+type StepKey = 'package_id' | 'hire' | 'enclosure' | 'event_type' | 'preferred_date' | 'venue_name' | 'guest_count' | 'name' | 'email' | 'phone' | 'message';
 
 function Q({ t, hint, children }: { t: string; hint?: string; children: React.ReactNode }) { return (<div className="q"><h3 tabIndex={-1} id="q-h">{t}</h3>{hint && <p className="hint">{hint}</p>}{children}</div>); }
 
@@ -19,7 +20,7 @@ const t12 = (t: string) => { const h = Number(t.slice(0, 2)); return `${h % 12 |
 
 /** Month calendar, then start-time chips once a day is chosen. */
 function DatePicker({ date, time, onDate, onTime }: { date: string; time: string; onDate: (d: string) => void; onTime: (t: string) => void }) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const today = new Date(`${londonToday()}T00:00:00`);
   const [m, setM] = useState(() => { const d = date ? new Date(date + 'T12:00:00') : today; return new Date(d.getFullYear(), d.getMonth(), 1); });
   const first = (m.getDay() + 6) % 7; // Monday first
   const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
@@ -45,15 +46,15 @@ function DatePicker({ date, time, onDate, onTime }: { date: string; time: string
 }
 
 /** One question per screen. Choice questions advance on tap; everything else on Continue / Enter. */
-export function EnquiryForm({ packages, initialPackage, initialType, onClose, onDone }: { packages: PublicPackage[]; initialPackage: string; initialType: string; onClose?: () => void; onDone?: () => void }) {
-  const [v, setV] = useState<Fields>({ ...EMPTY, package_id: initialPackage, event_type: initialType });
+export function EnquiryForm({ packages, initialPackage, initialType, initialHours, onClose, onDone, onBusy }: { packages: PublicPackage[]; initialPackage: string; initialType: string; initialHours?: number; onClose?: () => void; onDone?: () => void; onBusy?: (b: boolean) => void }) {
+  const [v, setV] = useState<Fields>({ ...EMPTY, hire: initialHours ? String(initialHours) : '', package_id: initialPackage, event_type: initialType });
   const [guestUnknown, setGuestUnknown] = useState(false);
   const [dateNotSet, setDateNotSet] = useState(false);
   const [errors, setErrors] = useState<Fields>({});
   const [state, setState] = useState<'idle' | 'submitting' | 'failed' | 'done'>('idle');
   const [formError, setFormError] = useState('');
   const [ref, setRef] = useState('');
-  const steps = useMemo<StepKey[]>(() => [...(packages.length ? ['package_id' as const] : []), ...(initialType ? [] : ['event_type' as const]), 'preferred_date', 'venue_name', 'guest_count', 'name', 'email', 'phone', 'message'], [packages.length, initialType]);
+  const steps = useMemo<StepKey[]>(() => [...(packages.length ? ['package_id' as const] : [...(initialHours ? [] : ['hire' as const]), 'enclosure' as const]), ...(initialType ? [] : ['event_type' as const]), 'preferred_date', 'venue_name', 'guest_count', 'name', 'email', 'phone', 'message'], [packages.length, initialType]);
   const [i, setI] = useState(() => (initialPackage ? 1 : 0) && packages.length ? 1 : 0);
   const key = useRef(''); const lock = useRef(false);
   useEffect(() => { key.current = crypto.randomUUID(); }, []);
@@ -90,18 +91,19 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
 
   async function send() {
     if (lock.current) return;
-    lock.current = true; setState('submitting'); setFormError('');
+    lock.current = true; setState('submitting'); setFormError(''); onBusy?.(true);
+    const prefs = !v.package_id && (v.hire || v.enclosure) ? `Hire preference: ${v.hire && v.hire !== 'unsure' ? v.hire + ' hours' : 'to discuss'}; LED enclosure: ${v.enclosure || 'to discuss'}.` : '';
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...v, idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, preferred_start: dateNotSet ? '' : v.preferred_start, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
+        body: JSON.stringify({ ...v, message: [prefs, v.message.trim()].filter(Boolean).join('\n\n'), idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, preferred_start: dateNotSet ? '' : v.preferred_start, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); return; }
       if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); const first = Math.min(...Object.keys(data.fields).map((k) => { const x = steps.indexOf(k as StepKey); return x < 0 ? steps.length - 1 : x; })); setI(first); return; }
       setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed');
     } catch { setFormError('We couldn’t reach the server. Check your connection and try again. Nothing was sent.'); setState('failed'); }
-    finally { lock.current = false; }
+    finally { lock.current = false; onBusy?.(false); }
   }
 
   if (state === 'done') {
@@ -138,6 +140,16 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
           </div>{err('package_id')}
         </Q>)}
 
+      {cur === 'hire' && (
+        <Q t="How long do you need the booth?" hint="Both include props and custom filters.">
+          <div className="opts">{[['4', '4 hours', 'from £400'], ['6', '6 hours', 'from £550'], ['unsure', 'Not sure yet', 'Talk it through with us']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.hire === val} onClick={() => pick('hire', val)}><b>{t}</b><span>{sub}</span></button>)}</div>
+        </Q>)}
+
+      {cur === 'enclosure' && (
+        <Q t="Add the LED enclosure?" hint="The lit curved enclosure around the platform.">
+          <div className="opts">{[['with', 'With LED enclosure', 'The full look'], ['without', 'Without enclosure', 'Platform and arm only'], ['unsure', 'Not sure yet', 'We’ll advise']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.enclosure === val} onClick={() => pick('enclosure', val)}><b>{t}</b><span>{sub}</span></button>)}</div>
+        </Q>)}
+
       {cur === 'event_type' && (
         <Q t="What are you celebrating?">
           <div className="opts" role="group" aria-labelledby="q-h">{TYPES.map(([val, label]) => <button type="button" key={val} className="opt" aria-pressed={v.event_type === val} onClick={() => pick('event_type', val)}><b>{label}</b></button>)}</div>{err('event_type')}
@@ -169,7 +181,7 @@ export function EnquiryForm({ packages, initialPackage, initialType, onClose, on
           <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
         </Q>)}
 
-      {cur !== 'package_id' && cur !== 'event_type' && (
+      {cur !== 'package_id' && cur !== 'event_type' && cur !== 'hire' && cur !== 'enclosure' && (
         <button type="submit" className="btn btn-primary wiz-next" disabled={busy} aria-disabled={busy}>
           {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : last ? (state === 'failed' ? 'Send enquiry again' : 'Send enquiry') : 'Continue'}
         </button>)}

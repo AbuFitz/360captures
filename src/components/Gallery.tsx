@@ -1,5 +1,6 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { syncDialogScroll } from '@/lib/dialog-scroll';
 
 import type { Photo } from '@/lib/photos';
 
@@ -8,12 +9,13 @@ export function Gallery({ items, className = '' }: { items: Photo[]; className?:
   const ref = useRef<HTMLDialogElement>(null);
   const [i, setI] = useState(0);
   const p = items[i];
+  useEffect(() => { const el = ref.current; if (!el) return; el.addEventListener('close', syncDialogScroll); return () => { el.removeEventListener('close', syncDialogScroll); el.close(); syncDialogScroll(); }; }, []);
   return (
     <>
       <div className={`gal ${className}`}>
         {items.map((x, k) => (
           <figure key={x.src}>
-            <button type="button" aria-label={`Enlarge photo: ${x.cap}`} onClick={() => { setI(k); ref.current?.showModal(); }}>
+            <button type="button" aria-label={`Enlarge photo: ${x.cap}`} onClick={() => { setI(k); ref.current?.showModal(); syncDialogScroll(); }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={x.src} alt={x.alt} width={x.w} height={x.h} loading="lazy" decoding="async" />
             </button>
