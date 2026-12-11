@@ -5,7 +5,7 @@ import { AREAS } from '@/lib/areas';
 import { PHOTOS } from '@/lib/photos';
 import { Bokeh } from '@/components/Bokeh';
 import { MediaReel } from '@/components/MediaReel';
-import { Closing, EventPanels, Follow, INCLUDED, Steps, Title } from '@/components/Sections';
+import { Closing, EventPanels, Follow, HowList, INCLUDED, Title } from '@/components/Sections';
 import { FAQ, getPublishedPackages } from '@/lib/public';
 import { PRICES } from '@/lib/pricing';
 import { SITE } from '@/lib/site';
@@ -40,33 +40,34 @@ export default async function Home() {
       <ul className="hero-feats m-only"><li><Icon4K />4K visuals</li><li><IconFilter />Custom filters</li><li><IconLayers />Props included</li></ul>
     </section></div>
 
-    <section id="how" className="sec noir round"><div className="in">
-      <Title n="01" a="Step on." b="Spin. Share." />
-      <Steps />
+    <section id="how" className="sec noir round how"><div className="in how-grid">
+      <div className="how-l">
+        <h2 className="mega">Step on.<br /><em>Spin.</em><br />Share.</h2>
+        <p className="lead">Three steps, a few seconds each, and a slow-motion clip your guests will actually post.</p>
+      </div>
+      <HowList />
     </div></section>
 
     <section className="sec noir round wyg"><div className="in">
-      <Title n="02" a="Everything&rsquo;s included," b="nothing to chase" />
-      <div className="wyg-grid">
-        <figure className="wyg-fig">
+      <h2 className="mega center">Everything&rsquo;s included.<br /><em>Nothing to chase.</em></h2>
+      <div className="anno">
+        <ul className="anno-l">{INCLUDED.slice(0, 3).map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
+        <figure className="anno-c">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={orb} alt="The 360 video booth with its LED enclosure lit" loading="lazy" decoding="async" />
-          <figcaption>LED enclosure, platform and arm, set up at your venue.</figcaption>
         </figure>
-        <div>
-          <ul className="wyg-list">{INCLUDED.map(([h, t]) => <li key={h}><span className="wyg-dot" aria-hidden="true" /><div><h3>{h}</h3><p>{t}</p></div></li>)}</ul>
-          <a className="btn btn-gold wyg-cta" href="#packages">See packages</a>
-        </div>
+        <ul className="anno-r">{INCLUDED.slice(3).map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
       </div>
+      <p className="center"><a className="btn btn-gold" href="#packages">See packages</a></p>
     </div></section>
 
     <section className="sec"><div className="in">
-      <Title n="03" a="Whatever you&rsquo;re" b="celebrating" />
+      <Title center a="Whatever you&rsquo;re" b="celebrating" />
       <EventPanels />
     </div></section>
 
     <section id="packages" className="sec noir round"><div className="in">
-      <Title n="04" a="Choose your time" b="on the platform" />
+      <Title a="Choose your time" b="on the platform" />
       <div className="pks">{PRICES.map((c) => (
         <article key={c.hours} className="pk"><h3>{c.hours} hours</h3>
           <dl className="rates"><div><dt>With LED enclosure</dt><dd>£{c.led}</dd></div><div><dt>Without enclosure</dt><dd>£{c.plain}</dd></div></dl>
@@ -78,14 +79,14 @@ export default async function Home() {
     </div></section>
 
     <section id="moments" className="sec"><div className="in">
-      <Title n="05" a="Always" b="on the move" />
+      <Title a="Always" b="on the move" />
       <MediaReel />
       <div style={{ height: 48 }} /><Follow />
     </div></section>
 
     <section className="sec noir round"><div className="in areasplit">
       <div>
-        <Title n="06" a="Where" b="we work" />
+        <Title a="Where" b="we work" />
         <p className="lead">Based in Hertfordshire and covering Watford, London, Luton, Harrow, Essex and the rest of the UK.</p>
         <ul className="chips" style={{ marginTop: 24 }}>{AREAS.map((x) => <li key={x.slug}><Link href={`/areas/${x.slug}`}>{x.name}</Link></li>)}</ul>
         <p className="fine"><Link className="tlink" href="/areas">All areas we cover</Link></p>
@@ -94,7 +95,7 @@ export default async function Home() {
     </div></section>
 
     <section id="faq" className="sec"><div className="in faq-wrap">
-      <div className="faq-head"><Title n="07" a="Good to" b="know" /><p className="lead">Something we haven&rsquo;t covered? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></div>
+      <div className="faq-head"><Title a="Good to" b="know" /><p className="lead">Something we haven&rsquo;t covered? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></div>
       <div className="faq">{FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
     </div></section>
 
