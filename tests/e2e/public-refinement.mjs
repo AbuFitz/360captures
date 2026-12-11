@@ -66,6 +66,15 @@ try {
   await page.goto(`${base}/gallery`); await page.locator('.gal button').first().click(); assert.equal(await page.evaluate(() => document.body.classList.contains('menu-open')), true); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.body.classList.contains('menu-open')); ok('photo viewer locks the background and restores scrolling on Escape');
   await page.goto(base); await page.locator('.areamap').scrollIntoViewIfNeeded(); await page.locator('.map-fallback').waitFor(); assert.ok(await page.locator('.map-fallback a').count() > 0); ok('failed map tiles show real coverage links');
   await page.locator('#moments').scrollIntoViewIfNeeded(); assert.equal(await page.locator('#moments iframe').count(), 0); await page.getByRole('button', { name: 'Next moments' }).click(); await page.waitForFunction(() => document.querySelector('.reel').scrollLeft > 0); await page.locator('button[aria-label="Previous moments"]:enabled').waitFor(); ok('photo rail supports buttons and reduced motion without autoplay players');
+  await page.locator('#how').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: /Share it The clip/ }).click();
+  assert.equal(await page.locator('.spin-step[aria-pressed=true]').count(), 1);
+  assert.equal(await page.locator('.spin-photo img').getAttribute('src'), '/media/social/couple-overlay.webp');
+  await page.getByRole('button', { name: /We spin A camera/ }).focus(); await page.keyboard.press('Space');
+  assert.equal(await page.locator('.spin-photo img').getAttribute('src'), '/media/social/friends-platform.webp');
+  assert.equal(await page.locator('.spin-orbit').evaluate(el => getComputedStyle(el).animationName), 'none');
+  await page.locator('.feature-details summary').nth(1).click(); assert.equal(await page.locator('.feature-details details').nth(1).getAttribute('open'), '');
+  ok('experience scene changes with touch/keyboard choices; reduced motion stops the orbit; booth details expand');
   // Real API guardrails, stopped before any database write.
   const invalid = await fetch(`${base}/api/enquiries`, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' }); assert.equal(invalid.status, 422);
   const csrf = await fetch(`${base}/api/enquiries`, { method: 'POST', headers: { Origin: 'https://invalid.example', 'Content-Type': 'application/json' }, body: '{}' }); assert.equal(csrf.status, 403); ok('real API rejects invalid data and cross-origin submission');

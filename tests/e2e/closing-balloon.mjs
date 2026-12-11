@@ -19,16 +19,16 @@ try {
   const page=await context.newPage(), errors=[], requests=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
   await page.goto(base);
-  assert.equal(await page.locator('.stitle .balloon').count(),7);
-  assert.deepEqual(await page.locator('.stitle .balloon').evaluateAll(els=>els.map(el=>el.getAttribute('aria-label'))),['01','02','03','04','05','06','07']);
-  assert.deepEqual(await page.locator('.steps .balloon').evaluateAll(els=>els.map(el=>el.getAttribute('aria-label'))),['1','2','3']);
+  assert.equal(await page.locator('.stitle .balloon').count(),0);
+  assert.deepEqual(await page.locator('.section-index > span').allTextContents(),['01','02','03','04','05','06','07']);
+  assert.deepEqual(await page.locator('.spin-controls .balloon').evaluateAll(els=>els.map(el=>el.getAttribute('aria-label'))),['1','2','3']);
   for(const number of await page.locator('.balloon').all()){
     await number.scrollIntoViewIfNeeded();await number.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     assert.ok(await number.locator('img').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalHeight===320)));
     assert.equal(await number.evaluate(el=>getComputedStyle(el).filter),'none');
   }
   assert.equal(await page.locator('.balloon svg, svg#balloon, filter#balloon, .closing-balloon canvas').count(),0);
-  console.log('✓ all section labels 01–07 and step numbers 1–3 use real generated cutouts');
+  console.log('✓ small folios replace the seven decorative balloon headings; the three experience steps retain generated foil cutouts');
   for(const width of [1440,768,390,375]){
     await page.setViewportSize({width,height:960});
     await page.locator('#how').scrollIntoViewIfNeeded();await page.waitForTimeout(500);

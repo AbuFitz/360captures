@@ -113,7 +113,7 @@ export function EventPanels() {
   );
 }
 
-/** Section heading with the matching foil index as a small visual signature. */
+/** Small editorial folio; foil balloons are reserved for the experience and closing artwork. */
 export function Title({ n, a, b, bal, as: Tag = 'h2' }: { n?: string; bal?: boolean; a: React.ReactNode; b?: React.ReactNode; as?: 'h1' | 'h2' }) {
-  return <header className="stitle">{n && <span className="bal" aria-hidden="true"><Balloon n={n} /></span>}<Tag className="stitle-h"><span className="s1">{a}</span>{b && <span className="s2">{b}</span>}</Tag></header>;
+  return <header className="stitle">{n && <span className="section-index" aria-hidden="true"><span>{n}</span><i /></span>}<Tag className="stitle-h"><span className="s1">{a}</span>{b && <span className="s2">{b}</span>}</Tag></header>;
 }

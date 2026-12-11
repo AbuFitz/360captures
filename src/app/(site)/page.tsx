@@ -2,9 +2,10 @@ import { BookButton } from '@/components/BookButton';
 import { AreaMap } from '@/components/AreaMap';
 import Link from 'next/link';
 import { AREAS } from '@/lib/areas';
+import { ExperienceStage } from '@/components/ExperienceStage';
 import { PackageCards } from '@/components/PackageCards';
 import { MediaReel } from '@/components/MediaReel';
-import { Closing, EventPanels, Follow, INCLUDED, Steps, Title } from '@/components/Sections';
+import { Closing, EventPanels, Follow, INCLUDED, STEPS, Title } from '@/components/Sections';
 import { FAQ } from '@/lib/public';
 import { SITE } from '@/lib/site';
 import { mediaExists } from '@/lib/media';
@@ -40,19 +41,19 @@ export default async function Home() {
 
     <section id="how" className="sec noir round how-section"><div className="in">
       <Title n="01" a="Step on." b="Spin. Share." />
-      <Steps />
+      <ExperienceStage steps={STEPS} />
     </div></section>
 
     <section className="sec noir round wyg"><div className="in">
-      <Title n="02" a="Everything&rsquo;s included," b="nothing to chase" />
+      <Title n="02" a="The booth," b="and everything around it." />
       <div className="wyg-grid">
-        <figure className="wyg-fig">
+        <figure className="wyg-fig"><span className="frame-corners" aria-hidden="true" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={orb} alt="The 360 video booth with its LED enclosure lit" loading="lazy" decoding="async" />
           <figcaption>LED enclosure, platform and arm, set up at your venue.</figcaption>
         </figure>
         <div>
-          <ul className="wyg-list">{INCLUDED.map(([h, t]) => <li key={h}><span className="wyg-dot" aria-hidden="true" /><div><h3>{h}</h3><p>{t}</p></div></li>)}</ul>
+          <div className="feature-details">{INCLUDED.map(([h, t], i) => <details key={h} open={i === 0}><summary><span className="feature-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{h}<span className="feature-plus" aria-hidden="true">+</span></summary><p>{t}</p></details>)}</div>
           <a className="btn btn-gold wyg-cta" href="#packages">See packages</a>
         </div>
       </div>
