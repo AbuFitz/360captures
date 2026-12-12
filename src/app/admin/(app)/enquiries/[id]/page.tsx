@@ -21,7 +21,7 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
   const tel = String(e.phone ?? '').replace(/\s/g, '');
   const setTo = (status: string, label: string, cls = 'btn btn-ghost') => (
     <form action={setEnquiryStatus}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="version" value={e.version} /><input type="hidden" name="status" value={status} /><button className={cls} type="submit">{label}</button></form>);
-  const ago = (() => { const h = Math.floor((Date.now() - +new Date(e.created_at)) / 36e5); return h < 1 ? 'just now' : h < 24 ? `${h} hours ago` : `${Math.floor(h / 24)} days ago`; })();
+  const ago = (() => { const h = Math.floor((Date.now() - +new Date(e.created_at)) / 36e5); return h < 1 ? 'just now' : h < 24 ? `${h} ${h === 1 ? "hour" : "hours"} ago` : `${Math.floor(h / 24)} ${Math.floor(h / 24) === 1 ? "day" : "days"} ago`; })();
   return (
     <>
       <Link href="/admin/enquiries" className="back">Enquiries</Link>

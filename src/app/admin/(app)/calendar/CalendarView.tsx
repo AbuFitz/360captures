@@ -105,7 +105,7 @@ export function CalendarView({ items, resourceId }: { items: CalItem[]; resource
       </div>
       <div className="fc cal-grid">
         <FullCalendar ref={cal}
-          plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]} timeZone={TZ} locale="en-gb" firstDay={1}
+          plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]} timeZone={TZ} locale="en-gb" eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }} firstDay={1}
           initialView="listMonth" headerToolbar={false} height="auto" nowIndicator events={events} eventOrder="start" dayMaxEvents={3} moreLinkClick="day"
           allDaySlot={false} slotMinTime="07:00:00" slotMaxTime="24:00:00" slotDuration="00:30:00" expandRows={false} slotEventOverlap={false}
           eventContent={content} eventClick={onEvent} dateClick={onDate} datesSet={onDates} 
