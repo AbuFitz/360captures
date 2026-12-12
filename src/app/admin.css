@@ -501,3 +501,20 @@
 .pt .who .muted { display: grid; font-size: 0; } .pt .who .muted a { display: flex; align-items: center; min-height: 44px; font-size: .9375rem; color: #2b5fb4; }
 
 .pt .cal .fc-daygrid-dot-event { display: block; } .pt .cal .fc-daygrid-dot-event .fc-event-title, .pt .cal .fc-daygrid-dot-event .fc-event-time { font-weight: 600; }
+
+/* ===== Simplify pass ===== */
+.pt .status svg, .pt .pc-badge svg, .pt .cal .ev-ic { display: none; }
+.pt .status { padding: 0 11px; height: 26px; }
+.pt .cal-key, .pt .cal-help, .pt .tip { display: none; }
+/* nav: plain icons, smaller white highlight */
+.pt .ni { width: 22px; height: 22px; background: transparent !important; border-radius: 0; color: inherit !important; }
+.pt .pt-rail-nav a { min-height: 40px; padding: 4px 12px; border-radius: 12px; gap: 12px; }
+.pt .pt-side .pt-rail-nav a[aria-current="page"] { box-shadow: none; }
+.pt .pt-side .pt-rail-nav a[aria-current="page"] .ni, .pt .pt-side .pt-tabs a[aria-current="page"] .ti, .pt .pt-side .pt-tabs button[aria-current="page"] .ti { background: transparent !important; color: inherit !important; }
+@media (max-width: 899px) {
+  .pt .pt-bar { padding: 4px 14px 4px 8px; } .pt .pt-bar .pt-brand img { height: 40px !important; }
+  .pt .pt-bar .pt-brand { min-height: 0; }
+}
+@media (max-width: 899px) { .pt .pt-side .pt-tabs a[aria-current="page"], .pt .pt-side .pt-tabs button[aria-current="page"] { border-radius: 14px; } .pt .pt-tabs a, .pt .pt-tabs button { min-height: 48px; } .pt .pt-tabs { padding: 5px; } }
+.pt .pt-tabs .dot { width: 18px; min-width: 18px; height: 18px; padding: 0; line-height: 18px; border-radius: 9px; top: -4px; right: 0; left: auto; justify-self: end; }
+@media (max-width: 899px) { .pt .pt-bar .pt-brand { display: flex; align-items: center; min-height: 44px; } }

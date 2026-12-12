@@ -103,22 +103,18 @@ export function CalendarView({ items, resourceId }: { items: CalItem[]; resource
           <Link className="btn btn-primary cal-add" href="/admin/bookings/new"><Plus size={16} aria-hidden="true" />Add booking</Link>
         </div>
       </div>
-      <ul className="cal-key" aria-label="Key">
-        <li><i className="k k-conf" />Confirmed</li><li><i className="k k-hold" />On hold</li><li><i className="k k-done" />Done</li><li><i className="k k-block" />Unavailable / time off</li><li><i className="k k-buf" />Setup &amp; travel</li>
-      </ul>
       <div className="fc cal-grid">
         <FullCalendar ref={cal}
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]} timeZone={TZ} locale="en-gb" firstDay={1}
           initialView="listMonth" headerToolbar={false} height="auto" nowIndicator events={events} eventOrder="start" dayMaxEvents={3} moreLinkClick="day"
           allDaySlot={false} slotMinTime="07:00:00" slotMaxTime="24:00:00" slotDuration="00:30:00" expandRows={false} slotEventOverlap={false}
-          eventContent={content} eventClick={onEvent} dateClick={onDate} datesSet={onDates} eventMouseEnter={onHoverIn} eventMouseLeave={() => setHover(null)}
+          eventContent={content} eventClick={onEvent} dateClick={onDate} datesSet={onDates} 
           navLinks={false} eventDisplay="block" noEventsContent="Nothing booked in this period"
           eventDidMount={(a) => { if (a.event.display !== 'background') { a.el.setAttribute('role', 'button'); a.el.setAttribute('tabindex', '0'); const it = byId.get(a.event.id); if (it) a.el.setAttribute('aria-label', `${it.title}, ${STATUS[it.kind]?.label ?? ''}, ${span(it.start, it.end)}. Press to see details.`); a.el.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); (a.el as HTMLElement).click(); } }); } }}
         />
       </div>
-      <p className="muted small cal-help">Tap a booking to see its details. Tap an empty day to add a booking or block the booth. Moving a booking is done inside the booking, so clashes are checked first.</p>
 
-      {hover && !pop && <Hover {...hover} />}
+      
       {pop && <Overlay pop={pop} close={close}>
         {pop.kind === 'event' && <EventCard item={pop.item} close={close} />}
         {pop.kind === 'day' && <DayCard date={pop.date} list={dayItems(pop.date)} resourceId={resourceId} close={close} open={(it, el) => { opener.current = el; setPop({ kind: 'event', item: it, x: pop.x, y: pop.y }); }} />}
@@ -157,14 +153,11 @@ function Hover({ item, x, y }: { item: CalItem; x: number; y: number }) {
 function EventCard({ item, close }: { item: CalItem; close: () => void }) {
   const S = STATUS[item.kind]; const isBooking = ['confirmed', 'tentative', 'completed'].includes(item.kind);
   return (<div className="pc">
-    <div className={`pc-head tone-${item.kind}`}>{S && <span className="pc-badge"><S.Icon size={14} aria-hidden="true" />{S.label}</span>}</div>
+    <div className={`pc-head tone-${item.kind}`}>{S && <span className="pc-badge">{S.label}</span>}</div>
     <h3 className="pc-title">{item.title}{item.ref && <span className="pc-ref">{item.ref}</span>}</h3>
-    <p className="pc-sub">{S?.hint}</p>
     <ul className="pc-list">
       <li><Clock size={16} aria-hidden="true" /><span>{span(item.start, item.end)}</span></li>
-      {isBooking && item.reservedFrom && <li><Truck size={16} aria-hidden="true" /><span>Booth reserved {hm(item.reservedFrom)} – {hm(item.reservedUntil!)} <span className="muted">(setup &amp; travel)</span></span></li>}
       {item.venue && <li><MapPin size={16} aria-hidden="true" /><span>{item.venue}{item.postcode ? `, ${item.postcode}` : ''}</span></li>}
-      {isBooking && <li><Users size={16} aria-hidden="true" /><span>{TYPE[item.eventType ?? ''] ?? 'Event'}{item.guests ? ` · ${item.guests} guests` : ''}</span></li>}
       {isBooking && <li><CircleOff size={16} aria-hidden="true" /><span>{item.crew ? <>Crew: {item.crew}</> : <span className="warn-t">No crew assigned yet</span>}</span></li>}
       {item.kind === 'leave' && <li><Users size={16} aria-hidden="true" /><span>{item.person} cannot be assigned during this time.</span></li>}
       {item.kind === 'block' && item.note && <li><Ban size={16} aria-hidden="true" /><span>{item.note}</span></li>}
@@ -185,7 +178,7 @@ function DayCard({ date, list, resourceId, close, open }: { date: string; list: 
   return (<div className="pc">
     <h3 className="pc-title">{label}</h3>
     <p className="pc-sub">{list.length === 0 ? 'Nothing booked — the booth is free.' : `${list.length} item${list.length > 1 ? 's' : ''} on this day`}</p>
-    {list.length > 0 && <ul className="day-list">{list.map((i) => { const S = STATUS[i.kind]; return <li key={i.id}><button type="button" onClick={(e) => open(i, e.currentTarget)}>{S && <span className={`dl-ic tone-${i.kind}`}><S.Icon size={14} aria-hidden="true" /></span>}<span className="dl-b"><b>{i.title}</b><span>{S?.label} · {hm(i.start)} – {hm(i.end)}</span></span><ChevronRight size={16} aria-hidden="true" /></button></li>; })}</ul>}
+    {list.length > 0 && <ul className="day-list">{list.map((i) => { const S = STATUS[i.kind]; return <li key={i.id}><button type="button" onClick={(e) => open(i, e.currentTarget)}>{S && <span className={`dl-ic tone-${i.kind}`}></span>}<span className="dl-b"><b>{i.title}</b><span>{S?.label} · {hm(i.start)} – {hm(i.end)}</span></span><ChevronRight size={16} aria-hidden="true" /></button></li>; })}</ul>}
     {!blocking ? <div className="pc-actions">
       <Link className="btn btn-primary" href={`/admin/bookings/new?date=${date}`} onClick={close}><CalendarPlus size={16} aria-hidden="true" />Add booking on this day</Link>
       {resourceId && <button type="button" className="btn btn-ghost" onClick={() => setBlocking(true)}><Ban size={16} aria-hidden="true" />Block the booth</button>}
