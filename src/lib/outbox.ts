@@ -50,6 +50,8 @@ async function bookingInfo(c: Q, id?: string) {
 /** Builds the subject, plain text and HTML for one outbox job. Staff mail never carries customer identity or money. */
 async function render(c: Q, kind: string, p: Record<string, string>): Promise<{ subject: string; text: string; html: string }> {
   const base = siteBase();
+  /** The management portal may live on its own hostname (MANAGE_HOST); links to it use that. */
+  const pbase = process.env.MANAGE_HOST ? `https://${process.env.MANAGE_HOST}` : base;
   const done = (subject: string, m: Mail) => ({ subject, text: m.text, html: renderHtml(m) });
   switch (kind) {
     case 'enquiry_acknowledgement': {
@@ -68,7 +70,7 @@ async function render(c: Q, kind: string, p: Record<string, string>): Promise<{ 
     case 'enquiry_owner_alert': {
       const rows: Array<[string, string | string[]]> = [['Name', p.name ?? ''], ['Email', p.email ?? ''], ['Phone', p.phone ?? ''], ['Guests', p.guest_count || 'Not sure yet'], ['Package', p.package || ''], ['Reference', p.ref]];
       const full: Array<[string, string | string[]]> = [['Reference', p.ref], ['Name', p.name ?? ''], ['Email', p.email ?? ''], ['Phone', p.phone ?? ''], ['Event', evType(p.event_type)], ['Date', when(p)], ['Venue', venueOf(p)], ['Guests', p.guest_count || 'Not sure yet'], ['Package', p.package || '']];
-      const url = base ? `${base}/admin/enquiries/${p.enquiry_id}` : '';
+      const url = pbase ? `${pbase}/admin/enquiries/${p.enquiry_id}` : '';
       return done(`New enquiry: ${evType(p.event_type)}, ${when(p)}`, {
         preheader: `${p.name ?? 'Someone'} enquired about a ${evType(p.event_type).toLowerCase()}.`,
         kicker: 'New enquiry', title: `${p.name ?? 'Someone'} would like a quote`, feature: enquiryFeature(p), rows, quote: p.message ? { label: 'Their message', text: p.message } : undefined,
@@ -79,14 +81,14 @@ async function render(c: Q, kind: string, p: Record<string, string>): Promise<{ 
     case 'booking_confirmed_owner': {
       const b = await bookingInfo(c, p.booking_id);
       const rows: Array<[string, string | string[]]> = b ? [['Reference', b.public_ref], ['Event', evType(b.event_type)], ['Date', fDate(b.start_at)], ['Time', `${fTime(b.start_at)} to ${fTime(b.end_at)}`], ['Venue', venueOf(b)]] : [['Reference', p.ref]];
-      const url = base && p.booking_id ? `${base}/admin/bookings/${p.booking_id}` : '';
+      const url = pbase && p.booking_id ? `${pbase}/admin/bookings/${p.booking_id}` : '';
       return done(`Booking ${p.ref} confirmed`, { preheader: `Booking ${p.ref} is now confirmed in the calendar.`, kicker: 'Booking confirmed', title: `Booking ${p.ref} is confirmed`, feature: b ? bookingFeature(b) : undefined, rows: [['Reference', p.ref]], button: url ? { label: 'Open booking', url } : undefined,
         text: `Booking ${p.ref} is now confirmed in the calendar.\n\n${lines(rows)}${url ? `\n\nOpen it: ${url}` : ''}` });
     }
     case 'assignment_staff': case 'booking_rescheduled_staff': case 'booking_cancelled_staff': {
       const b = await bookingInfo(c, p.booking_id);
       const rows: Array<[string, string | string[]]> = b ? [['Reference', b.public_ref], ['Event', evType(b.event_type)], ['Date', fDate(b.start_at)], ['Time', `${fTime(b.start_at)} to ${fTime(b.end_at)}`], ['Arrive by', b.arrival_at ? fTime(b.arrival_at) : ''], ['Venue', venueOf(b)]] : [['Reference', p.ref]];
-      const url = base && p.booking_id ? `${base}/staff/events/${p.booking_id}` : '';
+      const url = base && p.booking_id ? `${pbase}/staff/events/${p.booking_id}` : '';
       const cfg = kind === 'assignment_staff'
         ? { subject: `You have been assigned to ${p.ref}`, title: 'You have been assigned to an event', intro: 'Please open the event and confirm whether you can do it.', btn: 'Open event' }
         : kind === 'booking_rescheduled_staff'

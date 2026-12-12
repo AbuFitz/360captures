@@ -9,6 +9,7 @@ const ago = (d: Date) => { const h = Math.floor((Date.now() - +new Date(d)) / 36
 export default async function Overview() {
   const m = await requireManager();
   const d = await asMember(m.userId, ['owner', 'manager'], dashboard);
+  const hc = await asMember(m.userId, ['owner', 'manager'], async (c) => (await c.query(`select hours_confirmed from app.site_settings`)).rows[0].hours_confirmed as boolean);
   const pending = d.outbox.reduce((a: number, r: { n: number }) => a + r.n, 0);
   const now = Date.now();
   const attn: { key: string; title: string; why: string; href: string; cta: string }[] = [
@@ -17,6 +18,7 @@ export default async function Overview() {
   ];
   return (
     <>
+      {!hc && m.role === 'owner' && <div className="notice warn" role="status" style={{ marginBottom: 14 }}><b>Set your opening hours.</b> The booking calendar needs to know when you work. <Link href="/admin/welcome">Set them now</Link></div>}
       <div className="pt-head"><h1>Overview</h1><Link className="btn btn-primary" href="/admin/bookings/new">New booking</Link></div>
       <div className="pt-card stat-row"><div><b>{d.newCount}</b><span>new enquiries</span></div><div><b>{d.upcoming.length}</b><span>confirmed events coming up</span></div><div><b>{d.tentative.length}</b><span>dates on hold</span></div><div><b>{pending}</b><span>emails not sent yet</span></div></div>
       <section className="pt-card" style={{ marginTop: 16 }}><h2 className="card-title">Needs attention</h2>{attn.length === 0 ? <div className="empty">All clear. Nothing is waiting on you.</div> : <ul className="attn">{attn.map((a) => <li key={a.key}><div><b>{a.title}</b><span>{a.why}</span></div><Link className="btn btn-primary btn-sm" href={a.href}>{a.cta}</Link></li>)}</ul>}</section>

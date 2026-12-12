@@ -4,7 +4,8 @@ import { settingsData } from '@/lib/queries';
 import { fDateTime } from '@/lib/format';
 import { getTransport } from '@/lib/outbox';
 import { Flash } from '@/components/admin/bits';
-import { createBlock, releaseBlock, runOutbox, saveSettings } from '../../actions';
+import { createBlock, releaseBlock, runOutbox, saveBusinessHours, saveSettings } from '../../actions';
+import { HoursEditor } from '@/components/admin/HoursEditor';
 export const metadata = { title: 'Settings' };
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
@@ -15,6 +16,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     <div className="pt-head"><h1>Settings</h1></div><Flash ok={sp.ok} error={sp.error} />
     <div className="pt-grid g2">
       <div className="stack">
+        <section className="pt-card" id="hours"><h2 style={{ marginBottom: 4 }}>Opening hours</h2>
+          <p className="muted small" style={{ marginBottom: 12 }}>The days and times you take bookings. The booking form uses these to suggest start times.{!s.hours_confirmed && ' These are placeholders until you save them.'}</p>
+          <form action={saveBusinessHours} className="form"><fieldset disabled={!isOwner} style={{ display: 'grid', gap: 14 }}>
+            <HoursEditor initial={d.hours} />
+            {isOwner && <button className="btn btn-primary" type="submit" style={{ justifySelf: 'start' }}>Save opening hours</button>}</fieldset>{!isOwner && <p className="muted small">Only the owner can change these.</p>}</form></section>
         <section className="pt-card"><h2 style={{ marginBottom: 8 }}>Booking rules and alerts</h2>
           <form action={saveSettings} className="form"><fieldset disabled={!isOwner} style={{ display: 'grid', gap: 14 }}>
             <div className="row2" style={{ gridTemplateColumns: 'repeat(2,1fr)' }}><div className="field"><label htmlFor="setup">Setup time before an event (minutes)</label><input id="setup" name="setup" type="number" min="0" defaultValue={s.setup_minutes} /></div><div className="field"><label htmlFor="teardown">Pack-down time after an event (minutes)</label><input id="teardown" name="teardown" type="number" min="0" defaultValue={s.teardown_minutes} /></div><div className="field"><label htmlFor="travel">Default travel each way (min)</label><input id="travel" name="travel" type="number" min="0" defaultValue={s.travel_minutes} /></div><div className="field"><label htmlFor="hold_hours">How long a date on hold is kept (hours)</label><input id="hold_hours" name="hold_hours" type="number" min="1" defaultValue={s.hold_hours} /></div></div>

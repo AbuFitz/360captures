@@ -2,12 +2,14 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { WhenPicker } from './WhenPicker';
+import { VenueFinder } from '@/components/VenueFinder';
+import type { DayHours } from '@/lib/hours';
 
 type Enq = { id: string; public_ref: string; name: string; email: string; venue_name: string; venue_address?: string | null; venue_town?: string | null; venue_postcode?: string | null; preferred_start?: string | null; quote_pence?: number | null; package_snapshot?: { name?: string } | null } | null;
-type Props = { action: (f: FormData) => void | Promise<void>; enq: Enq; pkgs: { id: string; name: string }[]; eventTypes: Record<string, string>; settings: { setup_minutes: number; teardown_minutes: number; travel_minutes: number; hold_hours: number }; day: string; time: string };
+type Props = { action: (f: FormData) => void | Promise<void>; enq: Enq; pkgs: { id: string; name: string }[]; eventTypes: Record<string, string>; settings: { setup_minutes: number; teardown_minutes: number; travel_minutes: number; hold_hours: number }; day: string; time: string; hours?: DayHours[] };
 
 /** Step-by-step booking creation. Every field stays in the form (inactive steps are only hidden), so the existing server action receives the same FormData as before. */
-export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day, time }: Props) {
+export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day, time, hours }: Props) {
   const steps = [...(enq ? [] : ['Customer']), 'When', 'Venue', 'Details', 'Confirm'];
   const [i, setI] = useState(0);
   const [sum, setSum] = useState<[string, string][]>([]);
@@ -57,7 +59,7 @@ export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day,
 
       <section data-step="When" hidden={cur !== 'When'}>
         <h2>When is it?</h2><p className="muted">UK time.</p>
-        <WhenPicker defaultDate={day} defaultTime={time} />
+        <WhenPicker defaultDate={day} defaultTime={time} hours={hours} />
         <details className="bw-more"><summary>Setup, teardown and travel times</summary>
           <div className="bw-times">
             <div className="field"><label htmlFor="setup">Setup (min)</label><input id="setup" name="setup" type="number" min="0" defaultValue={s.setup_minutes} /></div>
@@ -70,6 +72,7 @@ export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day,
 
       <section data-step="Venue" hidden={cur !== 'Venue'}>
         <h2>Where is it?</h2>
+        <VenueFinder onPick={(p) => { const set = (n: string, v: string) => { const el = form.current?.elements.namedItem(n) as HTMLInputElement | null; if (el && v) { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); d?.set?.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); } }; if (!enq) set('venue_name', p.venue_name); set('venue_address', p.venue_address); set('venue_town', p.venue_town); set('venue_postcode', p.venue_postcode); }} />
         {!enq && <><div className="field"><label htmlFor="venue_name">Venue name</label><input id="venue_name" name="venue_name" type="text" required /></div>
           <div className="field"><label htmlFor="event_type">Event type</label><select id="event_type" name="event_type" defaultValue="other">{Object.entries(eventTypes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></>}
         {enq && <p className="muted">{enq.venue_name}</p>}

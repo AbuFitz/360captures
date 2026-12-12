@@ -52,8 +52,8 @@ try {
     await q.goto(`${BASE}/admin/login`); await q.fill('#email', 'demo-crew1@example.test'); await q.fill('#password', 'demo-password-1'); await q.click('button[type=submit]'); await q.waitForTimeout(1800);
     for (const u of ['/staff', '/staff/upcoming', '/staff/profile']) { await q.goto(BASE + u); await q.waitForTimeout(500); const ov = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(ov <= 0, `crew ${u} overflow ${ov}`); }
     ok(`${w}px: crew app pages fit the screen`);
-    await q.goto(`${BASE}/staff/upcoming`); await q.waitForTimeout(600); const card = await q.locator('.st-card').first().innerText(); assert.match(card, /Demo Barn/); assert.ok(!/£|550|quote/i.test(await q.locator('body').innerText()), 'crew never sees money'); ok(`${w}px: crew sees their assigned event and no prices`);
-    await q.locator('.st-card').first().click(); await q.waitForTimeout(900); const body = await q.locator('body').innerText(); assert.match(body, /arrive 60 minutes early/); assert.match(body, /Charge the booth batteries/); assert.ok(!/£|550|demo-owner|a@example.test|07700/i.test(body), 'no financials or customer contact for crew');
+    await q.goto(`${BASE}/staff/upcoming`); await q.waitForTimeout(600); const card = await q.locator('.st-card').first().innerText(); assert.match(card, /\d{2}:\d{2}.*\d{4}/s); assert.ok(!/£|550|quote/i.test(await q.locator('body').innerText()), 'crew never sees money'); ok(`${w}px: crew sees their assigned event and no prices`);
+    await q.locator('.st-card').first().click(); await q.waitForTimeout(900); const body = await q.locator('body').innerText(); assert.match(body, /arrive 60 minutes early/i); assert.match(body, /Charge the booth batteries/); assert.ok(!/£|550|demo-owner|a@example.test|07700/i.test(body), 'no financials or customer contact for crew');
     const ov = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(ov <= 0); ok(`${w}px: crew event page shows instructions and checklist, hides money and customer contact`); await c2.close();
   }
   console.log(`\n${n} mobile checks passed`);

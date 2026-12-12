@@ -21,7 +21,8 @@ try {
     await p.click('.achip'); await p.waitForURL((u) => !u.search.includes('status')); ok(`${w}px: removing the chip clears the filter`);
     await p.click('.fbar-btn'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.fpanel').isVisible(), false); ok(`${w}px: Esc closes the filter panel`);
     // enquiry flow
-    const href = await p.locator('a[href^="/admin/enquiries/"]')[mobile ? 'first' : 'last']().getAttribute('href'); await p.goto(BASE + href);
+    await p.goto(`${BASE}/admin/enquiries?status=new`);
+    const href = await p.locator('a[href^="/admin/enquiries/"]').first().getAttribute('href'); await p.goto(BASE + href);
     assert.match(await p.locator('#ns-h').innerText(), /Reply to/); await p.click('button:has-text("I have replied")'); await p.waitForSelector('#ns-h:has-text("Waiting for")'); ok(`${w}px: "I have replied" moves the enquiry on and updates the next step`);
     await p.click('.ns-more summary'); assert.ok(await p.locator('.ns-opts button:has-text("Decline")').isVisible()); ok(`${w}px: decline and close live under "More options"`);
     // team

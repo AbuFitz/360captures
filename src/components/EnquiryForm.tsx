@@ -1,4 +1,5 @@
 'use client';
+import { VenueFinder } from './VenueFinder';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicPackage } from '@/lib/public';
@@ -182,7 +183,8 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
         </Q>)}
 
       {cur === 'venue_name' && (
-        <Q t="Where is it?" hint="So we can plan travel and set-up. Enter the postcode to check it.">
+        <Q t="Where is it?" hint="So we can plan travel and set-up. Search for the venue, or fill it in below.">
+          {!venueUndecided && <VenueFinder onPick={(p) => { setV((o) => ({ ...o, venue_name: p.venue_name || o.venue_name, venue_address: p.venue_address || o.venue_address, venue_town: p.venue_town || o.venue_town, venue_postcode: p.venue_postcode || o.venue_postcode })); setErrors((o) => { const n = { ...o }; for (const k of ['venue_name', 'venue_address', 'venue_town', 'venue_postcode']) delete n[k]; return n; }); setPcNote(null); }} />}
           <div className="field"><label htmlFor="venue_postcode">Postcode{venueUndecided ? ' (optional)' : ''}</label>
             <div className="pc-row"><input id="venue_postcode" type="text" autoComplete="postal-code" autoCapitalize="characters" value={v.venue_postcode} onChange={(e) => { put('venue_postcode', e.target.value); setPcNote(null); }} onBlur={() => { if (v.venue_postcode.trim() && !pcNote) void lookup(); }} {...inv('venue_postcode')} />
               <button type="button" className="btn btn-outline pc-go" onClick={() => void lookup()} disabled={pcBusy || !v.venue_postcode.trim()}>{pcBusy ? 'Checking…' : 'Check'}</button></div>

@@ -1,3 +1,4 @@
+import type { DayHours } from './hours';
 import 'server-only';
 import type pg from 'pg';
 
@@ -96,13 +97,15 @@ export async function teamData(c0: C) {
   ]);
   return { members: members.rows, invites: invites.rows, feeds: feeds.rows };
 }
+export const hoursSql = `select is_open, to_char(opens,'HH24:MI') as opens, to_char(closes,'HH24:MI') as closes from app.business_hours order by weekday`;
 export async function settingsData(c0: C) {
   const c = serial(c0);
-  const [s, res, blocks, outbox, conns] = await Promise.all([
+  const [s, res, blocks, outbox, conns, hrs] = await Promise.all([
     c.query(`select * from app.site_settings`), c.query(`select * from app.resources order by name`),
     c.query(`select r.id, r.kind, r.reserved_from, r.reserved_until, r.private_note from app.resource_reservations r where r.kind<>'booking' and r.released_at is null and r.reserved_until > now() order by r.reserved_from`),
     c.query(`select id, kind, recipient, state, attempts, last_error, created_at, next_attempt_at from app.notification_outbox order by created_at desc limit 25`),
     c.query(`select * from app.calendar_connections order by created_at`),
+    c.query(hoursSql),
   ]);
-  return { settings: s.rows[0], resources: res.rows, blocks: blocks.rows, outbox: outbox.rows, connections: conns.rows };
+  return { settings: s.rows[0], resources: res.rows, blocks: blocks.rows, outbox: outbox.rows, connections: conns.rows, hours: hrs.rows as DayHours[] };
 }

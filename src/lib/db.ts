@@ -25,6 +25,7 @@ const MESSAGES: Record<string, string> = {
   'conflict:last_owner': 'There must always be at least one active owner.',
   'invalid:package': 'That package is not available.',
   'invalid:hours': 'Hire length must be a whole number of hours between 1 and 24.',
+  'invalid:hours_range': 'Each open day needs a closing time after its opening time.',
   'invalid:price': 'Enter a price of £0 or more.',
   'invalid:expiry': 'That link expiry is not allowed.',
   'invalid:times': 'The end time must be after the start time.',

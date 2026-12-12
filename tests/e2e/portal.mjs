@@ -35,7 +35,8 @@ try {
   await setup({ password2: 'something-else-entirely' }); assert.match(await flash(a.p), /do not match/); ok('mismatched passwords refused');
   await setup({ password: 'aaaaaaaaaaaa', password2: 'aaaaaaaaaaaa' }); assert.match(await flash(a.p), /too easy/); ok('trivially guessable password refused');
   assert.equal((await db.query('select count(*)::int n from app.staff_members')).rows[0].n, 0);
-  await setup(); assert.match(a.p.url(), /\/admin$/); assert.ok(await a.p.locator('.pt-main h1').first().isVisible()); ok('owner created and signed in');
+  await setup(); assert.match(a.p.url(), /\/admin\/welcome$/); await a.p.click('button:has-text("Get started")'); await a.p.getByRole('button', { name: 'Mon–Fri 9am–5pm', exact: true }).click(); await a.p.click('button:has-text("Finish setup")'); await a.p.waitForURL(/\/admin(\?|$)/); assert.ok(await a.p.locator('.pt-main h1').first().isVisible()); ok('owner created, signed in, and taken through the welcome (opening hours)');
+  { const h = (await db.query(`select weekday, is_open, to_char(opens,'HH24:MI') o, to_char(closes,'HH24:MI') c from app.business_hours order by weekday`)).rows; assert.deepEqual(h.map((x) => x.is_open), [true, true, true, true, true, false, false]); assert.equal(h[0].o + h[0].c, '09:0017:00'); assert.equal((await db.query('select hours_confirmed from app.site_settings')).rows[0].hours_confirmed, true); ok('opening hours saved from the welcome'); }
   const row = (await db.query(`select s.role, c.password_hash from app.staff_members s join app.credentials c on c.user_id=s.user_id`)).rows[0];
   assert.equal(row.role, 'owner'); assert.ok(row.password_hash.startsWith('scrypt$') && !row.password_hash.includes(OWNER_PW)); ok('password stored only as a salted scrypt hash');
   const ck = (await a.c.cookies()).find((x) => x.name === 'cap_session'); assert.ok(ck?.httpOnly && ck.sameSite === 'Lax'); ok('session cookie is HttpOnly and SameSite');

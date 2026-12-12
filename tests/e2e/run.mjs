@@ -30,6 +30,8 @@ try {
   await pub.p.click('.notsure'); await pub.p.click('button.wiz-next');
   await pub.p.waitForSelector('text=Where is it?');
   await pub.p.click('button.wiz-next'); await pub.p.waitForSelector('text=Enter the street address'); ok('venue step asks for the full address');
+  await pub.p.route('**/api/address*', (r) => r.fulfill({ json: { ok: true, hits: [{ label: 'x', venue_name: 'The Grove', venue_address: 'Musical Trail', venue_town: 'Watford', venue_postcode: 'WD17 3NL' }] } }));
+  await pub.p.fill('.vf input', 'the grove watford'); await pub.p.click('.vf-go'); await pub.p.click('.vf-list button'); assert.equal(await pub.p.inputValue('#venue_name'), 'The Grove'); assert.equal(await pub.p.inputValue('#venue_postcode'), 'WD17 3NL'); await pub.p.unroute('**/api/address*'); ok('venue search: picking a result fills name, street, town and postcode');
   await pub.p.fill('#venue_postcode', 'wd171ab'); await pub.p.fill('#venue_name', 'The Old Barn'); await pub.p.fill('#venue_address', '14 Mill Lane'); await pub.p.fill('#venue_town', 'Watford'); await pub.p.click('button.wiz-next');
   await pub.p.waitForSelector('text=Roughly how many guests?'); await pub.p.click('.notsure'); await pub.p.click('button.wiz-next');
   await pub.p.fill('#name', 'Pat Customer'); await pub.p.click('button.wiz-next');
@@ -71,7 +73,7 @@ try {
   await own.p.goto(`${BASE}/admin/bookings/new`); await own.p.waitForLoadState('networkidle');
   await own.p.fill('#name', 'Second Cust'); await own.p.fill('#phone', '07999 999999'); await own.p.fill('#email', 's@example.test'); await own.p.click('button:has-text("Next")');
   await own.p.fill('#wp-date', '2027-06-12'); await own.p.click('.wp-chips button:has-text("4:00pm")'); await own.p.click('.wp-chips button:has-text("4 hours")'); await own.p.click('button:has-text("Next")');
-  await own.p.fill('#venue_name', 'Other Hall'); await own.p.click('button:has-text("Next")'); await own.p.click('button:has-text("Next")'); assert.ok(await own.p.locator('.bw-sum').isVisible()); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
+  await own.p.fill('#venue_name', 'Other Hall'); await own.p.click('button:has-text("Next")'); await own.p.click('button:has-text("Next")'); await own.p.waitForTimeout(500); assert.ok(await own.p.locator(".bw-sum").isVisible()); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
   await own.p.waitForSelector('text=already reserved'); ok('conflicting booking refused with a clear message'); 
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-conflict-1440.png`, fullPage: true });
 

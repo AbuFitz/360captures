@@ -1,4 +1,5 @@
 'use server';
+import { after } from 'next/server';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type pg from 'pg';
@@ -21,6 +22,7 @@ async function go(back: string, work: () => Promise<string | { to: string; msg?:
   let to = back, msg = '', err = '';
   try { const r = await work(); if (typeof r === 'string') msg = r; else if (r) { to = r.to; msg = r.msg ?? ''; } }
   catch (e) { const a = toAppError(e); if (a instanceof AppError) err = a.userMessage; else { console.error('action.failed', (e as Error).message); err = 'Something went wrong. Nothing was changed.'; } }
+  if (!err) after(() => processOutbox().catch(() => {}));
   redirect(err ? withQ(back, q(err, 'error')) : msg ? withQ(to, q(msg, 'ok')) : to);
 }
 const mgr = async () => requireManager();
@@ -95,7 +97,7 @@ export async function setupOwner(f: FormData) {
   }
   if (err) redirect(withQ(back, q(err, 'error')));
   await beginSession(userId);
-  redirect('/admin');
+  redirect('/admin/welcome');
 }
 
 /** Sets a new password from a one-time link issued by the owner. */
@@ -190,6 +192,28 @@ export async function saveSettings(f: FormData) {
     await run(m, ['owner'], (c) => c.query(`update app.site_settings set setup_minutes=$1, teardown_minutes=$2, travel_minutes=$3, hold_hours=$4, notification_recipients=$5, feed_include_venue=$6, updated_at=now()`,
       [n(f, 'setup'), n(f, 'teardown'), n(f, 'travel'), n(f, 'hold_hours'), s(f, 'recipients').split(/[\s,;]+/).filter(Boolean), f.get('feed_venue') === 'on']));
     return 'Settings saved.';
+  });
+}
+const hoursFromForm = (f: FormData) => Array.from({ length: 7 }, (_, i) => {
+  const is_open = f.get(`h${i}_open`) === 'on', opens = s(f, `h${i}_from`), closes = s(f, `h${i}_to`);
+  if (!/^\d\d:\d\d$/.test(opens) || !/^\d\d:\d\d$/.test(closes) || (is_open && closes <= opens)) throw new AppError('invalid:hours_range');
+  return { i, is_open, opens, closes };
+});
+const writeHours = async (c: pg.PoolClient, rows: ReturnType<typeof hoursFromForm>) => {
+  for (const r of rows) await c.query(`update app.business_hours set is_open=$2, opens=$3, closes=$4 where weekday=$1`, [r.i, r.is_open, r.opens, r.closes]);
+  await c.query(`update app.site_settings set hours_confirmed=true, updated_at=now()`);
+};
+export async function saveBusinessHours(f: FormData) {
+  const m = await requireOwner();
+  await go('/admin/settings', async () => { const rows = hoursFromForm(f); await run(m, ['owner'], (c) => writeHours(c, rows)); return 'Opening hours saved.'; });
+}
+/** Finishes the first-run welcome: saves the opening hours. Setup, pack-down and travel times keep their defaults and live in Settings. */
+export async function completeSetup(f: FormData) {
+  const m = await requireOwner();
+  await go('/admin/welcome', async () => {
+    const rows = hoursFromForm(f);
+    await run(m, ['owner'], (c) => writeHours(c, rows));
+    return { to: '/admin', msg: 'You are all set. Opening hours saved.' };
   });
 }
 export async function saveHireOption(f: FormData) {
