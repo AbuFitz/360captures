@@ -25,7 +25,7 @@ export async function resetDatabase(connectionString = url, { includeDev = true 
   const c = new pg.Client({ connectionString });
   await c.connect();
   const files = [...(includeDev ? [path.join(root, 'supabase/dev/00_supabase_shim.sql')] : []),
-    ...sqlFiles('supabase/migrations'), ...(includeDev ? [path.join(root, 'supabase/dev/20_dev_auth.sql')] : [])];
+    ...sqlFiles('supabase/migrations')];
   for (const f of files) { await c.query(fs.readFileSync(f, 'utf8')); }
   await c.query(`insert into app.resources (name) values ('360 photo booth')`);
   await c.end();

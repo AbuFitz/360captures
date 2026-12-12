@@ -4,13 +4,14 @@ import { Footer } from '@/components/Footer';
 import { RevealInit } from '@/components/RevealInit';
 import { BookingProvider } from '@/components/BookingProvider';
 import { getPublishedPackages } from '@/lib/public';
+import { getHireOptions } from '@/lib/pricing';
 
 export const dynamic = 'force-dynamic';
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const packages = await getPublishedPackages();
+  const [packages, prices] = await Promise.all([getPublishedPackages(), getHireOptions()]);
   return (
     <div className="site">
-      <BookingProvider packages={packages}>
+      <BookingProvider packages={packages} hireOptions={prices.options}>
         <a className="skip" href="#main">Skip to content</a>
         <Header brand={<Brand size={44} />} />
         <main id="main">{children}</main>

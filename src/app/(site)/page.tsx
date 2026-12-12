@@ -7,7 +7,8 @@ import { Bokeh } from '@/components/Bokeh';
 import { MediaReel } from '@/components/MediaReel';
 import { Closing, EventPanels, Follow, HowList, INCLUDED, Title } from '@/components/Sections';
 import { FAQ, getPublishedPackages } from '@/lib/public';
-import { PRICES } from '@/lib/pricing';
+import { getHireOptions } from '@/lib/pricing';
+import { PackageCards } from '@/components/PackageCards';
 import { SITE } from '@/lib/site';
 import { mediaExists } from '@/lib/media';
 import { Icon4K, IconFilter, IconLayers } from '@/components/Icons';
@@ -16,6 +17,7 @@ export const dynamic = 'force-dynamic';
 const INCLUDES = ['Props', 'Custom filters', 'Instant video sharing', 'On-site staff to run the booth', 'Set-up and pack-down'];
 
 export default async function Home() {
+  const prices = await getHireOptions();
   const heroD = mediaExists('hero-desktop.webp') ? '/media/hero-desktop.webp' : '/media/booth-enclosure.webp';
   const orb = mediaExists('hero-mobile.webp') ? '/media/hero-mobile.webp' : '/media/booth-platform.webp';
   const heroM = mediaExists('hero-mobile.webp') ? '/media/hero-mobile.webp' : '/media/booth-platform.webp';
@@ -68,12 +70,7 @@ export default async function Home() {
 
     <section id="packages" className="sec noir round"><div className="in">
       <Title a="Choose your time" b="on the platform" />
-      <div className="pks">{PRICES.map((c) => (
-        <article key={c.hours} className="pk"><h3>{c.hours} hours</h3>
-          <dl className="rates"><div><dt>With LED enclosure</dt><dd>£{c.led}</dd></div><div><dt>Without enclosure</dt><dd>£{c.plain}</dd></div></dl>
-          <p>Props and custom filters included.</p>
-          <BookButton className="btn btn-gold">Enquire about this</BookButton></article>
-      ))}</div>
+      <PackageCards options={prices.options} compact />
       <h3 className="both">Every package includes</h3><ul className="chips">{INCLUDES.map((x) => <li key={x}>{x}</li>)}</ul>
       <p className="fine">We&rsquo;ll confirm availability for your date when you enquire.</p>
     </div></section>

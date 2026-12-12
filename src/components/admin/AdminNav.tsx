@@ -1,16 +1,55 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-const ITEMS = [['/admin', 'Overview'], ['/admin/enquiries', 'Enquiries'], ['/admin/calendar', 'Calendar'], ['/admin/bookings', 'Bookings'], ['/admin/customers', 'Customers'], ['/admin/packages', 'Packages'], ['/admin/team', 'Team'], ['/admin/settings', 'Settings']] as const;
-export function AdminNav({ newCount, isOwner }: { newCount: number; isOwner: boolean }) {
+import { useEffect, useState } from 'react';
+import { CalendarDays, ClipboardList, Inbox, LayoutDashboard, Menu, PoundSterling, Settings2, Users, UsersRound, X } from 'lucide-react';
+
+const ITEMS = [
+  { href: '/admin', label: 'Overview', Icon: LayoutDashboard },
+  { href: '/admin/enquiries', label: 'Enquiries', Icon: Inbox },
+  { href: '/admin/calendar', label: 'Calendar', Icon: CalendarDays },
+  { href: '/admin/bookings', label: 'Bookings', Icon: ClipboardList },
+  { href: '/admin/customers', label: 'Customers', Icon: Users },
+  { href: '/admin/pricing', label: 'Pricing', Icon: PoundSterling },
+  { href: '/admin/team', label: 'Team', Icon: UsersRound },
+  { href: '/admin/settings', label: 'Settings', Icon: Settings2 },
+] as const;
+const TABS = ['/admin', '/admin/enquiries', '/admin/calendar', '/admin/bookings'];
+
+export function AdminNav({ newCount, children }: { newCount: number; children?: React.ReactNode }) {
   const p = usePathname();
-  const active = (h: string) => (h === '/admin' ? p === h : p.startsWith(h));
-  return (
-    <nav aria-label="Management">
-      {ITEMS.map(([h, l]) => (
-        <Link key={h} href={h} aria-current={active(h) ? 'page' : undefined}>{l}{h === '/admin/enquiries' && newCount > 0 && <span className="badge" aria-label={`${newCount} new`}>{newCount}</span>}</Link>
+  const [more, setMore] = useState(false);
+  useEffect(() => setMore(false), [p]);
+  useEffect(() => {
+    if (!more) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setMore(false);
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  }, [more]);
+  const on = (h: string) => (h === '/admin' ? p === h : p === h || p.startsWith(h + '/'));
+  const restActive = !TABS.some(on) ;
+  return (<>
+    <nav aria-label="Management" className="ad-rail-nav">
+      {ITEMS.map(({ href, label, Icon }) => (
+        <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}>
+          <Icon size={18} strokeWidth={on(href) ? 2.2 : 1.8} aria-hidden="true" /><span>{label}</span>
+          {href === '/admin/enquiries' && newCount > 0 && <span className="badge" aria-label={`${newCount} new`}>{newCount}</span>}
+        </Link>
       ))}
-      {isOwner ? null : null}
     </nav>
-  );
+    <nav aria-label="Main" className="ad-tabs">
+      {ITEMS.filter((i) => TABS.includes(i.href)).map(({ href, label, Icon }) => (
+        <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}>
+          <span className="ti"><Icon size={21} strokeWidth={on(href) ? 2.2 : 1.7} aria-hidden="true" />{href === '/admin/enquiries' && newCount > 0 && <i className="dot" aria-label={`${newCount} new`}>{newCount}</i>}</span>{label}
+        </Link>
+      ))}
+      <button type="button" aria-expanded={more} aria-controls="ad-more" aria-current={restActive ? 'page' : undefined} onClick={() => setMore((v) => !v)}><span className="ti">{more ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</span>More</button>
+    </nav>
+    {more && <>
+      <button type="button" className="ad-scrim" aria-label="Close menu" onClick={() => setMore(false)} />
+      <div id="ad-more" className="ad-more" role="dialog" aria-label="More">
+        {ITEMS.filter((i) => !TABS.includes(i.href)).map(({ href, label, Icon }) => <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}><Icon size={20} aria-hidden="true" />{label}</Link>)}
+        {children}
+      </div>
+    </>}
+  </>);
 }

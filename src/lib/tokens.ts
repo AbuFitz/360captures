@@ -11,5 +11,7 @@ export function verifyPassword(pw: string, stored: string) {
   const [, saltHex, hashHex] = stored.split('$');
   if (!saltHex || !hashHex) return false;
   const h = crypto.scryptSync(pw, Buffer.from(saltHex, 'hex'), 64);
-  return crypto.timingSafeEqual(h, Buffer.from(hashHex, 'hex'));
+  const want = Buffer.from(hashHex, 'hex');
+  // timingSafeEqual throws on a length mismatch (e.g. the dummy hash used for unknown emails): that is simply "no match".
+  return want.length === h.length && crypto.timingSafeEqual(h, want);
 }

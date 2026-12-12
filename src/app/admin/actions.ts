@@ -2,7 +2,8 @@
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type pg from 'pg';
-import { getSession, localCreateUser, localSignIn, requireManager, requireMember, requireOwner, signOut, authMode, type Member } from '@/lib/auth';
+import { revalidatePath } from 'next/cache';
+import { beginSession, clientIp, consumePasswordLink, createCredential, credentialByEmail, getSession, isThrottled, passwordProblem, requireManager, requireMember, requireOwner, signIn, signOut, type Member } from '@/lib/auth';
 import { AppError, asMember, asStaffRole, pool, toAppError, type Role } from '@/lib/db';
 import { localInputToUtc } from '@/lib/format';
 import { processOutbox } from '@/lib/outbox';
@@ -28,34 +29,83 @@ const MG: Role[] = ['owner', 'manager'];
 // ---------- auth ----------
 export async function login(f: FormData) {
   const email = s(f, 'email'), pw = String(f.get('password') ?? ''), next = s(f, 'next');
-  const ok = authMode() === 'local' ? await localSignIn(email, pw) : false;
-  if (!ok) redirect('/admin/login?error=' + encodeURIComponent('Email or password is incorrect.'));
+  const res = await signIn(email, pw);
+  if (res === 'throttled') redirect('/admin/login?error=' + encodeURIComponent('Too many attempts. Wait 15 minutes and try again.'));
+  if (res !== 'ok') redirect('/admin/login?error=' + encodeURIComponent('Email or password is incorrect.'));
   const sess = await getSession();
   const m = sess ? (await pool.query(`select role from app.staff_members where user_id=$1 and active and revoked_at is null`, [sess.userId])).rows[0] : null;
   if (!m) { await signOut(); redirect('/admin/login?error=' + encodeURIComponent('This account has not been invited to the team, or access was revoked.')); }
-  redirect(m.role === 'owner' || m.role === 'manager' ? (next.startsWith('/admin') ? next : '/admin') : '/staff');
+  redirect(m.role === 'owner' || m.role === 'manager' ? (next.startsWith('/admin') && !next.startsWith('//') ? next : '/admin') : '/staff');
 }
 export async function logout() { await signOut(); redirect('/admin/login'); }
 
 export async function acceptInvite(f: FormData) {
   const token = s(f, 'token'), email = s(f, 'email'), name = s(f, 'name'), pw = String(f.get('password') ?? '');
   const back = `/admin/invite/${encodeURIComponent(token)}`;
-  if (authMode() !== 'local') redirect(withQ(back, q('Sign in with the invited email address in Supabase Auth first.', 'error')));
-  if (pw.length < 10) redirect(withQ(back, q('Choose a password of at least 10 characters.', 'error')));
+  const bad = passwordProblem(pw); if (bad) redirect(withQ(back, q(bad, 'error')));
   if (name.length < 2) redirect(withQ(back, q('Enter your name.', 'error')));
+  if (await isThrottled(email, await clientIp())) redirect(withQ(back, q('Too many attempts. Wait 15 minutes and try again.', 'error')));
   // Validate the invite (and that the email matches) BEFORE creating a credential.
   const inv = (await pool.query(`select email, role, expires_at, accepted_at, revoked_at from app.staff_invites where token_hash=$1`, [sha256(token)])).rows[0];
   if (!inv || inv.revoked_at || inv.accepted_at || inv.expires_at < new Date() || inv.email.toLowerCase() !== email.toLowerCase()) {
+    await pool.query(`insert into app.login_attempts (email_lc, ip, ok) values ($1,$2,false)`, [email.toLowerCase(), await clientIp()]);
     redirect(withQ(back, q(!inv ? 'This invitation link is not valid.' : inv.email.toLowerCase() !== email.toLowerCase() ? 'This invitation was issued to a different email address.' : inv.accepted_at ? 'This invitation has already been used.' : inv.revoked_at ? 'This invitation was revoked.' : 'This invitation has expired.', 'error')));
   }
-  let userId = (await pool.query(`select user_id from app.dev_credentials where lower(email)=lower($1)`, [email])).rows[0]?.user_id as string | undefined;
-  if (!userId) userId = await localCreateUser(email, pw);
+  // An existing credential keeps its password: re-using an invite must never take over an account.
+  const existing = await credentialByEmail(email);
+  if (existing) redirect(withQ(back, q('That email already has an account. Sign in, or ask the owner for a password link.', 'error')));
+  const userId = await createCredential(email, pw);
   let role: Role = 'event_staff', err = '';
   try { await pool.query(`select app.accept_invite($1,$2,$3,$4)`, [userId, email, sha256(token), name]); role = inv.role; }
-  catch (e) { const a = toAppError(e); err = a instanceof AppError ? a.userMessage : 'Could not accept the invitation.'; }
+  catch (e) { const a = toAppError(e); err = a instanceof AppError ? a.userMessage : 'Could not accept the invitation.'; await pool.query(`delete from app.credentials where user_id=$1`, [userId]); }
   if (err) redirect(withQ(back, q(err, 'error')));
-  await localSignIn(email, pw);
+  await beginSession(userId);
   redirect(role === 'owner' || role === 'manager' ? '/admin' : '/staff');
+}
+
+/** First-run owner setup. Only works while the team is empty AND the SETUP_CODE configured on the server is supplied. */
+export async function setupOwner(f: FormData) {
+  const back = '/admin/setup';
+  const code = String(f.get('code') ?? ''), name = s(f, 'name'), email = s(f, 'email').toLowerCase(), pw = String(f.get('password') ?? ''), pw2 = String(f.get('password2') ?? '');
+  const expected = process.env.SETUP_CODE ?? '';
+  const ip = await clientIp();
+  if (!expected || expected.length < 16) redirect(back);
+  if (await isThrottled('setup', ip)) redirect(withQ(back, q('Too many attempts. Wait 15 minutes.', 'error')));
+  const a = Buffer.from(code), b = Buffer.from(expected);
+  if (a.length !== b.length || !(await import('node:crypto')).timingSafeEqual(a, b)) {
+    await pool.query(`insert into app.login_attempts (email_lc, ip, ok) values ('setup',$1,false)`, [ip]);
+    redirect(withQ(back, q('That setup code is not right.', 'error')));
+  }
+  if (name.length < 2) redirect(withQ(back, q('Enter your name.', 'error')));
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) redirect(withQ(back, q('Enter a valid email address.', 'error')));
+  if (pw !== pw2) redirect(withQ(back, q('The two passwords do not match.', 'error')));
+  const bad = passwordProblem(pw); if (bad) redirect(withQ(back, q(bad, 'error')));
+  let userId = '', err = '';
+  try {
+    userId = await createCredential(email, pw);
+    await pool.query(`select app.bootstrap_owner($1,$2,$3)`, [userId, email, name]);
+  } catch (e) {
+    if (userId) await pool.query(`delete from app.credentials where user_id=$1`, [userId]);
+    const x = toAppError(e); err = x instanceof AppError && x.code === 'invalid:already_bootstrapped' ? 'Setup has already been completed. Sign in instead.' : 'Could not complete setup.';
+    if (!(x instanceof AppError)) console.error('setup.failed', (e as Error).message);
+  }
+  if (err) redirect(withQ(back, q(err, 'error')));
+  await beginSession(userId);
+  redirect('/admin');
+}
+
+/** Sets a new password from a one-time link issued by the owner. */
+export async function resetPassword(f: FormData) {
+  const token = s(f, 'token'), pw = String(f.get('password') ?? ''), pw2 = String(f.get('password2') ?? '');
+  const back = `/admin/reset/${encodeURIComponent(token)}`;
+  if (pw !== pw2) redirect(withQ(back, q('The two passwords do not match.', 'error')));
+  const bad = passwordProblem(pw); if (bad) redirect(withQ(back, q(bad, 'error')));
+  if (await isThrottled('reset', await clientIp())) redirect(withQ(back, q('Too many attempts. Wait 15 minutes.', 'error')));
+  const uid = await consumePasswordLink(token, pw);
+  if (!uid) { await pool.query(`insert into app.login_attempts (email_lc, ip, ok) values ('reset',$1,false)`, [await clientIp()]); redirect(withQ(back, q('This link is not valid any more. Ask the owner for a new one.', 'error'))); }
+  await beginSession(uid);
+  const m = (await pool.query(`select role from app.staff_members where user_id=$1 and active and revoked_at is null`, [uid])).rows[0];
+  redirect(!m ? '/admin/login?error=' + encodeURIComponent('This account is not an active team member.') : m.role === 'owner' || m.role === 'manager' ? '/admin' : '/staff');
 }
 
 // ---------- enquiries ----------
@@ -138,17 +188,24 @@ export async function saveSettings(f: FormData) {
     return 'Settings saved.';
   });
 }
-export async function savePackage(f: FormData) {
-  const m = await requireOwner(); const id = s(f, 'id');
-  await go('/admin/packages', async () => {
-    const hours = Number(s(f, 'hours')); if (!(hours > 0)) throw new AppError('invalid:data');
-    const price = pence(f, 'price'); const published = f.get('published') === 'on'; const archived = f.get('archived') === 'on';
-    await run(m, ['owner'], async (c) => {
-      if (id) await c.query(`update app.packages set name=$2, duration_minutes=$3, price_pence=$4, summary=$5, sort_order=$6, published=$7 and not $8, archived=$8, updated_at=now() where id=$1`, [id, s(f, 'name'), Math.round(hours * 60), price, s(f, 'summary'), n(f, 'sort') ?? 0, published, archived]);
-      else await c.query(`insert into app.packages (name, duration_minutes, price_pence, summary, sort_order, published) values ($1,$2,$3,$4,$5,$6)`, [s(f, 'name'), Math.round(hours * 60), price, s(f, 'summary'), n(f, 'sort') ?? 0, published]);
-      await c.query(`select app.log(null, null, (select id from app.staff_members where user_id=$1), 'package.saved', jsonb_build_object('name', $2::text, 'published', $3::boolean))`, [m.userId, s(f, 'name'), published]);
-    });
-    return 'Package saved. Existing enquiries and bookings keep their original snapshot.';
+export async function saveHireOption(f: FormData) {
+  const m = await requireOwner();
+  await go('/admin/pricing', async () => {
+    const hours = Number(s(f, 'hours')), plain = pence(f, 'plain'), led = pence(f, 'led');
+    if (!Number.isInteger(hours) || hours < 1 || hours > 24) throw new AppError('invalid:hours');
+    if (plain == null || !Number.isFinite(plain) || plain < 0) throw new AppError('invalid:price');
+    if (led != null && (!Number.isFinite(led) || led < 0)) throw new AppError('invalid:price');
+    await run(m, ['owner'], (c) => c.query(`select app.save_hire_option($1,$2,$3,$4,$5,$6)`, [m.userId, hours, plain, led, f.get('published') === 'on', n(f, 'sort') ?? hours]));
+    revalidatePath('/', 'layout');
+    return `Saved the ${hours}-hour price. The website updates within a minute.`;
+  });
+}
+export async function deleteHireOption(f: FormData) {
+  const m = await requireOwner();
+  await go('/admin/pricing', async () => {
+    await run(m, ['owner'], (c) => c.query(`select app.delete_hire_option($1,$2)`, [m.userId, n(f, 'hours')]));
+    revalidatePath('/', 'layout');
+    return 'Price removed from the website.';
   });
 }
 
@@ -169,13 +226,19 @@ export async function createInvite(f: FormData) {
   });
 }
 export async function teamAction(f: FormData) {
-  const m = await requireOwner(); const op = s(f, 'op');
+  const m = await requireOwner(); const op = s(f, 'op'); let pwLink = '';
   await go('/admin/team', async () => {
     await run(m, ['owner'], async (c) => {
       if (op === 'revoke_invite') await c.query(`select app.revoke_invite($1,$2)`, [m.userId, s(f, 'id')]);
       else if (op === 'role') await c.query(`select app.set_member_role($1,$2,$3)`, [m.userId, s(f, 'id'), s(f, 'role')]);
       else if (op === 'revoke') await c.query(`select app.revoke_member($1,$2)`, [m.userId, s(f, 'id')]);
+      else if (op === 'password_link') {
+        const token = randomToken();
+        await c.query(`select app.issue_password_link($1,$2,$3,now() + interval '24 hours')`, [m.userId, s(f, 'id'), sha256(token)]);
+        pwLink = `${await baseUrl()}/admin/reset/${token}`;
+      }
     });
+    if (pwLink) { await flash('flash_link', pwLink); return 'Password link created. Copy it below — it works once, expires in 24 hours and replaces any earlier link. Nothing has been emailed.'; }
     return 'Team updated.';
   });
 }

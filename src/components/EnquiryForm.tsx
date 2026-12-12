@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicPackage } from '@/lib/public';
 import { londonToday } from '@/lib/enquiry-date';
+import { gbpWhole, hoursLabel, type HireOption } from '@/lib/pricing-shared';
 
 type Fields = Record<string, string>;
 const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', preferred_start: '', hire: '', enclosure: '', message: '', package_id: '' };
@@ -46,7 +47,7 @@ function DatePicker({ date, time, onDate, onTime }: { date: string; time: string
 }
 
 /** One question per screen. Choice questions advance on tap; everything else on Continue / Enter. */
-export function EnquiryForm({ packages, initialPackage, initialType, initialHours, onClose, onDone, onBusy }: { packages: PublicPackage[]; initialPackage: string; initialType: string; initialHours?: number; onClose?: () => void; onDone?: () => void; onBusy?: (b: boolean) => void }) {
+export function EnquiryForm({ packages, hireOptions = [], initialPackage, initialType, initialHours, onClose, onDone, onBusy }: { packages: PublicPackage[]; hireOptions?: HireOption[]; initialPackage: string; initialType: string; initialHours?: number; onClose?: () => void; onDone?: () => void; onBusy?: (b: boolean) => void }) {
   const [v, setV] = useState<Fields>({ ...EMPTY, hire: initialHours ? String(initialHours) : '', package_id: initialPackage, event_type: initialType });
   const [guestUnknown, setGuestUnknown] = useState(false);
   const [dateNotSet, setDateNotSet] = useState(false);
@@ -144,9 +145,9 @@ export function EnquiryForm({ packages, initialPackage, initialType, initialHour
       {cur === 'hire' && (
         <Q t="Tell us about the hire" hint="Both include props and custom filters. You can change this later.">
           <div className="grp-l" id="g-hire">Length of hire</div>
-          <div className="chipsel" role="group" aria-labelledby="g-hire">{[['4', '4 hours', 'from £400'], ['6', '6 hours', 'from £550'], ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.hire === val} onClick={() => put('hire', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div>
-          <div className="grp-l" id="g-enc">LED enclosure</div>
-          <div className="chipsel" role="group" aria-labelledby="g-enc">{[['with', 'With enclosure', 'The full lit look'], ['without', 'Without', 'Platform and arm'], ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.enclosure === val} onClick={() => put('enclosure', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div>
+          <div className="chipsel" role="group" aria-labelledby="g-hire">{[...hireOptions.map((o) => [String(o.hours), hoursLabel(o.hours), `from ${gbpWhole(o.plain)}`]), ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.hire === val} onClick={() => put('hire', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div>
+          {hireOptions.some((o) => o.led != null) && <><div className="grp-l" id="g-enc">LED enclosure</div>
+          <div className="chipsel" role="group" aria-labelledby="g-enc">{[['with', 'With enclosure', 'The full lit look'], ['without', 'Without', 'Platform and arm'], ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.enclosure === val} onClick={() => put('enclosure', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div></>}
         </Q>)}
 
       {cur === 'event_type' && (

@@ -2,6 +2,7 @@ import { pool } from '@/lib/db';
 import { sha256 } from '@/lib/tokens';
 import { acceptInvite } from '../../actions';
 import { Flash } from '@/components/admin/bits';
+import { PortalMark } from '@/components/admin/PortalMark';
 export const metadata = { title: 'Accept invitation', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,7 @@ export default async function Invite({ params, searchParams }: { params: Promise
   const bad = !inv ? 'This invitation link is not valid.' : inv.revoked_at ? 'This invitation was revoked.' : inv.accepted_at ? 'This invitation has already been used.' : inv.expires_at < new Date() ? 'This invitation has expired. Ask the owner for a new one.' : '';
   return (
     <div className="ad login-wrap"><div className="login-card">
+      <PortalMark />
       <h1>Join the team</h1>
       {bad ? <div className="notice bad" role="alert">{bad}</div> : (
         <form className="form" action={acceptInvite}>

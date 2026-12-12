@@ -2,13 +2,14 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { EnquiryForm } from './EnquiryForm';
 import type { PublicPackage } from '@/lib/public';
+import type { HireOption } from '@/lib/pricing-shared';
 import { syncDialogScroll } from '@/lib/dialog-scroll';
 
 export type BookingPreset = { type?: string; packageId?: string; hireHours?: number };
 const Ctx = createContext<{ open: (preset?: BookingPreset) => void }>({ open: () => {} });
 export const useBooking = () => useContext(Ctx);
 
-export function BookingProvider({ packages, children }: { packages: PublicPackage[]; children: React.ReactNode }) {
+export function BookingProvider({ packages, hireOptions, children }: { packages: PublicPackage[]; hireOptions: HireOption[]; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [session, setSession] = useState<{ id: number; preset: BookingPreset }>({ id: 0, preset: {} });
   const complete = useRef(false);
@@ -36,15 +37,15 @@ export function BookingProvider({ packages, children }: { packages: PublicPackag
     const params = new URLSearchParams(location.search);
     if (!params.has('book')) return;
     const hours = Number(params.get('hours'));
-    open({ type: params.get('type') ?? undefined, packageId: params.get('package') ?? undefined, hireHours: hours === 4 || hours === 6 ? hours : undefined });
+    open({ type: params.get('type') ?? undefined, packageId: params.get('package') ?? undefined, hireHours: hireOptions.some((o) => o.hours === hours) ? hours : undefined });
     history.replaceState(null, '', location.pathname + location.hash);
-  }, [open]);
+  }, [open, hireOptions]);
   return <Ctx.Provider value={{ open }}>
     {children}
     <dialog ref={dialog} className="sheet" aria-labelledby="sheet-h" onClick={e => { if (e.target === dialog.current) close(); }}>
       <div className="sheet-in">
         <header className="sheet-bar"><h2 id="sheet-h">Check your date</h2><button type="button" className="sheet-x" onClick={close} aria-label="Close booking form">×</button></header>
-        {session.id > 0 && <div className="sheet-body"><EnquiryForm key={session.id} packages={packages} initialPackage={session.preset.packageId ?? ''} initialType={session.preset.type ?? ''} initialHours={session.preset.hireHours} onClose={close} onBusy={value => { busy.current = value; }} onDone={() => { complete.current = true; }} /></div>}
+        {session.id > 0 && <div className="sheet-body"><EnquiryForm key={session.id} packages={packages} hireOptions={hireOptions} initialPackage={session.preset.packageId ?? ''} initialType={session.preset.type ?? ''} initialHours={session.preset.hireHours} onClose={close} onBusy={value => { busy.current = value; }} onDone={() => { complete.current = true; }} /></div>}
       </div>
     </dialog>
   </Ctx.Provider>;

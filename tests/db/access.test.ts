@@ -174,7 +174,7 @@ describe('feeds', () => {
 });
 
 describe('public surface', () => {
-  it('anon/authenticated roles cannot read any app table; public view shows published packages only', async () => {
+  it('anon/authenticated roles cannot read any app table, credential, session or price table', async () => {
     await q(`insert into app.packages (name,duration_minutes,published) values ('Draft',180,false),('Live',360,true)`);
     for (const role of ['anon', 'authenticated']) {
       const c = await db().connect();
@@ -182,8 +182,12 @@ describe('public surface', () => {
         await c.query(`set role ${role}`);
         await expectErr(c.query(`select * from app.contacts`), /permission denied/);
         await expectErr(c.query(`select * from app.bookings`), /permission denied/);
-        const r = await c.query(`select name, price_pence from public.published_packages`);
-        expect(r.rows.map((x) => x.name)).toEqual(['Live']);
+        // Nothing is served through the Supabase public API: the view is not readable by these roles either.
+        await expectErr(c.query(`select name, price_pence from public.published_packages`), /permission denied/);
+        await expectErr(c.query(`select * from app.hire_options`), /permission denied/);
+        await expectErr(c.query(`select * from app.credentials`), /permission denied/);
+        await expectErr(c.query(`select * from app.sessions`), /permission denied/);
+        await expectErr(c.query(`select * from app.password_links`), /permission denied/);
       } finally { await c.query('reset role').catch(() => {}); c.release(); }
     }
   });
