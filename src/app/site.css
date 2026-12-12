@@ -801,3 +801,16 @@ dialog.sheet > * { max-width: none; width: auto; margin: 0; }
 .q .hint { color: #cfc8b8; font-size: 1.0625rem; line-height: 1.5; }
 .dp-times { margin-top: 18px; } .dp-sub { margin: 0 0 12px; font-weight: 600; }
 .q h3 + .opts, .q h3 + input, .q h3 + textarea, .q h3 + .dp { margin-top: 20px; } .q h3 { margin-bottom: 4px; }
+
+/* ===== Hero: the render fills its half of the section (full width on phones) ===== */
+.hero-art { width: calc(100% + var(--pad) * 2); max-width: none; margin: 8px calc(var(--pad) * -1) 0; }
+.hero-art img { -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); max-width: 1680px; gap: 0; padding-bottom: 0; }
+  .hero-art { width: calc(100% + var(--pad)); margin: 0 calc(var(--pad) * -1) 0 0; align-self: end; }
+  .hero-art img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(#000 88%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(#000 88%, transparent); mask-composite: intersect; }
+}
+.hero-in { position: relative; z-index: 2; }
+@media (max-width: 899px) { .hero-art { margin-top: calc(-17vw); } .hero-art img { margin-bottom: -4vw; } }
+@media (min-width: 900px) { .hero { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); } .hero-art { width: calc(100% + var(--pad) * 0.6); margin-right: calc(var(--pad) * -.6); } }
+@media (min-width: 900px) and (max-width: 1500px) { .hero-in .lead { max-width: 27rem; } .hero-art { transform: translateX(2%); } }
