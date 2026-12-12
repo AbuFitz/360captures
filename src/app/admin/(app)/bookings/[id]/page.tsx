@@ -32,7 +32,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
       <div className="pt-grid g2">
         <div className="stack">
           <section className="pt-card"><h2 className="card-title">Customer</h2>
-            <div className="who"><span className="avatar" aria-hidden>{String(b.name).trim().charAt(0).toUpperCase()}</span><div><strong>{b.name}</strong><div className="muted"><a href={`mailto:${b.email}`}>{b.email}</a> · <a href={`tel:${String(b.phone).replace(/\s/g, '')}`}>{b.phone}</a></div></div></div></section>
+            <div className="who"><div><strong>{b.name}</strong><div className="muted"><a href={`mailto:${b.email}`}>{b.email}</a> · <a href={`tel:${String(b.phone).replace(/\s/g, '')}`}>{b.phone}</a></div></div></div></section>
           <section className="pt-card"><h2 className="card-title">Event</h2>
             <Facts cols={2}>
               <Fact icon={CalendarDays} label="Date">{new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'Europe/London' }).format(b.start_at)}</Fact>

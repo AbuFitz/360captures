@@ -127,9 +127,8 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
   return (
     <form className="wiz" onSubmit={next} noValidate aria-busy={busy} aria-labelledby="q-h">
       <div className="wiz-top">
-        <button type="button" className="wiz-back" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Back to the previous question">←</button>
-        <div className="wiz-bar" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Question ${i + 1} of ${steps.length}`}><span style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
-        <span className="wiz-n" aria-hidden="true">{i + 1}/{steps.length}</span>
+        <span className="wiz-n">Step {i + 1} of {steps.length}</span>
+        <div className="wiz-bar" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Step ${i + 1} of ${steps.length}`}><span style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
       </div>
 
       {state === 'failed' && <div className="notice bad" role="alert"><strong>Your enquiry wasn&rsquo;t sent.</strong> {formError} Your answers are still here, so tap <em>Send enquiry</em> to retry.</div>}
@@ -184,10 +183,13 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
           <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
         </Q>)}
 
-      {cur !== 'package_id' && cur !== 'event_type' && (
-        <button type="submit" className="btn btn-primary wiz-next" disabled={busy} aria-disabled={busy}>
-          {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : last ? (state === 'failed' ? 'Send enquiry again' : 'Send enquiry') : 'Continue'}
-        </button>)}
+      <div className="wiz-foot">
+        {i > 0 && <button type="button" className="wiz-back" onClick={() => go(i - 1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>Back</button>}
+        {cur !== 'package_id' && cur !== 'event_type' && (
+          <button type="submit" className="btn btn-primary wiz-next" disabled={busy} aria-disabled={busy}>
+            {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : last ? (state === 'failed' ? 'Send enquiry again' : 'Send enquiry') : 'Continue'}
+          </button>)}
+      </div>
       {last && <p className="small muted">Sending an enquiry doesn&rsquo;t confirm a booking. We use your details only to reply. <Link className="tlink" href="/privacy">Privacy notice</Link>.</p>}
       {(cur === 'package_id' || cur === 'event_type') && pkg && <p className="small muted">{pkg.name} selected.</p>}
     </form>

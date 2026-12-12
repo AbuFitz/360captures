@@ -44,12 +44,15 @@ export async function getEnquiry(c0: C, id: string) {
   ]);
   return { e, notes: notes.rows, activity: activity.rows, booking: booking.rows[0] ?? null, dupes: dupes.rows, managers: managers.rows };
 }
-export async function listBookings(c0: C, scope: 'upcoming' | 'past' | 'all') {
+export async function listBookings(c0: C, scope: 'upcoming' | 'past' | 'all', q?: string) {
   const c = serial(c0);
-  const w = scope === 'upcoming' ? `where b.end_at >= now() and b.status in ('tentative','confirmed')` : scope === 'past' ? `where b.end_at < now() or b.status in ('completed','cancelled','expired')` : '';
+  const base = scope === 'upcoming' ? `b.end_at >= now() and b.status in ('tentative','confirmed')` : scope === 'past' ? `(b.end_at < now() or b.status in ('completed','cancelled','expired'))` : 'true';
+  const a: unknown[] = []; let extra = '';
+  if (q) { a.push(`%${q.toLowerCase()}%`); extra = ` and (lower(ct.name) like $1 or lower(b.public_ref) like $1 or lower(b.venue_name) like $1 or lower(ct.email) like $1)`; }
+  const w = `where ${base}${extra}`;
   return (await c.query(`select b.id, b.public_ref, b.status, b.start_at, b.end_at, b.venue_name, b.guest_count, b.quote_pence, b.hold_expires_at, b.package_snapshot->>'name' as package_name, ct.name,
       (select count(*)::int from app.booking_assignments ba where ba.booking_id=b.id and ba.status in ('assigned','acknowledged')) as crew
-      from app.bookings b join app.contacts ct on ct.id=b.contact_id ${w} order by b.start_at ${scope === 'past' ? 'desc' : 'asc'} limit 300`)).rows;
+      from app.bookings b join app.contacts ct on ct.id=b.contact_id ${w} order by b.start_at ${scope === 'past' ? 'desc' : 'asc'} limit 300`, a)).rows;
 }
 export async function getBooking(c0: C, id: string) {
   const c = serial(c0);

@@ -6,12 +6,15 @@ import { AdminNav } from '@/components/admin/AdminNav';
 import { ResponsiveTables } from '@/components/admin/ResponsiveTables';
 import { bypassActive } from '@/lib/test-bypass';
 import { PoweredBy, PortalLogo } from '@/components/admin/PortalMark';
+import { Avatar } from '@/components/admin/Avatar';
+import { photoIds } from '@/lib/team-photos';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: { default: 'Management', template: '%s · Management' }, robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const m = await requireManager();
   const [{ n }] = await query<{ n: number }>(`select count(*)::int n from app.enquiries where status='new'`);
+  const mine = (await photoIds()).has(m.id);
   const out = <form action={logout}><button type="submit" className="pt-out">Sign out</button></form>;
   return (
     <div className="pt"><div className="pt-shell">
@@ -19,12 +22,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/admin" className="pt-brand" aria-label="Management home"><PortalLogo height={84} /></Link>
         <AdminNav newCount={n}>{out}</AdminNav>
         <div className="sp" />
-        <div className="who"><b>{m.display_name}</b><span>{m.role === 'owner' ? 'Owner' : 'Manager'}</span></div>
+        <Link href="/admin/team" className="me" aria-label="Your profile and photo"><Avatar id={m.id} name={m.display_name} has={mine} size={36} /><div><b>{m.display_name}</b><i>{m.role === 'owner' ? 'Owner' : 'Manager'}</i></div></Link>
         <div className="pt-side-out">{out}</div>
         <PoweredBy light />
       </aside>
       <div className="pt-stage">
-        <header className="pt-bar"><Link href="/admin" className="pt-brand" aria-label="Management home"><PortalLogo height={52} /></Link><span className="pt-bar-user">{m.display_name}</span></header>
+        <header className="pt-bar"><Link href="/admin" className="pt-brand" aria-label="Management home"><PortalLogo height={52} /></Link><Link href="/admin/team" className="pt-bar-user" aria-label="Your profile and photo"><span>{m.display_name}</span><Avatar id={m.id} name={m.display_name} has={mine} size={32} /></Link></header>
         <div className="pt-main"><ResponsiveTables />{bypassActive() && <div className="notice warn flash" role="status"><b>Testing mode:</b> portal sign-in is bypassed. Remove PORTAL_TEST_BYPASS before launch.</div>}{children}</div>
       </div>
     </div></div>
