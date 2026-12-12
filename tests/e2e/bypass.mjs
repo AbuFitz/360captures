@@ -21,7 +21,7 @@ try {
   // 2. bypass on, empty team: press Sign in with nothing typed
   server = await start({ PORTAL_TEST_BYPASS: 'yes' }); p = await attempt();
   assert.match(p.url(), /\/admin\/login/); assert.ok(await p.locator('text=Testing mode').first().isVisible()); ok('bypass on: sign-in page shows the testing-mode notice');
-  await submit(p); assert.match(p.url(), /\/admin$/); assert.ok(await p.locator('.ad-main h1').first().isVisible()); assert.ok(await p.locator('text=Testing mode').first().isVisible()); ok('bypass on: pressing Sign in with no credentials opens the portal (with a banner)');
+  await submit(p); assert.match(p.url(), /\/admin$/); assert.ok(await p.locator('.pt-main h1').first().isVisible()); assert.ok(await p.locator('text=Testing mode').first().isVisible()); ok('bypass on: pressing Sign in with no credentials opens the portal (with a banner)');
   const owners = (await db.query(`select display_name from app.staff_members where role='owner'`)).rows; assert.equal(owners.length, 1); ok('bypass on: a single Test owner was created');
   await p.goto(`${BASE}/admin/pricing`); assert.ok(await p.locator('#h4-plain').isVisible()); ok('bypass on: owner pages (pricing) work');
   await p.locator('button:has-text("Sign out")').first().click({ force: true }).catch(() => {}); await p.waitForTimeout(800);

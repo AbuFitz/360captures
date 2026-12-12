@@ -16,7 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   if (teamSize === 0 && !bypass) redirect('/admin/setup');
   if (m) redirect(m.role === 'owner' || m.role === 'manager' ? '/admin' : '/staff');
   return (
-    <div className="ad login-wrap"><form className="login-card form" action={login}>
+    <div className="pt login-wrap"><form className="login-card form" action={login}>
       <PortalMark />
       <h1>Sign in</h1>
       {bypass && <div className="notice warn flash" role="status"><b>Testing mode.</b> Sign-in is switched off: just press Sign in. This must be removed before launch.</div>}

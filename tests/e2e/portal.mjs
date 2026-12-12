@@ -35,7 +35,7 @@ try {
   await setup({ password2: 'something-else-entirely' }); assert.match(await flash(a.p), /do not match/); ok('mismatched passwords refused');
   await setup({ password: 'aaaaaaaaaaaa', password2: 'aaaaaaaaaaaa' }); assert.match(await flash(a.p), /too easy/); ok('trivially guessable password refused');
   assert.equal((await db.query('select count(*)::int n from app.staff_members')).rows[0].n, 0);
-  await setup(); assert.match(a.p.url(), /\/admin$/); assert.ok(await a.p.locator('.ad-main h1').first().isVisible()); ok('owner created and signed in');
+  await setup(); assert.match(a.p.url(), /\/admin$/); assert.ok(await a.p.locator('.pt-main h1').first().isVisible()); ok('owner created and signed in');
   const row = (await db.query(`select s.role, c.password_hash from app.staff_members s join app.credentials c on c.user_id=s.user_id`)).rows[0];
   assert.equal(row.role, 'owner'); assert.ok(row.password_hash.startsWith('scrypt$') && !row.password_hash.includes(OWNER_PW)); ok('password stored only as a salted scrypt hash');
   const ck = (await a.c.cookies()).find((x) => x.name === 'cap_session'); assert.ok(ck?.httpOnly && ck.sameSite === 'Lax'); ok('session cookie is HttpOnly and SameSite');
@@ -49,7 +49,7 @@ try {
   await login(b.p, OWNER, OWNER_PW); assert.match(b.p.url(), /\/admin$/); ok('correct password signs in');
   await b.p.goto(`${BASE}/admin/login?next=//evil.example`); await b.p.goto(`${BASE}/admin/login`); assert.match(b.p.url(), /\/admin$/);
   const old = (await b.c.cookies()).find((x) => x.name === 'cap_session').value;
-  await b.p.goto(`${BASE}/admin`); await b.p.locator('.ad-side-out button, .ad-out').first().click({ force: true }); await b.p.waitForURL(/login/); ok('sign out returns to the sign-in page');
+  await b.p.goto(`${BASE}/admin`); await b.p.locator('.pt-side-out button, .pt-out').first().click({ force: true }); await b.p.waitForURL(/login/); ok('sign out returns to the sign-in page');
   const c2 = await mk(); await c2.c.addCookies([{ name: 'cap_session', value: old, url: BASE }]); await c2.p.goto(`${BASE}/admin`); assert.match(c2.p.url(), /login/); ok('a signed-out session token is dead server-side');
   const th = await mk();
   for (let i = 0; i < 5; i++) await login(th.p, OWNER, `wrong-guess-number-${i}`);
@@ -121,11 +121,11 @@ try {
   // ---------- phone layout ----------
   await db.query('delete from app.login_attempts');
   const ph = await mk(390, 844); await login(ph.p, OWNER, OWNER_PW);
-  await ph.p.goto(`${BASE}/admin/pricing`); await ph.p.waitForSelector('.ad-tabs');
+  await ph.p.goto(`${BASE}/admin/pricing`); await ph.p.waitForSelector('.pt-tabs');
   const over = await ph.p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, `horizontal overflow ${over}px`); ok('no horizontal overflow on the phone pricing page');
   await ph.p.screenshot({ path: `${SHOTS}/portal-pricing-390.png` });
-  await ph.p.locator('.ad-tabs button:has-text("More")').click(); await ph.p.waitForSelector('.ad-more a:has-text("Pricing")'); assert.ok(await ph.p.locator('.ad-more a:has-text("Team")').isVisible()); ok('phone tab bar has a More menu reaching Pricing, Team, Settings');
-  const small = await ph.p.evaluate(() => [...document.querySelectorAll('.ad-tabs a, .ad-tabs button, .ad-more a')].filter((e) => e.getBoundingClientRect().height < 44).length); assert.equal(small, 0); ok('phone navigation targets are at least 44px tall');
+  await ph.p.locator('.pt-tabs button:has-text("More")').click(); await ph.p.waitForSelector('.pt-more a:has-text("Pricing")'); assert.ok(await ph.p.locator('.pt-more a:has-text("Team")').isVisible()); ok('phone tab bar has a More menu reaching Pricing, Team, Settings');
+  const small = await ph.p.evaluate(() => [...document.querySelectorAll('.pt-tabs a, .pt-tabs button, .pt-more a')].filter((e) => e.getBoundingClientRect().height < 44).length); assert.equal(small, 0); ok('phone navigation targets are at least 44px tall');
   await ph.p.screenshot({ path: `${SHOTS}/portal-more-390.png` });
   const dk = await mk(1440, 900); await login(dk.p, OWNER, OWNER_PW); await dk.p.goto(`${BASE}/admin/pricing`); await dk.p.screenshot({ path: `${SHOTS}/portal-pricing-1440.png` });
   await dk.p.goto(`${BASE}/admin`); await dk.p.screenshot({ path: `${SHOTS}/portal-overview-1440.png` }); ok('desktop rail layout renders');

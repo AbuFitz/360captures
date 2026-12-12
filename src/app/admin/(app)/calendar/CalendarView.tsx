@@ -18,7 +18,7 @@ export function CalendarView({ items }: { items: CalItem[] }) {
     .map((i) => ({ id: i.id, title: i.title, start: i.start, end: i.end, url: i.url, display: i.kind === 'buffer' ? 'background' : 'auto', classNames: [`ev-${i.kind === 'leave' ? 'block' : i.kind}`] }));
   const narrow = typeof window !== 'undefined' && window.innerWidth < 700;
   return (
-    <div className="ad-card">
+    <div className="pt-card">
       <div className="legend" aria-label="Legend"><span className="l-conf">● Confirmed</span><span className="l-tent">◌ Tentative hold</span><span className="l-block">⛔ Blocked / leave</span><span className="l-done">✓ Completed</span></div>
       <div className="row" style={{ marginBottom: 10 }}>
         <label className="check"><input type="checkbox" checked={showTentative} onChange={(e) => setTentative(e.target.checked)} />Tentative</label>

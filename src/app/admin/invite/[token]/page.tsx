@@ -11,7 +11,7 @@ export default async function Invite({ params, searchParams }: { params: Promise
   const inv = (await pool.query(`select email, role, expires_at, accepted_at, revoked_at from app.staff_invites where token_hash=$1`, [sha256(token)])).rows[0];
   const bad = !inv ? 'This invitation link is not valid.' : inv.revoked_at ? 'This invitation was revoked.' : inv.accepted_at ? 'This invitation has already been used.' : inv.expires_at < new Date() ? 'This invitation has expired. Ask the owner for a new one.' : '';
   return (
-    <div className="ad login-wrap"><div className="login-card">
+    <div className="pt login-wrap"><div className="login-card">
       <PortalMark />
       <h1>Join the team</h1>
       {bad ? <div className="notice bad" role="alert">{bad}</div> : (

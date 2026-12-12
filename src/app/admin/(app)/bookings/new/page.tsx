@@ -20,9 +20,9 @@ export default async function NewBooking({ searchParams }: { searchParams: Promi
   return (
     <>
       <Link href={e ? `/admin/enquiries/${e.id}` : '/admin/bookings'} className="back">Back</Link>
-      <div className="ad-head"><div className="row"><h1>{e ? `Convert ${e.public_ref} to a booking` : 'New booking'}</h1></div></div>
+      <div className="pt-head"><div className="row"><h1>{e ? `Convert ${e.public_ref} to a booking` : 'New booking'}</h1></div></div>
       <Flash error={sp.error} />
-      <form action={createBooking} className="ad-card form" style={{ maxWidth: 820 }}>
+      <form action={createBooking} className="pt-card form" style={{ maxWidth: 820 }}>
         {e && <input type="hidden" name="enquiry_id" value={e.id} />}
         {e ? <p>Customer: <strong>{e.name}</strong> ({e.email}) · {e.venue_name}</p> : (
           <fieldset><legend>Customer</legend><div className="row2"><div className="field"><label htmlFor="name">Name</label><input id="name" name="name" type="text" required /></div><div className="field"><label htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" required /></div></div><div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div></fieldset>)}

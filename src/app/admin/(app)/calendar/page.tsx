@@ -15,5 +15,5 @@ export default async function CalendarPage() {
     ...d.blocks.map((x: any): CalItem => ({ id: `x-${x.id}`, title: `⛔ ${x.kind === 'maintenance' ? 'Maintenance' : 'Unavailable'}${x.private_note ? ` — ${x.private_note}` : ''}`, start: x.reserved_from.toISOString(), end: x.reserved_until.toISOString(), kind: 'block', crew: '' })),
     ...d.leave.map((x: any): CalItem => ({ id: `l-${x.id}`, title: `${x.display_name}: ${x.kind === 'leave' ? 'leave' : 'unavailable'}`, start: x.reserved_from.toISOString(), end: x.reserved_until.toISOString(), kind: 'leave', crew: x.display_name })),
   ];
-  return (<><div className="ad-head"><h1>Calendar</h1></div><CalendarView items={items} /></>);
+  return (<><div className="pt-head"><h1>Calendar</h1></div><CalendarView items={items} /></>);
 }

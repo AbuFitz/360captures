@@ -29,19 +29,19 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
   const rows = await asMember(m.userId, ['owner', 'manager'], async (c) => (await c.query<Row>(`select hours, plain_pence, led_pence, published, sort_order, updated_at from app.hire_options order by sort_order, hours`)).rows);
   const history = await asMember(m.userId, ['owner', 'manager'], async (c) => (await c.query(`select a.created_at, a.action, a.metadata, s.display_name from app.activity a left join app.staff_members s on s.id = a.actor_id where a.action like 'pricing.%' order by a.created_at desc limit 8`)).rows);
   return (<>
-    <div className="ad-head"><div><h1>Pricing</h1><p className="muted">These prices appear on the home page, the packages page and the booking form. Changes go live within a minute.</p></div></div>
+    <div className="pt-head"><div><h1>Pricing</h1><p className="muted">These prices appear on the home page, the packages page and the booking form. Changes go live within a minute.</p></div></div>
     <Flash ok={sp.ok} error={sp.error} />
     {!isOwner && <div className="notice flash">Only the owner can change prices. You can see what is live here.</div>}
     <div className="stack">
       {rows.length === 0 && <div className="notice warn flash">No prices are published. Visitors will see “Get a quote” instead.</div>}
       {rows.map((r) => (
-        <section className="ad-card" key={r.hours}>
+        <section className="pt-card" key={r.hours}>
           <div className="row price-head"><h2>{r.hours} {r.hours === 1 ? 'hour' : 'hours'}</h2>{r.published ? <span className="pill ok">Live</span> : <span className="pill off">Hidden</span>}<span className="muted small">Updated {fDateTime(r.updated_at)}</span></div>
           <PriceForm r={r} isOwner={isOwner} />
           {isOwner && <form action={deleteHireOption} className="price-del"><input type="hidden" name="hours" value={r.hours} /><button className="btn btn-sm btn-danger" type="submit">Remove this length</button></form>}
         </section>))}
-      {isOwner && <section className="ad-card"><h2 style={{ marginBottom: 8 }}>Add a length of hire</h2><PriceForm isOwner /></section>}
-      <section className="ad-card"><h2 style={{ marginBottom: 8 }}>Recent price changes</h2>
+      {isOwner && <section className="pt-card"><h2 style={{ marginBottom: 8 }}>Add a length of hire</h2><PriceForm isOwner /></section>}
+      <section className="pt-card"><h2 style={{ marginBottom: 8 }}>Recent price changes</h2>
         {history.length === 0 ? <div className="empty">No changes yet.</div> : <ul className="tl">{history.map((h: any, i: number) => <li key={i}><time>{fDateTime(h.created_at)}</time> {h.display_name ?? 'Someone'} {h.action === 'pricing.changed' ? 'changed' : h.action === 'pricing.added' ? 'added' : 'removed'} the {h.metadata.hours}-hour price{h.metadata.plain_pence != null ? ` (£${h.metadata.plain_pence / 100}${h.metadata.led_pence != null ? ` / £${h.metadata.led_pence / 100} with LED` : ''})` : ''}</li>)}</ul>}
       </section>
     </div>

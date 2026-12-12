@@ -12,7 +12,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   if (n > 0) redirect('/admin/login');
   const enabled = (process.env.SETUP_CODE ?? '').length >= 16;
   return (
-    <div className="ad login-wrap"><div className="login-card">
+    <div className="pt login-wrap"><div className="login-card">
       <PortalMark />
       <h1>Set up your portal</h1>
       {!enabled ? <div className="notice warn" role="alert">First-time setup is switched off. Ask your developer to set the SETUP_CODE on the server.</div> : (

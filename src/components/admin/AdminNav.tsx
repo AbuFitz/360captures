@@ -28,7 +28,7 @@ export function AdminNav({ newCount, children }: { newCount: number; children?: 
   const on = (h: string) => (h === '/admin' ? p === h : p === h || p.startsWith(h + '/'));
   const restActive = !TABS.some(on) ;
   return (<>
-    <nav aria-label="Management" className="ad-rail-nav">
+    <nav aria-label="Management" className="pt-rail-nav">
       {ITEMS.map(({ href, label, Icon }) => (
         <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}>
           <Icon size={18} strokeWidth={on(href) ? 2.2 : 1.8} aria-hidden="true" /><span>{label}</span>
@@ -36,17 +36,17 @@ export function AdminNav({ newCount, children }: { newCount: number; children?: 
         </Link>
       ))}
     </nav>
-    <nav aria-label="Main" className="ad-tabs">
+    <nav aria-label="Main" className="pt-tabs">
       {ITEMS.filter((i) => TABS.includes(i.href)).map(({ href, label, Icon }) => (
         <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}>
           <span className="ti"><Icon size={21} strokeWidth={on(href) ? 2.2 : 1.7} aria-hidden="true" />{href === '/admin/enquiries' && newCount > 0 && <i className="dot" aria-label={`${newCount} new`}>{newCount}</i>}</span>{label}
         </Link>
       ))}
-      <button type="button" aria-expanded={more} aria-controls="ad-more" aria-current={restActive ? 'page' : undefined} onClick={() => setMore((v) => !v)}><span className="ti">{more ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</span>More</button>
+      <button type="button" aria-expanded={more} aria-controls="pt-more" aria-current={restActive ? 'page' : undefined} onClick={() => setMore((v) => !v)}><span className="ti">{more ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</span>More</button>
     </nav>
     {more && <>
-      <button type="button" className="ad-scrim" aria-label="Close menu" onClick={() => setMore(false)} />
-      <div id="ad-more" className="ad-more" role="dialog" aria-label="More">
+      <button type="button" className="pt-scrim" aria-label="Close menu" onClick={() => setMore(false)} />
+      <div id="pt-more" className="pt-more" role="dialog" aria-label="More">
         {ITEMS.filter((i) => !TABS.includes(i.href)).map(({ href, label, Icon }) => <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}><Icon size={20} aria-hidden="true" />{label}</Link>)}
         {children}
       </div>

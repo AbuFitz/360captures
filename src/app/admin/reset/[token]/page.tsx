@@ -9,7 +9,7 @@ export default async function Reset({ params, searchParams }: { params: Promise<
   const { token } = await params; const sp = await searchParams;
   const ok = await passwordLinkValid(token);
   return (
-    <div className="ad login-wrap"><div className="login-card">
+    <div className="pt login-wrap"><div className="login-card">
       <PortalMark />
       <h1>Set your password</h1>
       {!ok ? <div className="notice bad" role="alert">This link is not valid any more. Ask the owner for a new one.</div> : (
