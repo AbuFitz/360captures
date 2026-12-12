@@ -48,7 +48,7 @@ export default async function Home() {
       <HowList />
     </div></section>
 
-    <section className="sec cream incl"><div className="in">
+    <section className="sec cream inc-sec"><div className="in">
       <h2 className="d2">What&rsquo;s included</h2>
       <ul className="incl-list">{INCLUDED.map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
     </div></section>
