@@ -19,8 +19,14 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
     <>
       <Link href="/admin/bookings" className="back">Bookings</Link>
       <div className="pt-head"><div className="row"><h1>{b.public_ref}</h1><Pill map={BK_STATUS} v={b.status} /></div>
-        <div className="row"><a className="btn btn-ghost btn-sm" href={`/admin/bookings/${b.id}/ics`}>Download .ics</a>{b.enquiry_id && <Link className="btn btn-ghost btn-sm" href={`/admin/enquiries/${b.enquiry_id}`}>Enquiry {b.enquiry_ref}</Link>}</div></div>
+        <div className="row">{b.enquiry_id && <Link className="btn btn-ghost btn-sm" href={`/admin/enquiries/${b.enquiry_id}`}>Enquiry {b.enquiry_ref}</Link>}</div></div>
       <Flash ok={sp.ok} error={sp.error} />
+      <nav className="qa" aria-label="Quick actions">
+        <a className="btn btn-ghost" href={`tel:${String(b.phone).replace(/\s/g, '')}`}>Call</a>
+        <a className="btn btn-ghost" href={`mailto:${b.email}`}>Email</a>
+        {(b.venue_postcode || b.venue_name) && <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.venue_name, b.venue_postcode].filter(Boolean).join(' '))}`}>Directions</a>}
+        <a className="btn btn-ghost" href={`/admin/bookings/${b.id}/ics`}>Add to calendar</a>
+      </nav>
       {b.status === 'tentative' && <div className="notice warn flash"><strong>Tentative hold — not confirmed.</strong> The booth is held until {fDateTime(b.hold_expires_at)}; after that the slot is released automatically.</div>}
       <div className="pt-grid g2">
         <div className="stack">
@@ -35,7 +41,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
             <form action={bookingAction} className="form"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="details" />
               <div className="row2"><div className="field"><label htmlFor="venue_name">Venue</label><input id="venue_name" name="venue_name" type="text" defaultValue={b.venue_name} /></div><div className="field"><label htmlFor="venue_postcode">Postcode</label><input id="venue_postcode" name="venue_postcode" type="text" defaultValue={b.venue_postcode ?? ''} /></div></div>
               <div className="row2"><div className="field"><label htmlFor="venue_address">Address</label><input id="venue_address" name="venue_address" type="text" defaultValue={b.venue_address ?? ''} /></div><div className="field"><label htmlFor="arrival">Crew arrival (UK time)</label><input id="arrival" name="arrival" type="datetime-local" defaultValue={b.arrival_at ? utcToLocalInput(b.arrival_at) : ''} /></div></div>
-              <div className="row2" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}><div className="field"><label htmlFor="guest_count">Guests</label><input id="guest_count" name="guest_count" type="number" min="1" defaultValue={b.guest_count ?? ''} /></div><div className="field"><label htmlFor="quote">Quote (£)</label><input id="quote" name="quote" type="number" step="0.01" min="0" defaultValue={b.quote_pence != null ? b.quote_pence / 100 : ''} /></div><div className="field"><label htmlFor="payment_status">Payment (manual)</label><select id="payment_status" name="payment_status" defaultValue={b.payment_status}><option value="unpaid">Unpaid</option><option value="deposit_paid">Deposit paid</option><option value="paid">Paid</option></select></div></div>
+              <div className="row2 row3"><div className="field"><label htmlFor="guest_count">Guests</label><input id="guest_count" name="guest_count" type="number" min="1" defaultValue={b.guest_count ?? ''} /></div><div className="field"><label htmlFor="quote">Quote (£)</label><input id="quote" name="quote" type="number" step="0.01" min="0" defaultValue={b.quote_pence != null ? b.quote_pence / 100 : ''} /></div><div className="field"><label htmlFor="payment_status">Payment (manual)</label><select id="payment_status" name="payment_status" defaultValue={b.payment_status}><option value="unpaid">Unpaid</option><option value="deposit_paid">Deposit paid</option><option value="paid">Paid</option></select></div></div>
               <div className="field"><label htmlFor="staff_instructions">Instructions for crew (visible to assigned staff only)</label><textarea id="staff_instructions" name="staff_instructions" defaultValue={b.staff_instructions} style={{ minHeight: 70 }} /></div>
               <button className="btn btn-ghost" type="submit" style={{ justifySelf: 'start' }}>Save details</button></form></section>}
           <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Crew</h2>
@@ -51,13 +57,13 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
         <div className="stack">
           {b.status === 'tentative' && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Confirm</h2><form action={bookingAction}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="confirm" /><button className="btn btn-primary" type="submit">Confirm booking</button></form></section>}
           {b.status === 'confirmed' && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>After the event</h2><form action={bookingAction}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="complete" /><button className="btn btn-ghost" type="submit">Mark completed</button></form></section>}
-          {live && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Reschedule</h2>
+          {live && <section className="pt-card"><details className="fold"><summary><h2>Reschedule</h2></summary>
             <form action={bookingAction} className="form"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="reschedule" />
               <div className="field"><label htmlFor="rs">New start (UK time)</label><input id="rs" name="start" type="datetime-local" required defaultValue={utcToLocalInput(b.start_at)} /></div><div className="field"><label htmlFor="re">New end</label><input id="re" name="end" type="datetime-local" required defaultValue={utcToLocalInput(b.end_at)} /></div>
-              <p className="muted small">Checked against all other bookings, blocks and assigned crew before saving.</p><button className="btn btn-ghost" type="submit" style={{ justifySelf: 'start' }}>Reschedule</button></form></section>}
-          {live && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Cancel</h2>
+              <p className="muted small">Checked against all other bookings, blocks and assigned crew before saving.</p><button className="btn btn-ghost" type="submit" style={{ justifySelf: 'start' }}>Reschedule</button></form></details></section>}
+          {live && <section className="pt-card"><details className="fold"><summary><h2>Cancel booking</h2></summary>
             <form action={bookingAction} className="form"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="cancel" /><div className="field"><label htmlFor="reason">Reason</label><input id="reason" name="reason" type="text" required /></div>
-              <p className="muted small">Releases the booth and crew. Assigned crew are queued a cancellation notice. The customer is not emailed automatically.</p><button className="btn btn-danger" type="submit" style={{ justifySelf: 'start' }}>Cancel booking</button></form></section>}
+              <p className="muted small">Releases the booth and crew. Assigned crew are queued a cancellation notice. The customer is not emailed automatically.</p><button className="btn btn-danger" type="submit" style={{ justifySelf: 'start' }}>Cancel booking</button></form></details></section>}
           {b.status === 'cancelled' && <section className="pt-card"><p><strong>Cancelled</strong> {b.cancelled_at && fDate(b.cancelled_at)} — {b.cancel_reason}</p></section>}
           <section className="pt-card"><h2 style={{ marginBottom: 8 }}>History</h2><ul className="tl">{d.activity.map((a: any) => <li key={a.id}><time>{fDateTime(a.created_at)}{a.display_name ? ` · ${a.display_name}` : ''}</time>{ACTION_LABEL[a.action] ?? a.action}</li>)}</ul></section>
         </div>

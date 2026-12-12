@@ -106,14 +106,14 @@ try {
 
   // 7. reschedule + cancel, crew notified, then notification failure does not alter bookings
   await own.p.goto(bookingUrl);
-  await own.p.fill('#rs', '2027-06-20T14:00'); await own.p.fill('#re', '2027-06-20T18:00'); await own.p.click('button:has-text("Reschedule")'); await own.p.waitForSelector('text=Rescheduled.'); ok('booking rescheduled');
+  await own.p.click('summary:has-text("Reschedule")'); await own.p.fill('#rs', '2027-06-20T14:00'); await own.p.fill('#re', '2027-06-20T18:00'); await own.p.click('button:has-text("Reschedule")'); await own.p.waitForSelector('text=Rescheduled.'); ok('booking rescheduled');
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-booking-1440.png`, fullPage: true });
   await own.p.goto(`${BASE}/admin/calendar`); await own.p.waitForSelector('.fc-view'); await own.p.screenshot({ path: `${SHOTS}/e2e-admin-calendar-1440.png`, fullPage: true });
   await own.p.goto(`${BASE}/admin/settings`); await own.p.click('button:has-text("Process pending now")'); await own.p.waitForSelector('text=failed');
   const failed = (await db.query(`select count(*)::int n from app.notification_outbox where state='failed' and attempts=1 and last_error like '%simulated%'`)).rows[0].n;
   assert.ok(failed > 0); assert.equal((await db.query(`select status from app.bookings where public_ref is not null and id=(select id from app.bookings where enquiry_id is not null)`)).rows[0].status, 'confirmed'); ok('notification failures are recorded for retry and never change bookings');
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-settings-1440.png`, fullPage: true });
-  await own.p.goto(bookingUrl); await own.p.fill('#reason', 'e2e cancel'); await own.p.click('button:has-text("Cancel booking")'); await own.p.waitForSelector('text=slot released'); ok('booking cancelled, slot released');
+  await own.p.goto(bookingUrl); await own.p.click('summary:has-text("Cancel booking")'); await own.p.fill('#reason', 'e2e cancel'); await own.p.click('button:has-text("Cancel booking")'); await own.p.waitForSelector('text=slot released'); ok('booking cancelled, slot released');
   await crew.p.goto(`${BASE}/staff/upcoming`); assert.ok(!(await crew.p.textContent('body')).includes('Please acknowledge')); 
 
   // 8. revoke staff → immediately denied

@@ -20,6 +20,12 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
       <Link href="/admin/enquiries" className="back">Enquiries</Link>
       <div className="pt-head"><div className="row"><h1>{e.public_ref}</h1><Pill map={ENQ_STATUS} v={e.status} /></div></div>
       <Flash ok={sp.ok} error={sp.error} />
+      <nav className="qa" aria-label="Quick actions">
+        {!d.booking && e.status !== 'declined' && e.status !== 'closed' && <Link className="btn btn-primary" href={`/admin/bookings/new?enquiry=${e.id}`}>Convert to booking</Link>}
+        {d.booking && <Link className="btn btn-primary" href={`/admin/bookings/${d.booking.id}`}>Open booking {d.booking.public_ref}</Link>}
+        <a className="btn btn-ghost" href={`tel:${String(e.phone ?? '').replace(/\s/g, '')}`}>Call</a>
+        <a className="btn btn-ghost" href={`mailto:${e.email}`}>Email</a>
+      </nav>
       {e.status !== 'confirmed' && <div className="notice warn flash">This is an <strong>enquiry</strong>, not a confirmed booking. It becomes confirmed only when a booking is confirmed.</div>}
       <div className="pt-grid g2">
         <div className="stack">

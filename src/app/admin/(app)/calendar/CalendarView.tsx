@@ -19,7 +19,7 @@ export function CalendarView({ items }: { items: CalItem[] }) {
   const narrow = typeof window !== 'undefined' && window.innerWidth < 700;
   return (
     <div className="pt-card">
-      <div className="legend" aria-label="Legend"><span className="l-conf">● Confirmed</span><span className="l-tent">◌ Tentative hold</span><span className="l-block">⛔ Blocked / leave</span><span className="l-done">✓ Completed</span></div>
+      <div className="legend" aria-label="Legend"><span className="l-conf">Confirmed</span><span className="l-tent">Tentative hold</span><span className="l-block">Blocked / leave</span><span className="l-done">Completed</span></div>
       <div className="row" style={{ marginBottom: 10 }}>
         <label className="check"><input type="checkbox" checked={showTentative} onChange={(e) => setTentative(e.target.checked)} />Tentative</label>
         <label className="check"><input type="checkbox" checked={showLeave} onChange={(e) => setLeave(e.target.checked)} />Crew leave</label>
