@@ -70,7 +70,7 @@ try {
 
   // 4. invite staff (copy link, single use, email-bound)
   await own.p.goto(`${BASE}/admin/team`);
-  await own.p.fill('#email', 'crew@example.test'); await own.p.selectOption('#role', 'event_staff'); await own.p.click('button:has-text("Create invitation")');
+  await own.p.fill('#email', 'crew@example.test'); await own.p.selectOption('#role', 'event_staff'); await own.p.click('button:has-text("Create invite link")');
   await own.p.waitForSelector('code'); const inviteUrl = (await own.p.textContent('code')).trim(); ok('owner created an invitation link');
   const crew = await mk(390, 844);
   await crew.p.goto(inviteUrl); await crew.p.fill('#email', 'wrong@example.test'); await crew.p.fill('#name', 'Casey Crew'); await crew.p.fill('#pw', 'crew-password-123'); await crew.p.click('button:has-text("Create account")');
@@ -97,11 +97,11 @@ try {
   assert.ok((await db.query(`select 1 from app.event_tasks where title='Test LED panels' and completed_at is not null`)).rowCount === 1); ok('staff completed a checklist item');
 
   // 6. feed
-  await own.p.goto(`${BASE}/admin/team`); await own.p.selectOption('#scope', 'all'); await own.p.click('button:has-text("Create feed link")'); await own.p.waitForSelector('code:has-text("/calendar/")');
+  await own.p.goto(`${BASE}/admin/team`); await own.p.selectOption('#scope', 'all'); await own.p.click('button:has-text("Create link")'); await own.p.waitForSelector('code:has-text("/calendar/")');
   const feedUrl = (await own.p.textContent('code')).trim();
   const ics = await (await fetch(feedUrl)).text();
   assert.match(ics, /BEGIN:VCALENDAR/); assert.match(ics, /SUMMARY:360 Captures — confirmed event/); assert.ok(!/Pat|pat@|07123|Customer|555|price/i.test(ics)); ok('ICS feed served with no customer/price data');
-  await own.p.click('button:has-text("Revoke") >> nth=-1'); await own.p.waitForSelector('text=Feed revoked.');
+  await own.p.click('button:has-text("Turn off") >> nth=-1'); await own.p.waitForSelector('text=Feed revoked.');
   assert.equal((await fetch(feedUrl)).status, 404); ok('revoked feed token is denied');
 
   // 7. reschedule + cancel, crew notified, then notification failure does not alter bookings
@@ -117,7 +117,7 @@ try {
   await crew.p.goto(`${BASE}/staff/upcoming`); assert.ok(!(await crew.p.textContent('body')).includes('Please acknowledge')); 
 
   // 8. revoke staff → immediately denied
-  await own.p.goto(`${BASE}/admin/team`); await own.p.click('tr:has-text("Casey Crew") >> button:has-text("Revoke access")'); await own.p.waitForSelector('text=Team updated.');
+  await own.p.goto(`${BASE}/admin/team`); await own.p.click('li.person:has-text("Casey Crew") >> button:has-text("Remove access")'); await own.p.waitForSelector('text=Team updated.');
   await crew.p.goto(`${BASE}/staff`); assert.match(crew.p.url(), /admin\/login/); ok('revoked staff denied on next request');
   const anon = await mk(); await anon.p.goto(`${BASE}/admin`); assert.match(anon.p.url(), /admin\/login/);
   assert.equal((await fetch(`${BASE}/api/cron/outbox`, { method: 'POST' })).status, 401); ok('anonymous: management redirected to login; cron endpoint requires secret');

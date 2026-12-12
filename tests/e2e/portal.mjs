@@ -66,8 +66,8 @@ try {
   await db.query(`insert into app.credentials (user_id,email,password_hash) values ($1,'mgr@example.test',$2)`, [mgrUser, scrypt('manager-password-1')]);
   await db.query(`insert into app.staff_members (user_id,email,display_name,role) values ($1,'mgr@example.test','Mo Manager','manager')`, [mgrUser]);
   await own.p.goto(`${BASE}/admin/team`);
-  await own.p.locator('tr:has-text("Casey Crew") button:has-text("Password link")').click(); await settle(own.p);
-  const link = (await own.p.locator('.notice code').first().innerText()).trim(); assert.match(link, /\/admin\/reset\/[A-Za-z0-9_-]{30,}$/); ok('owner can create a one-time password link');
+  await own.p.locator('li.person:has-text("Casey Crew") button:has-text("Reset password")').click(); await settle(own.p);
+  const link = (await own.p.locator('.linkbox code').first().innerText()).trim(); assert.match(link, /\/admin\/reset\/[A-Za-z0-9_-]{30,}$/); ok('owner can create a one-time password link');
   const path = new URL(link).pathname;
   const r = await mk(); await r.p.goto(BASE + path);
   const setPw = async (p1, p2) => { await r.p.fill('#pw', p1); await r.p.fill('#pw2', p2); await r.p.evaluate(() => { document.querySelector('form').noValidate = true; }); await r.p.click('button[type=submit]'); await settle(r.p); };
@@ -76,10 +76,10 @@ try {
   const fresh = await mk(); await login(fresh.p, 'crew@example.test', staffPw); assert.match(await flash(fresh.p), /incorrect/); ok('the old password stops working');
   await login(fresh.p, 'crew@example.test', 'brand-new-password-1'); assert.match(fresh.p.url(), /\/staff/); ok('the new password works');
   const again = await mk(); await again.p.goto(BASE + path); assert.match(await again.p.locator('.notice').first().innerText(), /not valid any more/); ok('the link cannot be used twice');
-  await own.p.goto(`${BASE}/admin/team`); await own.p.locator('tr:has-text("Casey Crew") button:has-text("Password link")').click(); await settle(own.p);
-  const link2 = (await own.p.locator('.notice code').first().innerText()).trim();
-  await own.p.locator('tr:has-text("Casey Crew") button:has-text("Password link")').click(); await settle(own.p);
-  const link3 = (await own.p.locator('.notice code').first().innerText()).trim(); assert.notEqual(link2, link3);
+  await own.p.goto(`${BASE}/admin/team`); await own.p.locator('li.person:has-text("Casey Crew") button:has-text("Reset password")').click(); await settle(own.p);
+  const link2 = (await own.p.locator('.linkbox code').first().innerText()).trim();
+  await own.p.locator('li.person:has-text("Casey Crew") button:has-text("Reset password")').click(); await settle(own.p);
+  const link3 = (await own.p.locator('.linkbox code').first().innerText()).trim(); assert.notEqual(link2, link3);
   const o2 = await mk(); await o2.p.goto(link2); assert.match(await o2.p.locator('.notice').first().innerText(), /not valid any more/); ok('issuing a newer link kills the older one');
   const sess = await db.query(`select count(*)::int n from app.sessions where user_id=$1`, [staffUser]); assert.ok(sess.rows[0].n >= 0);
   const stf = await mk(); await login(stf.p, 'crew@example.test', 'brand-new-password-1'); await stf.p.goto(`${BASE}/admin/pricing`); assert.match(stf.p.url(), /\/staff/); ok('event staff cannot open the pricing page');

@@ -779,3 +779,11 @@ dialog.sheet > * { max-width: none; width: auto; margin: 0; }
 .panel { background: radial-gradient(120% 90% at 85% 0%, rgba(200,166,93,.16), transparent 60%), linear-gradient(180deg, #151413, #0a0a0a); aspect-ratio: auto; min-height: 200px; }
 .panel::after { display: none; }
 @media (min-width: 1000px) { .panel { aspect-ratio: auto; min-height: 280px; } .panels li:nth-child(even), .panels li:nth-child(odd) { margin: 0; } .panel-d { opacity: 1; max-height: none; } }
+
+/* Spacing pass: clearer rhythm between question, options and the action */
+.q .hint { margin: 8px 0 24px; line-height: 1.5; }
+.grp-l { margin: 26px 0 12px; font-size: 1rem; color: #f4f1ea; } .grp-l:first-of-type { margin-top: 6px; }
+.sheet .wiz-next { margin-top: 32px; }
+.wiz .field { margin-bottom: 4px; } .wiz .field + .field { margin-top: 18px; }
+.wiz .check { margin-top: 14px; }
+.wiz .small.muted { margin-top: 16px; }

@@ -17,7 +17,8 @@ export async function dashboard(c0: C) {
     c.query(`select a.created_at, a.action, a.enquiry_id, a.booking_id, s.display_name from app.activity a left join app.staff_members s on s.id=a.actor_id order by a.id desc limit 8`),
   ]);
   const recent = await c.query(`select e.id, e.public_ref, e.created_at, e.event_type, e.preferred_date, ct.name from app.enquiries e join app.contacts ct on ct.id=e.contact_id where e.status='new' order by e.created_at desc limit 5`);
-  return { newCount: newEnq.rows[0].n, upcoming: upcoming.rows, tentative: tentative.rows, outbox: outbox.rows, activity: activity.rows, recent: recent.rows };
+  const nocrew = await c.query(`select b.id, b.public_ref, b.start_at, ct.name from app.bookings b join app.contacts ct on ct.id=b.contact_id where b.status='confirmed' and b.start_at > now() and b.start_at < now() + interval '21 days' and not exists (select 1 from app.booking_assignments ba where ba.booking_id=b.id and ba.status in ('assigned','acknowledged')) order by b.start_at limit 5`);
+  return { nocrew: nocrew.rows, newCount: newEnq.rows[0].n, upcoming: upcoming.rows, tentative: tentative.rows, outbox: outbox.rows, activity: activity.rows, recent: recent.rows };
 }
 export async function listEnquiries(c0: C, f: { q?: string; status?: string; from?: string; to?: string }) {
   const c = serial(c0);

@@ -40,7 +40,7 @@ try {
     assert.equal(await p.locator('.tbl thead').evaluate((e) => getComputedStyle(e).position), 'absolute');
     assert.ok((await p.locator('.tbl tbody tr:first-child td[data-label="Status"]').count()) === 1); ok(`${w}px: enquiries list shows labelled cards`);
     await p.goto(`${BASE}/admin/team`); await p.waitForTimeout(600);
-    const roleBox = await p.locator('.tbl tbody tr:first-child select').first().boundingBox(); assert.ok(roleBox && roleBox.x >= 0 && roleBox.x + roleBox.width <= w, 'role control fully on screen'); ok(`${w}px: team role and actions are reachable (no sideways scroll)`);
+    const roleBox = await p.locator('.person select').first().boundingBox(); assert.ok(roleBox && roleBox.x >= 0 && roleBox.x + roleBox.width <= w, 'role control fully on screen'); ok(`${w}px: team role and actions are reachable (no sideways scroll)`);
     // booking quick actions + folds
     await p.goto(BASE + bh); const qa = await p.locator('.qa a').allInnerTexts(); assert.deepEqual(qa, ['Call', 'Email', 'Directions', 'Add to calendar']); ok(`${w}px: booking has Call / Email / Directions / Add to calendar up top`);
     const rs = p.locator('details.fold', { hasText: 'Reschedule' }); assert.equal(await rs.evaluate((e) => e.open), false); await rs.locator('summary').click(); assert.equal(await rs.evaluate((e) => e.open), true); await audit(p, `${w}px booking with fold open`); ok(`${w}px: reschedule folds open without breaking layout`);
