@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="ad"><div className="ad-shell">
       <aside className="ad-side">
-        <Link href="/admin" className="ad-brand" aria-label="Management home"><span className="pmark-dot" aria-hidden="true">360</span><span><b>360 Captures</b><i>Management</i></span></Link>
+        <Link href="/admin" className="ad-brand" aria-label="Management home"><span><b>360 Captures</b><i>Management</i></span></Link>
         <AdminNav newCount={n}>{out}</AdminNav>
         <div className="sp" />
         <div className="who"><b>{m.display_name}</b><span>{m.role === 'owner' ? 'Owner' : 'Manager'}</span></div>
@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <PoweredBy light />
       </aside>
       <div className="ad-stage">
-        <header className="ad-bar"><Link href="/admin" className="ad-brand" aria-label="Management home"><span className="pmark-dot" aria-hidden="true">360</span><span><b>360 Captures</b><i>Management</i></span></Link><span className="ad-bar-user">{m.display_name}</span></header>
+        <header className="ad-bar"><Link href="/admin" className="ad-brand" aria-label="Management home"><span><b>360 Captures</b><i>Management</i></span></Link><span className="ad-bar-user">{m.display_name}</span></header>
         <div className="ad-main">{children}</div>
       </div>
     </div></div>
