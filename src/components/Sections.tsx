@@ -90,19 +90,16 @@ export function Closing({ title = <>Tell us the date. <em>We&rsquo;ll bring the 
   );
 }
 
-export function PageHead({ kicker, title, lead }: { kicker: string; title: React.ReactNode; lead?: string }) {
-  return <section className="ph"><div className="in"><p className="kick">{kicker}</p><h1 className="d1">{title}</h1>{lead && <p className="lead">{lead}</p>}</div></section>;
+export function PageHead({ kicker, title, lead, back }: { kicker: string; title: React.ReactNode; lead?: string; back?: { href: string; label: string } }) {
+  return <section className="ph"><div className="in">{back && <Link className="back" href={back.href}>{back.label}</Link>}<p className="kick">{kicker}</p><h1 className="d1">{title}</h1>{lead && <p className="lead">{lead}</p>}</div></section>;
 }
 
-const PANEL: Record<string, string> = { weddings: '/media/social/anniversary-dance.webp', corporate: '/media/booth-enclosure.webp', birthdays: '/media/social/friends-platform.webp', 'proms-graduations': '/media/social/celebration-booth.webp' };
 /** Editorial image panels for the event types, using the client's own imagery. */
 export function EventPanels() {
   return (
     <ul className="panels">
       {EVENT_PAGES.map((e, i) => (
         <li key={e.slug}><Link href={`/events/${e.slug}`} className="panel">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PANEL[e.slug]} alt="" loading="lazy" decoding="async" />
           <span className="panel-n">{String(i + 1).padStart(2, '0')}</span>
           <span className="panel-t">{e.name}</span>
           <span className="panel-d">{e.lead.split('.')[0]}.</span>

@@ -1,9 +1,10 @@
 export const TZ = 'Europe/London';
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, ...o });
-export const fDate = (d: Date | string) => fmt({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d));
-export const fDay = (d: Date | string) => fmt({ day: 'numeric', month: 'short' }).format(new Date(d));
-export const fTime = (d: Date | string) => fmt({ hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(d));
-export const fDateTime = (d: Date | string) => `${fDate(d)}, ${fTime(d)}`;
+const safe = (d: Date | string | null | undefined, f: (v: Date) => string) => { if (d == null || d === '') return '—'; const v = new Date(d); return Number.isNaN(v.getTime()) ? '—' : f(v); };
+export const fDate = (d: Date | string | null | undefined) => safe(d, (v) => fmt({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(v));
+export const fDay = (d: Date | string | null | undefined) => safe(d, (v) => fmt({ day: 'numeric', month: 'short' }).format(v));
+export const fTime = (d: Date | string | null | undefined) => safe(d, (v) => fmt({ hour: '2-digit', minute: '2-digit', hour12: false }).format(v));
+export const fDateTime = (d: Date | string | null | undefined) => `${fDate(d)}, ${fTime(d)}`;
 export const gbp = (pence: number | null | undefined) => pence == null ? '—' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(pence / 100);
 export const duration = (mins: number) => (mins % 60 === 0 ? `${mins / 60} hour${mins === 60 ? '' : 's'}` : `${Math.floor(mins / 60)}h ${mins % 60}m`);
 

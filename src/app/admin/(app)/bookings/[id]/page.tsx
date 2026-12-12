@@ -17,7 +17,8 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
   const assignedIds = new Set(d.crew.map((x: any) => x.staff_id));
   return (
     <>
-      <div className="ad-head"><div className="row"><Link href="/admin/bookings" className="tlink small">← Bookings</Link><h1>{b.public_ref}</h1><Pill map={BK_STATUS} v={b.status} /></div>
+      <Link href="/admin/bookings" className="back">Bookings</Link>
+      <div className="ad-head"><div className="row"><h1>{b.public_ref}</h1><Pill map={BK_STATUS} v={b.status} /></div>
         <div className="row"><a className="btn btn-ghost btn-sm" href={`/admin/bookings/${b.id}/ics`}>Download .ics</a>{b.enquiry_id && <Link className="btn btn-ghost btn-sm" href={`/admin/enquiries/${b.enquiry_id}`}>Enquiry {b.enquiry_ref}</Link>}</div></div>
       <Flash ok={sp.ok} error={sp.error} />
       {b.status === 'tentative' && <div className="notice warn flash"><strong>Tentative hold — not confirmed.</strong> The booth is held until {fDateTime(b.hold_expires_at)}; after that the slot is released automatically.</div>}

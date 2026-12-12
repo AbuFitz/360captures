@@ -16,7 +16,7 @@ export default async function StaffEventPage({ params, searchParams }: { params:
   if (!d) notFound();                       // unassigned → indistinguishable from nonexistent
   const { e } = d;
   return (<>
-    <Link className="tlink small" href="/staff/upcoming">← Upcoming</Link>
+    <Link className="back" href="/staff/upcoming">Upcoming</Link>
     <Flash ok={sp.ok} error={sp.error} />
     {e.status === 'cancelled' && <div className="notice bad" role="alert"><strong>This event was cancelled.</strong> You no longer need to attend.</div>}
     <h1>{e.venue_name}</h1>

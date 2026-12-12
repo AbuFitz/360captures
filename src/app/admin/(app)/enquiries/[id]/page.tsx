@@ -17,7 +17,8 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
   const date = e.preferred_date ? fDate(new Date(e.preferred_date).toISOString()) : 'Date not set';
   return (
     <>
-      <div className="ad-head"><div className="row"><Link href="/admin/enquiries" className="tlink small">← Enquiries</Link><h1>{e.public_ref}</h1><Pill map={ENQ_STATUS} v={e.status} /></div></div>
+      <Link href="/admin/enquiries" className="back">Enquiries</Link>
+      <div className="ad-head"><div className="row"><h1>{e.public_ref}</h1><Pill map={ENQ_STATUS} v={e.status} /></div></div>
       <Flash ok={sp.ok} error={sp.error} />
       {e.status !== 'confirmed' && <div className="notice warn flash">This is an <strong>enquiry</strong>, not a confirmed booking. It becomes confirmed only when a booking is confirmed.</div>}
       <div className="ad-grid g2">

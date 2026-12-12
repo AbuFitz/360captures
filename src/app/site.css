@@ -731,3 +731,51 @@ dialog.sheet > * { max-width: none; width: auto; margin: 0; }
   .site .closing-sculpted .acts { display: grid; justify-items: stretch; }
   .site .closing-sculpted .btn-line { font-size: .875rem; padding-inline: 12px; }
 }
+
+/* gallery wall */
+.gal.masonry { display: block; columns: 2; column-gap: 12px; }
+.gal.masonry figure { break-inside: avoid; margin: 0 0 12px; border-radius: 18px; }
+.gal.masonry img { display: block; }
+@media (min-width: 800px) { .gal.masonry { columns: 3; column-gap: 16px; } .gal.masonry figure { margin-bottom: 16px; border-radius: 22px; } }
+@media (min-width: 1200px) { .gal.masonry { columns: 4; } }
+.gal.masonry figcaption { font-size: .8125rem; padding: 30px 14px 12px; }
+.tt-link { min-height: 44px; display: inline-flex; align-items: center; }
+.leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; }
+.pin { position: relative; } .pin::after { content: ''; position: absolute; inset: -9px; }
+.chips li:has(> a) { padding: 0; } .chips li > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; }
+.areagrid a, .evrows a { min-height: 44px; }
+
+/* wizard chrome: back (top-left) · progress · count, one row */
+.wiz-top { display: flex; align-items: center; gap: 14px; margin: 6px 0 18px; }
+.wiz-back { flex: none; width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.1rem; cursor: pointer; }
+.wiz-back:disabled { opacity: .3; cursor: default; }
+.wiz-bar { flex: 1; overflow: hidden; } .wiz-bar span { display: block; height: 100%; transition: width .35s; }
+.wiz-n { flex: none; font-size: .875rem; color: var(--mut); min-width: 3ch; text-align: right; }
+.opt { display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; width: 100%; cursor: pointer; font-family: var(--sans); }
+.opt span { font-size: .9375rem; color: var(--mut); }
+.grp-l { font-weight: 600; margin: 18px 0 10px; font-size: .9375rem; } .grp-l:first-of-type { margin-top: 4px; }
+.chipsel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.chipsel .opt { min-height: 74px; padding: 12px 14px; border-radius: 16px !important; } .chipsel .opt b { font-size: 1rem; } .chipsel .opt span { font-size: .8125rem; }
+.sheet .field { display: grid; gap: 6px; margin-bottom: 14px; } .sheet .field label { font-weight: 600; font-size: .9375rem; }
+.sheet .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; }
+.sheet .err { color: #ff9d94; margin-top: 6px; font-size: .9375rem; }
+@media (max-width: 420px) { .chipsel { grid-template-columns: 1fr; } .chipsel .opt { min-height: 60px; } }
+@media (max-width: 420px) { .chipsel { grid-template-columns: repeat(3, 1fr); } .chipsel .opt { min-height: 78px; padding: 10px; } .chipsel .opt b { font-size: .9375rem; } .chipsel .opt span { font-size: .75rem; } }
+
+/* about */
+.about-intro { display: grid; gap: 32px; align-items: center; }
+.statement { font: 700 clamp(1.7rem, 1rem + 2.6vw, 3rem)/1.12 var(--head); letter-spacing: -.04em; max-width: 18em; }
+.about-fig { margin: 0; border-radius: 28px; overflow: hidden; border: 1px solid var(--hair); } .about-fig img { width: 100%; height: auto; display: block; }
+@media (min-width: 900px) { .about-intro { grid-template-columns: 1.1fr .9fr; gap: 64px; } }
+.how-steps.plain .how-n { font: 800 1.4rem var(--head); color: var(--gold); }
+/* inner-page text scale */
+.prose p, .lead { font-size: clamp(1.0625rem, 1rem + .3vw, 1.2rem); }
+/* closing: keep copy clear of the balloon artwork */
+@media (min-width: 900px) { .site .closing-sculpted .d2 { max-width: 7.4em; } .site .closing-sculpted p { max-width: 24em; } .closing-balloon { width: min(62%, 980px); } .closing-balloon::after { background: linear-gradient(90deg, #f2eee4 0%, rgba(242,238,228,.7) 12%, transparent 38%) !important; } }
+/* experience photos: equal heights */
+.gal:not(.masonry) { align-items: stretch !important; } .gal:not(.masonry) figure { height: 100%; } .gal:not(.masonry) button, .gal:not(.masonry) img { height: 100%; } .gal:not(.masonry) img { object-fit: cover; aspect-ratio: 4/3; }
+
+/* v11: event panels are type-led (no photos that imply an event we have not shown) */
+.panel { background: radial-gradient(120% 90% at 85% 0%, rgba(200,166,93,.16), transparent 60%), linear-gradient(180deg, #151413, #0a0a0a); aspect-ratio: auto; min-height: 200px; }
+.panel::after { display: none; }
+@media (min-width: 1000px) { .panel { aspect-ratio: auto; min-height: 280px; } .panels li:nth-child(even), .panels li:nth-child(odd) { margin: 0; } .panel-d { opacity: 1; max-height: none; } }

@@ -12,10 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = eventBySlug((await params).slug); if (!e) notFound();
   return (<>
-    <PageHead kicker="Events" title={e.title} lead={e.lead} />
+    <PageHead back={{ href: '/events', label: 'All events' }} kicker="Events" title={e.title} lead={e.lead} />
     <section className="sec tight"><div className="in">
       <div className="acts" style={{ marginBottom: 48 }}><BookButton type={e.type}>Check your date</BookButton><Link className="btn btn-line" href="/events">All events</Link></div>
-      <div className="fgrid">{e.media.map((m) => <figure key={m}><img src={m} alt="" loading="lazy" decoding="async" /></figure>)}</div>
+      <p style={{ marginBottom: 16, opacity: .75 }}>The booth as we set it up. See <Link href="/gallery">real clips and photos</Link> from past events.</p>
+      <div className="fgrid">{e.media.map((m) => <figure key={m}><img src={m} alt="The 360 Captures booth set up" loading="lazy" decoding="async" /></figure>)}</div>
     </div></section>
     <section className="sec tight"><div className="in"><dl className="pts">{e.points.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl></div></section>
     <Closing />

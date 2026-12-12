@@ -23,7 +23,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   ];
   return (<>
     {ld.map((j, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(j) }} />)}
-    <PageHead kicker={a.name} title={a.h1} lead={a.lead} />
+    <PageHead back={{ href: '/areas', label: 'All areas' }} kicker={a.name} title={a.h1} lead={a.lead} />
     <section className="sec tight"><div className="in areasplit">
       <div className="prose">{a.paras.map((t) => <p key={t}>{t}</p>)}
         <h2 className="h3">Venues we can work with</h2><ul className="chips">{a.venues.map((v) => <li key={v}>{v}</li>)}</ul>

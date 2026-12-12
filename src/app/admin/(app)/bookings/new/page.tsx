@@ -19,7 +19,8 @@ export default async function NewBooking({ searchParams }: { searchParams: Promi
   const start = day ? `${day}T${e?.preferred_start ? String(e.preferred_start).slice(0, 5) : '14:00'}` : '';
   return (
     <>
-      <div className="ad-head"><div className="row"><Link href={e ? `/admin/enquiries/${e.id}` : '/admin/bookings'} className="tlink small">← Back</Link><h1>{e ? `Convert ${e.public_ref} to a booking` : 'New booking'}</h1></div></div>
+      <Link href={e ? `/admin/enquiries/${e.id}` : '/admin/bookings'} className="back">Back</Link>
+      <div className="ad-head"><div className="row"><h1>{e ? `Convert ${e.public_ref} to a booking` : 'New booking'}</h1></div></div>
       <Flash error={sp.error} />
       <form action={createBooking} className="ad-card form" style={{ maxWidth: 820 }}>
         {e && <input type="hidden" name="enquiry_id" value={e.id} />}

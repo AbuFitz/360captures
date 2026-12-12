@@ -54,7 +54,7 @@ export function EnquiryForm({ packages, initialPackage, initialType, initialHour
   const [state, setState] = useState<'idle' | 'submitting' | 'failed' | 'done'>('idle');
   const [formError, setFormError] = useState('');
   const [ref, setRef] = useState('');
-  const steps = useMemo<StepKey[]>(() => [...(packages.length ? ['package_id' as const] : [...(initialHours ? [] : ['hire' as const]), 'enclosure' as const]), ...(initialType ? [] : ['event_type' as const]), 'preferred_date', 'venue_name', 'guest_count', 'name', 'email', 'phone', 'message'], [packages.length, initialType]);
+  const steps = useMemo<StepKey[]>(() => [...(packages.length ? ['package_id' as const] : ['hire' as const]), ...(initialType ? [] : ['event_type' as const]), 'preferred_date', 'venue_name', 'guest_count', 'name', 'email', 'message'], [packages.length, initialType]);
   const [i, setI] = useState(() => (initialPackage ? 1 : 0) && packages.length ? 1 : 0);
   const key = useRef(''); const lock = useRef(false);
   useEffect(() => { key.current = crypto.randomUUID(); }, []);
@@ -83,8 +83,9 @@ export function EnquiryForm({ packages, initialPackage, initialType, initialHour
   const go = (n: number) => { setI(Math.max(0, Math.min(steps.length - 1, n))); };
   function next(e?: React.FormEvent) {
     e?.preventDefault();
-    const msg = check(cur);
-    if (msg) { setErrors((o) => ({ ...o, [cur]: msg })); return; }
+    const keys: StepKey[] = cur === 'email' ? ['email', 'phone'] : [cur];
+    const bad = Object.fromEntries(keys.map((k) => [k, check(k)]).filter(([, m]) => m));
+    if (Object.keys(bad).length) { setErrors((o) => ({ ...o, ...bad })); return; }
     if (!last) go(i + 1); else void send();
   }
   const pick = (k: string, val: string) => { put(k, val); setTimeout(() => setI((n) => Math.min(steps.length - 1, n + 1)), 160); };
@@ -100,7 +101,7 @@ export function EnquiryForm({ packages, initialPackage, initialType, initialHour
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); return; }
-      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); const first = Math.min(...Object.keys(data.fields).map((k) => { const x = steps.indexOf(k as StepKey); return x < 0 ? steps.length - 1 : x; })); setI(first); return; }
+      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); const first = Math.min(...Object.keys(data.fields).map((k) => { const x = steps.indexOf((k === 'phone' ? 'email' : k) as StepKey); return x < 0 ? steps.length - 1 : x; })); setI(first); return; }
       setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed');
     } catch { setFormError('We couldn’t reach the server. Check your connection and try again. Nothing was sent.'); setState('failed'); }
     finally { lock.current = false; onBusy?.(false); }
@@ -141,13 +142,11 @@ export function EnquiryForm({ packages, initialPackage, initialType, initialHour
         </Q>)}
 
       {cur === 'hire' && (
-        <Q t="How long do you need the booth?" hint="Both include props and custom filters.">
-          <div className="opts">{[['4', '4 hours', 'from £400'], ['6', '6 hours', 'from £550'], ['unsure', 'Not sure yet', 'Talk it through with us']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.hire === val} onClick={() => pick('hire', val)}><b>{t}</b><span>{sub}</span></button>)}</div>
-        </Q>)}
-
-      {cur === 'enclosure' && (
-        <Q t="Add the LED enclosure?" hint="The lit curved enclosure around the platform.">
-          <div className="opts">{[['with', 'With LED enclosure', 'The full look'], ['without', 'Without enclosure', 'Platform and arm only'], ['unsure', 'Not sure yet', 'We’ll advise']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.enclosure === val} onClick={() => pick('enclosure', val)}><b>{t}</b><span>{sub}</span></button>)}</div>
+        <Q t="Tell us about the hire" hint="Both include props and custom filters. You can change this later.">
+          <div className="grp-l" id="g-hire">Length of hire</div>
+          <div className="chipsel" role="group" aria-labelledby="g-hire">{[['4', '4 hours', 'from £400'], ['6', '6 hours', 'from £550'], ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.hire === val} onClick={() => put('hire', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div>
+          <div className="grp-l" id="g-enc">LED enclosure</div>
+          <div className="chipsel" role="group" aria-labelledby="g-enc">{[['with', 'With enclosure', 'The full lit look'], ['without', 'Without', 'Platform and arm'], ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.enclosure === val} onClick={() => put('enclosure', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div>
         </Q>)}
 
       {cur === 'event_type' && (
@@ -173,15 +172,18 @@ export function EnquiryForm({ packages, initialPackage, initialType, initialHour
         </Q>)}
 
       {cur === 'name' && <Q t="What’s your name?"><input id="name" type="text" autoComplete="name" value={v.name} onChange={(e) => put('name', e.target.value)} {...inv('name')} aria-label="Full name" />{err('name')}</Q>}
-      {cur === 'email' && <Q t="Your email?" hint="We’ll reply here."><input id="email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={(e) => put('email', e.target.value)} {...inv('email')} aria-label="Email" />{err('email')}</Q>}
-      {cur === 'phone' && <Q t="And a phone number?" hint="Only used to talk about your event."><input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={v.phone} onChange={(e) => put('phone', e.target.value)} {...inv('phone')} aria-label="Phone" />{err('phone')}</Q>}
+      {cur === 'email' && (
+        <Q t="How can we reach you?" hint="We’ll reply by email. Your number is only used to talk about your event.">
+          <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={(e) => put('email', e.target.value)} {...inv('email')} />{err('email')}</div>
+          <div className="field"><label htmlFor="phone">Phone</label><input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={v.phone} onChange={(e) => put('phone', e.target.value)} {...inv('phone')} />{err('phone')}</div>
+        </Q>)}
       {cur === 'message' && (
         <Q t="Anything else we should know?" hint="Optional: music, theme, timings, questions.">
           <textarea id="message" value={v.message} onChange={(e) => put('message', e.target.value)} maxLength={2000} aria-label="Message" />
           <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
         </Q>)}
 
-      {cur !== 'package_id' && cur !== 'event_type' && cur !== 'hire' && cur !== 'enclosure' && (
+      {cur !== 'package_id' && cur !== 'event_type' && (
         <button type="submit" className="btn btn-primary wiz-next" disabled={busy} aria-disabled={busy}>
           {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : last ? (state === 'failed' ? 'Send enquiry again' : 'Send enquiry') : 'Continue'}
         </button>)}
