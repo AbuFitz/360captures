@@ -3,6 +3,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type pg from 'pg';
 import { revalidatePath } from 'next/cache';
+import { bypassSignIn } from '@/lib/test-bypass';
 import { beginSession, clientIp, consumePasswordLink, createCredential, credentialByEmail, getSession, isThrottled, passwordProblem, requireManager, requireMember, requireOwner, signIn, signOut, type Member } from '@/lib/auth';
 import { AppError, asMember, asStaffRole, pool, toAppError, type Role } from '@/lib/db';
 import { localInputToUtc } from '@/lib/format';
@@ -29,6 +30,7 @@ const MG: Role[] = ['owner', 'manager'];
 // ---------- auth ----------
 export async function login(f: FormData) {
   const email = s(f, 'email'), pw = String(f.get('password') ?? ''), next = s(f, 'next');
+  if (await bypassSignIn()) redirect(next.startsWith('/admin') && !next.startsWith('//') ? next : '/admin');   // TESTING ONLY, see lib/test-bypass.ts
   const res = await signIn(email, pw);
   if (res === 'throttled') redirect('/admin/login?error=' + encodeURIComponent('Too many attempts. Wait 15 minutes and try again.'));
   if (res !== 'ok') redirect('/admin/login?error=' + encodeURIComponent('Email or password is incorrect.'));
