@@ -27,7 +27,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
     <section className="sec tight"><div className="in areasplit">
       <div className="prose">{a.paras.map((t) => <p key={t}>{t}</p>)}
         <h2 className="h3">Venues we can work with</h2><ul className="chips">{a.venues.map((v) => <li key={v}>{v}</li>)}</ul>
-        <div className="acts" style={{ marginTop: 28 }}><BookButton>Check your date</BookButton><Link className="btn btn-line" href="/packages">See packages</Link></div>
+        <div className="acts" style={{ marginTop: 28 }}><BookButton>Enquire now</BookButton><Link className="btn btn-line" href="/packages">See packages</Link></div>
       </div>
       <div><AreaMap pins={pins} center={[a.lat, a.lng]} zoom={a.zoom} label={`Map showing ${a.name}`} /><p className="fine">Pins mark the towns and counties we cover, not an address.</p></div>
     </div></section>

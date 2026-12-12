@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireManager } from '@/lib/auth';
 import { asMember } from '@/lib/db';
 import { getEnquiry } from '@/lib/queries';
-import { fDate, fDateTime, gbp, duration } from '@/lib/format';
+import { fDate, fDateTime, gbp, duration, venueParts, mapsUrl } from '@/lib/format';
 import { CalendarDays, Inbox, MapPin, Package, PartyPopper, Phone, Mail, Users } from 'lucide-react';
 import { ENQ_STATUS, Fact, Facts, Flash, Pill, evType } from '@/components/admin/bits';
 import { addNote, setEnquiryStatus } from '../../../actions';
@@ -63,7 +63,7 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
             <Fact icon={CalendarDays} label="Date">{date}{e.preferred_start ? ` at ${String(e.preferred_start).slice(0, 5)}` : ''}</Fact>
             <Fact icon={Users} label="Guests">{e.guest_count ?? 'Not sure yet'}</Fact>
             <Fact icon={Package} label="Package">{snap ? `${snap.name}, ${duration(snap.duration_minutes)}${snap.price_pence != null ? ` · ${gbp(snap.price_pence)}` : ''}` : 'None chosen'}</Fact>
-            <Fact icon={MapPin} label="Venue" wide>{e.venue_name || 'Not given'}{e.venue_postcode ? `, ${e.venue_postcode}` : ''}{e.venue_postcode && <> · <a className="tlink" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.venue_postcode)}`}>Directions</a></>}</Fact>
+            <Fact icon={MapPin} label="Venue" wide><span className="addr">{venueParts(e).map((x, i) => <span key={i}>{x}</span>)}</span>{venueParts(e).length === 0 && 'Not given'}{venueParts(e).length > 0 && <a className="tlink" target="_blank" rel="noopener noreferrer" href={mapsUrl(e)}>Directions</a>}</Fact>
             <Fact icon={Inbox} label="Received" wide>{fDateTime(e.created_at)} · {e.source}</Fact>
           </Facts>
           {e.message && <blockquote className="their-msg"><span>Their message</span>{e.message}</blockquote>}

@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enquirySchema } from '../src/lib/validation';
 import { displayEventDate, isCalendarDate, londonToday } from '../src/lib/enquiry-date';
-const valid = { idempotency_key: 'qa-draft-0001', name: 'Test Guest', email: 'guest@example.test', phone: '+44 (0) 7123 456789', event_type: 'wedding', venue_name: 'Hemel Hempstead', guest_count: '100', preferred_date: '2027-06-20', preferred_start: '18:30' };
+const valid = { idempotency_key: 'qa-draft-0001', name: 'Test Guest', email: 'guest@example.test', phone: '+44 (0) 7123 456789', event_type: 'wedding', venue_name: 'The Old Barn', venue_address: '14 Mill Lane', venue_town: 'Watford', venue_postcode: 'wd171ab', guest_count: '100', preferred_date: '2027-06-20', preferred_start: '18:30' };
 const accepts = (change = {}) => enquirySchema.safeParse({ ...valid, ...change }).success;
 afterEach(() => vi.useRealTimers());
 describe('public enquiry validation', () => {
+  it('normalises the postcode', () => { expect(enquirySchema.parse(valid).venue_postcode).toBe('WD17 1AB'); });
+  it.each(['', 'nope', '12345'])('rejects an unusable postcode %s when the venue is decided', venue_postcode => { expect(accepts({ venue_postcode })).toBe(false); });
+  it('requires a street address and venue name when the venue is decided', () => { expect(accepts({ venue_address: '' })).toBe(false); expect(accepts({ venue_name: '' })).toBe(false); });
+  it('only needs the town when the venue is not booked yet', () => { expect(accepts({ venue_undecided: true, venue_name: '', venue_address: '', venue_postcode: '' })).toBe(true); expect(accepts({ venue_undecided: true, venue_name: '', venue_address: '', venue_postcode: '', venue_town: '' })).toBe(false); });
   it('accepts normal UK contact details and numeric input strings', () => { expect(accepts()).toBe(true); });
   it.each(['letters123456789', '07123abc456789', '123', ''])('rejects unusable phone %s', phone => { expect(accepts({ phone })).toBe(false); });
   it.each(['0', '-2', '12.5', '5001', 'abc'])('rejects unusable guest count %s', guest_count => { expect(accepts({ guest_count })).toBe(false); });

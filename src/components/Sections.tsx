@@ -85,12 +85,12 @@ export function Follow() {
   );
 }
 
-export function Closing({ title = <>Got a date? <em>We&rsquo;ll bring the party.</em></> }: { title?: React.ReactNode }) {
+export function Closing({ title = <>Bring the booth to <em>your event.</em></> }: { title?: React.ReactNode }) {
   return (
     <section className="sec closing foil round closing-sculpted"><ClosingBalloon /><div className="in">
       <h2 className="d2">{title}</h2>
-      <p><Sub long={<>Send us your date, venue and rough guest numbers and we&rsquo;ll check availability. An enquiry isn&rsquo;t a confirmed booking.</>} short={<>Date, venue, rough numbers: that&rsquo;s all we need. An enquiry isn&rsquo;t a booking yet.</>} /></p>
-      <div className="acts"><BookButton>Check your date</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
+      <p><Sub long={<>Send us the date, venue and roughly how many guests, and we&rsquo;ll check availability. Nothing is booked until we confirm.</>} short={<>Date, venue, rough numbers. Nothing is booked until we confirm.</>} /></p>
+      <div className="acts"><BookButton>Enquire now</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
     </div></section>
   );
 }

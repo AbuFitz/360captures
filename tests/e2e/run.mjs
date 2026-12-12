@@ -28,7 +28,9 @@ try {
   await pub.p.click('button.wiz-next'); await pub.p.waitForSelector('text=Choose a date, or tap'); ok('validation error shown on the step, nothing saved');
   assert.equal((await db.query('select count(*)::int n from app.enquiries')).rows[0].n, 0);
   await pub.p.click('.notsure'); await pub.p.click('button.wiz-next');
-  await pub.p.waitForSelector('text=Where is it?'); await pub.p.fill('#venue_name', 'The Old Barn'); await pub.p.click('button.wiz-next');
+  await pub.p.waitForSelector('text=Where is it?');
+  await pub.p.click('button.wiz-next'); await pub.p.waitForSelector('text=Enter the street address'); ok('venue step asks for the full address');
+  await pub.p.fill('#venue_postcode', 'wd171ab'); await pub.p.fill('#venue_name', 'The Old Barn'); await pub.p.fill('#venue_address', '14 Mill Lane'); await pub.p.fill('#venue_town', 'Watford'); await pub.p.click('button.wiz-next');
   await pub.p.waitForSelector('text=Roughly how many guests?'); await pub.p.click('.notsure'); await pub.p.click('button.wiz-next');
   await pub.p.fill('#name', 'Pat Customer'); await pub.p.click('button.wiz-next');
   await pub.p.fill('#email', 'pat@example.test'); await pub.p.click('button.wiz-next');
@@ -46,6 +48,10 @@ try {
   const ref = await pub.p.textContent('.ref');
   assert.match(await pub.p.textContent('.success'), /isn.t a confirmed booking/i);
   assert.equal((await db.query('select count(*)::int n from app.enquiries')).rows[0].n, 1); ok('retry + double-click produce exactly one persisted enquiry; success shows reference and "not confirmed"');
+  const vr = (await db.query('select venue_name, venue_address, venue_town, venue_postcode from app.enquiries')).rows[0];
+  assert.deepEqual(vr, { venue_name: 'The Old Barn', venue_address: '14 Mill Lane', venue_town: 'Watford', venue_postcode: 'WD17 1AB' });
+  const jp = (await db.query(`select payload from app.notification_outbox where kind='enquiry_acknowledgement'`)).rows[0].payload;
+  assert.equal(jp.venue_address, '14 Mill Lane'); assert.equal(jp.venue_town, 'Watford'); ok('the full venue address is stored (postcode normalised) and carried into the confirmation email data');
   await pub.p.screenshot({ path: `${SHOTS}/e2e-book-success-390.png`, fullPage: true });
   const hp = await fetch(`${BASE}/api/enquiries`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: '{}' });
   assert.equal(hp.status, 403); ok('cross-origin enquiry POST blocked');

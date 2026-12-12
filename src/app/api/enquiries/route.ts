@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   if (v.website) return json({ ok: true, ref: 'ENQ-RECEIVED', duplicate: false });      // honeypot: pretend success, store nothing
 
   try {
-    const r = await pool.query(`select app.submit_enquiry($1::jsonb) as r`, [JSON.stringify({ ...v, package_id: v.package_id || null })]);
+    const r = await pool.query(`select app.submit_enquiry($1::jsonb) as r`, [JSON.stringify({ ...v, venue_name: v.venue_name || 'Venue to be confirmed', package_id: v.package_id || null })]);
     // Success is reported ONLY after the row is committed.
     return json({ ok: true, ref: r.rows[0].r.ref, duplicate: r.rows[0].r.duplicate });
   } catch (e) {

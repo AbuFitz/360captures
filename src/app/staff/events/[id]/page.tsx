@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireMember } from '@/lib/auth';
 import { staffEvent } from '@/lib/staff';
-import { fDate, fTime, fDateTime } from '@/lib/format';
+import { fDate, fTime, fDateTime, venueParts, mapsUrl } from '@/lib/format';
 import { Flash, evType } from '@/components/admin/bits';
 import { staffAcknowledge, staffTask } from '../../../admin/actions';
 import { AutoSubmitCheck } from './AutoSubmitCheck';
@@ -21,7 +21,7 @@ export default async function StaffEventPage({ params, searchParams }: { params:
     {e.status === 'cancelled' && <div className="notice bad" role="alert"><strong>This event was cancelled.</strong> You no longer need to attend.</div>}
     <h1>{e.venue_name}</h1>
     <div className="st-card"><div className="when">{fDate(e.start_at)}</div><div>{fTime(e.start_at)}–{fTime(e.end_at)}{e.arrival_at && <> · <strong>Arrive {fTime(e.arrival_at)}</strong></>}</div></div>
-    <dl className="kv st-card" style={{ gridTemplateColumns: '110px 1fr' }}><dt>Venue</dt><dd>{e.venue_name}{e.venue_address ? `, ${e.venue_address}` : ''}{e.venue_postcode ? `, ${e.venue_postcode}` : ''}{e.venue_postcode && <><br /><a className="tlink" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.venue_postcode)}`}>Open directions</a></>}</dd><dt>Event</dt><dd>{evType(e.event_type)}{e.guest_count ? ` · ~${e.guest_count} guests` : ''}</dd><dt>Your role</dt><dd>{e.role_on_event}</dd><dt>Instructions</dt><dd>{e.staff_instructions || 'None added.'}</dd></dl>
+    <dl className="kv st-card" style={{ gridTemplateColumns: '110px 1fr' }}><dt>Venue</dt><dd><span className="addr">{venueParts(e).map((x, i) => <span key={i}>{x}</span>)}</span><a className="tlink" target="_blank" rel="noopener noreferrer" href={mapsUrl(e)}>Open directions</a></dd><dt>Event</dt><dd>{evType(e.event_type)}{e.guest_count ? ` · ~${e.guest_count} guests` : ''}</dd><dt>Your role</dt><dd>{e.role_on_event}</dd><dt>Instructions</dt><dd>{e.staff_instructions || 'None added.'}</dd></dl>
     {e.status !== 'cancelled' && e.assignment_status === 'assigned' && (
       <div className="st-card"><strong>Can you do this event?</strong>
         <form action={staffAcknowledge}><input type="hidden" name="booking_id" value={e.booking_id} /><input type="hidden" name="status" value="acknowledged" /><button className="btn btn-primary" type="submit">Acknowledge — I&rsquo;ll be there</button></form>

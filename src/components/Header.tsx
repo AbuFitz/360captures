@@ -32,7 +32,7 @@ export function Header({ brand }: { brand: React.ReactNode }) {
           {[{ href: '/', label: 'Home' }, ...SITE.nav].map((n) => <Link key={n.href} href={n.href} aria-current={cur(n.href)} onClick={close}>{n.label}</Link>)}
         </nav>
         <div className="menu-foot">
-          <button type="button" className="btn btn-gold" onClick={() => { close(); book(); }}>Check your date</button>
+          <button type="button" className="btn btn-gold" onClick={() => { close(); book(); }}>Enquire now</button>
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <div className="soc"><a href={SITE.instagram} rel="noopener noreferrer" target="_blank" aria-label="Instagram"><IconInstagram /></a><a href={SITE.tiktok} rel="noopener noreferrer" target="_blank" aria-label="TikTok"><IconTikTok /></a><a href={SITE.facebook} rel="noopener noreferrer" target="_blank" aria-label="Facebook"><IconFacebook /></a></div>
         </div>

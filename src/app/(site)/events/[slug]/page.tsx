@@ -14,7 +14,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return (<>
     <PageHead back={{ href: '/events', label: 'All events' }} kicker="Events" tone="rose" title={e.title} lead={e.lead} />
     <section className="sec tight"><div className="in">
-      <div className="acts" style={{ marginBottom: 48 }}><BookButton type={e.type}>Check your date</BookButton><Link className="btn btn-line" href="/events">All events</Link></div>
+      <div className="acts" style={{ marginBottom: 48 }}><BookButton type={e.type}>Enquire now</BookButton><Link className="btn btn-line" href="/events">All events</Link></div>
       <p style={{ marginBottom: 16, opacity: .75 }}>The booth as we set it up. See <Link href="/gallery">real clips and photos</Link> from past events.</p>
       <div className="fgrid">{e.media.map((m) => <figure key={m}><img src={m} alt="The 360 Captures booth set up" loading="lazy" decoding="async" /></figure>)}</div>
     </div></section>

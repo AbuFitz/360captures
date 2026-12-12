@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireManager } from '@/lib/auth';
 import { asMember } from '@/lib/db';
 import { getBooking } from '@/lib/queries';
-import { duration, fDate, fDateTime, gbp, utcToLocalInput } from '@/lib/format';
+import { duration, fDate, fDateTime, gbp, utcToLocalInput, venueLine, venueParts, mapsUrl } from '@/lib/format';
 import { CalendarDays, Clock, Lock, MapPin, Package, PartyPopper, PoundSterling, Truck, Users } from 'lucide-react';
 import { ACTION_LABEL, BK_STATUS, Fact, Facts, Flash, Pill, evType } from '@/components/admin/bits';
 import { addNote, addTask, assignStaff, bookingAction, unassignStaff } from '../../../actions';
@@ -25,7 +25,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
       <nav className="qa" aria-label="Quick actions">
         <a className="btn btn-ghost" href={`tel:${String(b.phone).replace(/\s/g, '')}`}>Call</a>
         <a className="btn btn-ghost" href={`mailto:${b.email}`}>Email</a>
-        {(b.venue_postcode || b.venue_name) && <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.venue_name, b.venue_postcode].filter(Boolean).join(' '))}`}>Directions</a>}
+        {venueLine(b) && <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={mapsUrl(b)}>Directions</a>}
         <a className="btn btn-ghost" href={`/admin/bookings/${b.id}/ics`}>Add to calendar</a>
       </nav>
       {b.status === 'tentative' && <div className="notice warn flash"><strong>On hold, not confirmed yet.</strong> The booth is held until {fDateTime(b.hold_expires_at)}; after that the slot is released automatically.</div>}
@@ -44,14 +44,15 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
             </Facts></section>
           <section className="pt-card"><h2 className="card-title">Venue and timing</h2>
             <Facts cols={2}>
-              <Fact icon={MapPin} label="Venue" wide>{b.venue_name}{b.venue_address ? `, ${b.venue_address}` : ''}{b.venue_postcode ? `, ${b.venue_postcode}` : ''}{b.venue_postcode && <> · <a className="tlink" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.venue_postcode)}`}>Directions</a></>}</Fact>
+              <Fact icon={MapPin} label="Venue" wide><span className="addr">{venueParts(b).map((x, i) => <span key={i}>{x}</span>)}</span><a className="tlink" target="_blank" rel="noopener noreferrer" href={mapsUrl(b)}>Directions</a></Fact>
               <Fact icon={Truck} label="Crew arrival">{b.arrival_at ? fDateTime(b.arrival_at) : 'Not set'}</Fact>
               <Fact icon={Lock} label="Booth kept free">{fDateTime(b.reserved_from)} to {fDateTime(b.reserved_until)} <span className="muted">(setup {b.setup_minutes}m, pack-down {b.teardown_minutes}m, travel {b.travel_minutes}m each way)</span></Fact>
             </Facts></section>
           {live && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Edit details</h2>
             <form action={bookingAction} className="form"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="details" />
               <div className="row2"><div className="field"><label htmlFor="venue_name">Venue</label><input id="venue_name" name="venue_name" type="text" defaultValue={b.venue_name} /></div><div className="field"><label htmlFor="venue_postcode">Postcode</label><input id="venue_postcode" name="venue_postcode" type="text" defaultValue={b.venue_postcode ?? ''} /></div></div>
-              <div className="row2"><div className="field"><label htmlFor="venue_address">Address</label><input id="venue_address" name="venue_address" type="text" defaultValue={b.venue_address ?? ''} /></div><div className="field"><label htmlFor="arrival">Crew arrival (UK time)</label><input id="arrival" name="arrival" type="datetime-local" defaultValue={b.arrival_at ? utcToLocalInput(b.arrival_at) : ''} /></div></div>
+              <div className="row2"><div className="field"><label htmlFor="venue_address">Street address</label><input id="venue_address" name="venue_address" type="text" defaultValue={b.venue_address ?? ''} /></div><div className="field"><label htmlFor="venue_town">Town or city</label><input id="venue_town" name="venue_town" type="text" defaultValue={b.venue_town ?? ''} /></div></div>
+              <div className="row2"><div className="field"><label htmlFor="arrival">Crew arrival (UK time)</label><input id="arrival" name="arrival" type="datetime-local" defaultValue={b.arrival_at ? utcToLocalInput(b.arrival_at) : ''} /></div></div>
               <div className="row2"><div className="field"><label htmlFor="guest_count">Guests</label><input id="guest_count" name="guest_count" type="number" min="1" defaultValue={b.guest_count ?? ''} /></div><div className="field"><label htmlFor="quote">Agreed price (£)</label><input id="quote" name="quote" type="number" step="0.01" min="0" defaultValue={b.quote_pence != null ? b.quote_pence / 100 : ''} /></div></div>
               <div className="field"><label htmlFor="staff_instructions">Instructions for crew (visible to assigned staff only)</label><textarea id="staff_instructions" name="staff_instructions" defaultValue={b.staff_instructions} style={{ minHeight: 70 }} /></div>
               <button className="btn btn-ghost" type="submit" style={{ justifySelf: 'start' }}>Save details</button></form></section>}

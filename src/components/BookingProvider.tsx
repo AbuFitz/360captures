@@ -44,7 +44,7 @@ export function BookingProvider({ packages, hireOptions, children }: { packages:
     {children}
     <dialog ref={dialog} className="sheet" aria-labelledby="sheet-h" onClick={e => { if (e.target === dialog.current) close(); }}>
       <div className="sheet-in">
-        <header className="sheet-bar"><h2 id="sheet-h">Check your date</h2><button type="button" className="sheet-x" onClick={close} aria-label="Close booking form">×</button></header>
+        <header className="sheet-bar"><h2 id="sheet-h">Enquire about your event</h2><button type="button" className="sheet-x" onClick={close} aria-label="Close booking form">×</button></header>
         {session.id > 0 && <div className="sheet-body"><EnquiryForm key={session.id} packages={packages} hireOptions={hireOptions} initialPackage={session.preset.packageId ?? ''} initialType={session.preset.type ?? ''} initialHours={session.preset.hireHours} onClose={close} onBusy={value => { busy.current = value; }} onDone={() => { complete.current = true; }} /></div>}
       </div>
     </dialog>

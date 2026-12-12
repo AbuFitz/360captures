@@ -135,7 +135,7 @@ export async function createBooking(f: FormData) {
       enquiry_id: enq || undefined, status: s(f, 'status') || 'tentative',
       start_at: localInputToUtc(s(f, 'start')), end_at: localInputToUtc(s(f, 'end')),
       setup_minutes: n(f, 'setup'), teardown_minutes: n(f, 'teardown'), travel_minutes: n(f, 'travel'),
-      venue_name: s(f, 'venue_name') || undefined, venue_address: s(f, 'venue_address'), venue_postcode: s(f, 'venue_postcode'),
+      venue_name: s(f, 'venue_name') || undefined, venue_address: s(f, 'venue_address'), venue_town: s(f, 'venue_town'), venue_postcode: s(f, 'venue_postcode'),
       guest_count: s(f, 'guest_count'), event_type: s(f, 'event_type') || undefined, package_id: s(f, 'package_id') || undefined,
       quote_pence: pence(f, 'quote'), staff_instructions: s(f, 'staff_instructions'),
     };
@@ -154,7 +154,7 @@ export async function bookingAction(f: FormData) {
       else if (op === 'complete') await c.query(`select app.complete_booking($1,$2,$3)`, [m.userId, id, v]);
       else if (op === 'reschedule') await c.query(`select app.reschedule_booking($1,$2,$3,$4,$5)`, [m.userId, id, localInputToUtc(s(f, 'start')), localInputToUtc(s(f, 'end')), v]);
       else if (op === 'details') await c.query(`select app.update_booking_details($1,$2,$3::jsonb,$4)`, [m.userId, id, JSON.stringify({
-        venue_name: s(f, 'venue_name'), venue_address: s(f, 'venue_address'), venue_postcode: s(f, 'venue_postcode'), guest_count: s(f, 'guest_count'),
+        venue_name: s(f, 'venue_name'), venue_address: s(f, 'venue_address'), venue_town: s(f, 'venue_town'), venue_postcode: s(f, 'venue_postcode'), guest_count: s(f, 'guest_count'),
         quote_pence: pence(f, 'quote'), staff_instructions: s(f, 'staff_instructions'),
         arrival_at: s(f, 'arrival') ? localInputToUtc(s(f, 'arrival')) : '' }), v]);
       else throw new Error('unknown op');

@@ -27,3 +27,10 @@ export function utcToLocalInput(d: Date | string): string {
 }
 export const localInputToUtc = (v: string) => { const [d, t] = v.split('T'); return londonToUtc(d, t); };
 export const EVENT_TYPES = { wedding: 'Wedding', corporate: 'Corporate event', private: 'Birthday or private celebration', other: 'Other event' } as const;
+
+export type Venue = { venue_name?: string | null; venue_address?: string | null; venue_town?: string | null; venue_postcode?: string | null };
+/** Address parts in reading order, blanks removed. */
+export const venueParts = (v: Venue) => [v.venue_name, v.venue_address, v.venue_town, v.venue_postcode].map((x) => (x ?? '').trim()).filter(Boolean);
+export const venueLine = (v: Venue) => venueParts(v).join(', ');
+/** Directions link built from the whole address, not just the postcode. */
+export const mapsUrl = (v: Venue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueLine(v))}`;

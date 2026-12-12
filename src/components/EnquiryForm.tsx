@@ -6,11 +6,12 @@ import { londonToday } from '@/lib/enquiry-date';
 import { gbpWhole, hoursLabel, type HireOption } from '@/lib/pricing-shared';
 
 type Fields = Record<string, string>;
-const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', guest_count: '', preferred_date: '', preferred_start: '', hire: '', enclosure: '', message: '', package_id: '' };
+const EMPTY: Fields = { name: '', email: '', phone: '', event_type: '', venue_name: '', venue_address: '', venue_town: '', venue_postcode: '', guest_count: '', preferred_date: '', preferred_start: '', hire: '', enclosure: '', message: '', package_id: '' };
 const dur = (m: number) => (m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hour' : 'hours'}` : `${m} minutes`);
 const money = (p: number | null) => (p == null ? 'Enquire for pricing' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(p / 100));
 const TYPES = [['wedding', 'Wedding'], ['corporate', 'Corporate event'], ['private', 'Birthday or party'], ['other', 'Something else']] as const;
 
+const UK_PC = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
 type StepKey = 'package_id' | 'hire' | 'enclosure' | 'event_type' | 'preferred_date' | 'venue_name' | 'guest_count' | 'name' | 'email' | 'phone' | 'message';
 
 function Q({ t, hint, children }: { t: string; hint?: string; children: React.ReactNode }) { return (<div className="q"><h3 tabIndex={-1} id="q-h">{t}</h3>{hint && <p className="hint">{hint}</p>}{children}</div>); }
@@ -51,6 +52,9 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
   const [v, setV] = useState<Fields>({ ...EMPTY, hire: initialHours ? String(initialHours) : '', package_id: initialPackage, event_type: initialType });
   const [guestUnknown, setGuestUnknown] = useState(false);
   const [dateNotSet, setDateNotSet] = useState(false);
+  const [venueUndecided, setVenueUndecided] = useState(false);
+  const [pcNote, setPcNote] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
+  const [pcBusy, setPcBusy] = useState(false);
   const [errors, setErrors] = useState<Fields>({});
   const [state, setState] = useState<'idle' | 'submitting' | 'failed' | 'done'>('idle');
   const [formError, setFormError] = useState('');
@@ -68,12 +72,15 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
   const put = (k: string, val: string) => { setV((o) => ({ ...o, [k]: val })); if (errors[k]) setErrors((o) => { const n = { ...o }; delete n[k]; return n; }); };
   const pkg = packages.find((p) => p.id === v.package_id);
 
-  function check(k: StepKey): string {
+  function check(k: string): string {
     const t = v[k]?.trim() ?? '';
     switch (k) {
+      case 'venue_address': return venueUndecided || t.length >= 3 ? '' : 'Enter the street address';
+      case 'venue_town': return t.length >= 2 ? '' : 'Enter the town or city';
+      case 'venue_postcode': return (venueUndecided && !t) || UK_PC.test(t.toUpperCase().replace(/\s+/g, '').replace(/^(.+)(\d[A-Z]{2})$/, '$1 $2')) ? '' : 'Enter a UK postcode, for example WD17 1AB';
       case 'event_type': return t ? '' : 'Choose an event type';
       case 'preferred_date': return dateNotSet || t ? '' : 'Choose a date, or tap “I don’t have a date yet”';
-      case 'venue_name': return t.length >= 2 ? '' : 'Enter the venue, or the town if it isn’t decided';
+      case 'venue_name': return venueUndecided || t.length >= 2 ? '' : 'Enter the venue name';
       case 'guest_count': return guestUnknown || (Number(t) >= 1) ? '' : 'Enter a guest count, or tap “I’m not sure of numbers yet”';
       case 'name': return t.length >= 2 ? '' : 'Enter your name';
       case 'email': return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? '' : 'Enter a valid email address';
@@ -81,10 +88,24 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
       default: return '';
     }
   }
+  async function lookup() {
+    const pc = v.venue_postcode.trim();
+    if (!pc) return;
+    if (check('venue_postcode')) { setErrors((o) => ({ ...o, venue_postcode: check('venue_postcode') })); return; }
+    setPcBusy(true); setPcNote(null);
+    try {
+      const r = await (await fetch(`/api/postcode?q=${encodeURIComponent(pc)}`)).json();
+      if (r.ok) {
+        setV((o) => ({ ...o, venue_postcode: r.postcode, venue_town: o.venue_town.trim() ? o.venue_town : r.area }));
+        setPcNote({ tone: 'ok', text: r.area ? `Postcode found${r.area ? ` (${r.area})` : ''}. Add the street address below.` : 'Postcode found. Add the street address below.' });
+      } else if (r.error === 'unknown') setPcNote({ tone: 'warn', text: 'We couldn’t find that postcode. Check it, or carry on if you’re sure.' });
+    } catch { /* offline or blocked: the form still works by hand */ }
+    setPcBusy(false);
+  }
   const go = (n: number) => { setI(Math.max(0, Math.min(steps.length - 1, n))); };
   function next(e?: React.FormEvent) {
     e?.preventDefault();
-    const keys: StepKey[] = cur === 'email' ? ['email', 'phone'] : [cur];
+    const keys: string[] = cur === 'email' ? ['email', 'phone'] : cur === 'venue_name' ? ['venue_name', 'venue_address', 'venue_town', 'venue_postcode'] : [cur];
     const bad = Object.fromEntries(keys.map((k) => [k, check(k)]).filter(([, m]) => m));
     if (Object.keys(bad).length) { setErrors((o) => ({ ...o, ...bad })); return; }
     if (!last) go(i + 1); else void send();
@@ -98,11 +119,11 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...v, message: [prefs, v.message.trim()].filter(Boolean).join('\n\n'), idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, preferred_date: dateNotSet ? '' : v.preferred_date, preferred_start: dateNotSet ? '' : v.preferred_start, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
+        body: JSON.stringify({ ...v, message: [prefs, v.message.trim()].filter(Boolean).join('\n\n'), idempotency_key: key.current, guest_count: guestUnknown ? '' : v.guest_count, guest_count_unknown: guestUnknown, venue_undecided: venueUndecided, preferred_date: dateNotSet ? '' : v.preferred_date, preferred_start: dateNotSet ? '' : v.preferred_start, date_not_set: dateNotSet, website: (document.getElementById('website') as HTMLInputElement | null)?.value ?? '' }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) { setRef(data.ref); setState('done'); onDone?.(); document.querySelector('.sheet-body')?.scrollTo({ top: 0 }); return; }
-      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); const first = Math.min(...Object.keys(data.fields).map((k) => { const x = steps.indexOf((k === 'phone' ? 'email' : k) as StepKey); return x < 0 ? steps.length - 1 : x; })); setI(first); return; }
+      if (res.status === 422 && data.fields) { setErrors(data.fields); setState('idle'); const first = Math.min(...Object.keys(data.fields).map((k) => { const x = steps.indexOf((k === 'phone' ? 'email' : k.startsWith('venue') ? 'venue_name' : k) as StepKey); return x < 0 ? steps.length - 1 : x; })); setI(first); return; }
       setFormError(data.error || 'Something went wrong. Nothing was sent.'); setState('failed');
     } catch { setFormError('We couldn’t reach the server. Check your connection and try again. Nothing was sent.'); setState('failed'); }
     finally { lock.current = false; onBusy?.(false); }
@@ -161,8 +182,16 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
         </Q>)}
 
       {cur === 'venue_name' && (
-        <Q t="Where is it?" hint="The venue, or just the town if it isn’t decided.">
-          <input id="venue_name" type="text" autoComplete="off" value={v.venue_name} onChange={(e) => put('venue_name', e.target.value)} {...inv('venue_name')} aria-label="Venue or town" />{err('venue_name')}
+        <Q t="Where is it?" hint="So we can plan travel and set-up. Enter the postcode to check it.">
+          <div className="field"><label htmlFor="venue_postcode">Postcode{venueUndecided ? ' (optional)' : ''}</label>
+            <div className="pc-row"><input id="venue_postcode" type="text" autoComplete="postal-code" autoCapitalize="characters" value={v.venue_postcode} onChange={(e) => { put('venue_postcode', e.target.value); setPcNote(null); }} onBlur={() => { if (v.venue_postcode.trim() && !pcNote) void lookup(); }} {...inv('venue_postcode')} />
+              <button type="button" className="btn btn-outline pc-go" onClick={() => void lookup()} disabled={pcBusy || !v.venue_postcode.trim()}>{pcBusy ? 'Checking…' : 'Check'}</button></div>
+            {pcNote && <p className={`pc-note ${pcNote.tone}`} role="status">{pcNote.text}</p>}{err('venue_postcode')}</div>
+          {!venueUndecided && <>
+            <div className="field"><label htmlFor="venue_name">Venue name</label><input id="venue_name" type="text" autoComplete="off" value={v.venue_name} onChange={(e) => put('venue_name', e.target.value)} {...inv('venue_name')} />{err('venue_name')}</div>
+            <div className="field"><label htmlFor="venue_address">Street address</label><input id="venue_address" type="text" autoComplete="address-line1" value={v.venue_address} onChange={(e) => put('venue_address', e.target.value)} {...inv('venue_address')} />{err('venue_address')}</div></>}
+          <div className="field"><label htmlFor="venue_town">Town or city</label><input id="venue_town" type="text" autoComplete="address-level2" value={v.venue_town} onChange={(e) => put('venue_town', e.target.value)} {...inv('venue_town')} />{err('venue_town')}</div>
+          <button type="button" className="notsure" aria-pressed={venueUndecided} onClick={() => { setVenueUndecided(!venueUndecided); setErrors((o) => { const n = { ...o }; delete n.venue_name; delete n.venue_address; delete n.venue_postcode; return n; }); }}><i aria-hidden="true" />The venue isn&rsquo;t booked yet</button>
         </Q>)}
 
       {cur === 'guest_count' && (
