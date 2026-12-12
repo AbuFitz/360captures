@@ -228,3 +228,13 @@
 .ad .ad-bar { padding: 8px 16px 8px 10px; min-height: 0; overflow: visible; }
 .ad .ad-bar .ad-brand { display: block; line-height: 0; padding: 0; min-height: 0; }
 .ad .ad-bar .ad-brand img { height: 64px !important; }
+
+/* Defensive: paint the canvas as a normal (non-fixed) background so no browser can stack it over the content */
+.ad { background-attachment: scroll; min-height: 100dvh; position: relative; isolation: isolate; }
+.ad .ad-shell { position: relative; z-index: 1; }
+
+/* "Portal by OneSimpleSite" */
+.ad .poweredby { display: flex; flex-direction: column; align-items: center; gap: 7px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(14,16,22,.08); color: #8a8f98; font: 500 .6875rem var(--body); letter-spacing: .08em; text-transform: uppercase; }
+.ad .poweredby img { height: 24px !important; width: auto; opacity: 1; }
+.ad .poweredby.light { flex-direction: column; align-items: flex-start; gap: 8px; margin: 10px 4px 0; padding: 14px 12px; border: 1px solid #26262a; border-radius: 18px; background: #141416; color: #8d8d92; justify-content: flex-start; }
+.ad .poweredby.light img { height: 20px !important; filter: brightness(0) invert(1); opacity: .92; }
