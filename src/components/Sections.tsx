@@ -97,17 +97,16 @@ export function Closing({ title = <>Got a date? <em>We&rsquo;ll bring the party.
 
 export type Tone = 'gold' | 'azure' | 'rose' | 'violet';
 export function PageHead({ kicker, title, lead, short, tone = 'gold', back }: { kicker: string; title: React.ReactNode; lead?: string; short?: string; tone?: Tone; back?: { href: string; label: string } }) {
-  return <section className={`ph t-${tone}`}><div className="in">{back && <Link className="back" href={back.href}>{back.label}</Link>}<p className="kick">{kicker}</p><h1 className="d1">{title}</h1>{lead && <p className="lead">{short ? <Sub long={lead} short={short} /> : lead}</p>}</div></section>;
+  return <section className="ph"><div className="in">{back && <Link className="back" href={back.href}>{back.label}</Link>}<p className="kick">{kicker}</p><h1 className="d1">{title}</h1>{lead && <p className="lead">{short ? <Sub long={lead} short={short} /> : lead}</p>}</div></section>;
 }
 
-const EV_TONE: Record<string, [string, string]> = { weddings: ['#ff9bc8', '#ffd0a8'], corporate: ['#7cc4ff', '#8ef0e0'], birthdays: ['#b99cff', '#ff9bd6'], 'proms-graduations': ['#f6dc8e', '#ff9f7a'] };
 const EV_LINE: Record<string, string> = { weddings: 'Every guest gets a turn, from the first dance to the last song.', corporate: 'The talking point people queue for, film and share.', birthdays: 'The party piece: props, music and a clip of every group.', 'proms-graduations': 'A big night, in the outfits, under the lights.' };
 /** Colour-coded event cards (each type has its own light), no stock imagery. */
 export function EventPanels() {
   return (
     <ul className="evc">
-      {EVENT_PAGES.map((e) => { const [a, b] = EV_TONE[e.slug] ?? ['#f6dc8e', '#ff9f7a']; return (
-        <li key={e.slug}><Link href={`/events/${e.slug}`} className="evc-card" style={{ '--ca': a, '--cb': b } as React.CSSProperties}>
+      {EVENT_PAGES.map((e) => { return (
+        <li key={e.slug}><Link href={`/events/${e.slug}`} className="evc-card">
           <span className="evc-t">{e.name}</span>
           <span className="evc-d">{EV_LINE[e.slug] ?? `${e.lead.split('.')[0]}.`}</span>
           <span className="evc-go" aria-hidden="true"><Arrow /></span>

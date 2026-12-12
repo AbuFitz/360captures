@@ -1,6 +1,4 @@
 import { BookButton } from '@/components/BookButton';
-import Link from 'next/link';
-import { AREAS } from '@/lib/areas';
 import { PHOTOS } from '@/lib/photos';
 import { Bokeh } from '@/components/Bokeh';
 import { MediaReel } from '@/components/MediaReel';
@@ -42,7 +40,7 @@ export default async function Home() {
       <ul className="hero-feats m-only"><li><Icon4K />4K visuals</li><li><IconFilter />Custom filters</li><li><IconLayers />Props included</li></ul>
     </section></div>
 
-    <section id="how" className="sec noir round how t-violet"><div className="in how-grid">
+    <section id="how" className="sec noir round how"><div className="in how-grid">
       <div className="how-l">
         <h2 className="mega">Step on.<br /><em>Spin.</em><br />Share.</h2>
         <p className="lead"><Sub long="Three steps, a few seconds each, and a slow-motion clip that makes your whole guest list jealous of the one they missed." short="Three steps. A few seconds. One clip worth posting." /></p>
@@ -50,7 +48,7 @@ export default async function Home() {
       <HowList />
     </div></section>
 
-    <section className="sec noir round wyg t-azure"><div className="in">
+    <section className="sec noir round wyg"><div className="in">
       <h2 className="mega center">All of this,<br /><em>included.</em></h2>
       <div className="anno">
         <ul className="anno-l">{INCLUDED.slice(0, 3).map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
@@ -76,21 +74,10 @@ export default async function Home() {
       <p className="fine">Enquire and we&rsquo;ll check your date. Nothing is booked until we confirm.</p>
     </div></section>
 
-    <section id="moments" className="sec t-rose"><div className="in">
+    <section id="moments" className="sec"><div className="in">
       <Title a="Straight from" b="the dance floor" />
       <MediaReel />
       <div style={{ height: 48 }} /><Follow />
-    </div></section>
-
-    <section className="sec noir round t-azure"><div className="in">
-      <Title a="From hello" b="to the dance floor" />
-      <ol className="next">
-        <li><b>1</b><h3>Send your date</h3><p><Sub long="Tell us the date, venue and roughly how many guests. A rough date is fine." short="Date, venue, rough numbers." /></p></li>
-        <li><b>2</b><h3>We get back to you</h3><p><Sub long="We check availability, answer your questions and agree the details with you." short="We check and reply." /></p></li>
-        <li><b>3</b><h3>We arrive and run it</h3><p><Sub long="Our team set up, run the booth all event and pack down, so you can enjoy your day." short="We set up and run it all event." /></p></li>
-      </ol>
-      <p className="next-areas"><span>Hertfordshire-based, travelling UK-wide:</span></p>
-      <ul className="chips">{AREAS.map((x) => <li key={x.slug}><Link href={`/areas/${x.slug}`}>{x.name}</Link></li>)}</ul>
     </div></section>
 
     <section id="faq" className="sec"><div className="in faq-wrap">

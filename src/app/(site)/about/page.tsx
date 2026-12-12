@@ -32,7 +32,7 @@ export default function About() {
       <div className="pst pst-b"><PolaroidStack items={STACK_B} tilt={-1} label="More photos of the booth and guests. Tap to flick through." /></div>
     </div></section>
 
-    <section className="sec noir round t-azure"><div className="in how-grid">
+    <section className="sec noir round"><div className="in how-grid">
       <div className="how-l"><h2 className="mega">From enquiry<br /><em>to event.</em></h2><p className="lead"><Sub long="No checkout and no surprises: we talk it through first." short="We talk it through first." /></p></div>
       <ol className="how-steps plain">{STEPS.map(([h, p], i) => <li key={h}><span className="how-n" aria-hidden="true">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>
     </div></section>
