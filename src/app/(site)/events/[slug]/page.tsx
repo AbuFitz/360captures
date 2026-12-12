@@ -56,7 +56,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <PackageCards options={prices.options} />
       <h3 className="both">Every hire includes</h3>
       <ul className="chips">{INCLUDED.map(([h]) => <li key={h}>{h}</li>)}</ul>
-      <p className="fine">Enquire and we&rsquo;ll check your date. Nothing is booked until we confirm.</p>
     </div></section>
 
     <section className="sec"><div className="in faq-wrap">

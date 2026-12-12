@@ -952,3 +952,44 @@ dialog.vp::backdrop { background: rgba(4,3,8,.92); backdrop-filter: blur(6px); }
 .tl h3 { margin: 0 0 4px; font: 700 1.2rem var(--head); letter-spacing: -.02em; } .tl p { margin: 0; color: var(--mut); max-width: 34em; }
 .tl-head .lead { margin-top: -28px; margin-bottom: 30px; }
 @media (min-width: 900px) { .tl-wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; } .tl-head { position: sticky; top: 120px; } }
+
+/* ===== no glow: flat colour only (no blurred light, halo shadows or radial tints) ===== */
+.glow, .hero::before, .ph::before, .evc-card::before, .sec.light::before, .closing::before { display: none !important; }
+.sec.noir { background: #0a0907 !important; }
+.menu { background: #080705 !important; }
+.foil { background: #f3eee2 !important; }
+.panel { background: linear-gradient(180deg, #151413, #0a0a0a) !important; }
+.anno-c { background: #000 !important; }
+dialog.sheet { background: #090806 !important; box-shadow: none !important; }
+.site .btn-gold, .site .btn-white, .site .nav-book, .site .btn-gold:hover, .site .btn-white:hover, .site .nav-book:hover { box-shadow: none !important; }
+.pin span, .pin.on span, .noir .steps li::before, .anno-l li::before, .anno-r li::before, .wyg-dot, .evc-go { box-shadow: none !important; }
+.site .evc-card { box-shadow: none !important; }
+.sheet input:focus-visible, .sheet textarea:focus-visible, .sheet select:focus-visible { box-shadow: none !important; }
+.how-n .balloon { filter: none !important; }
+
+/* hero bottom spacing (desktop): breathing room under the feature strip, soft fade instead of a hard image edge */
+@media (min-width: 900px) {
+  .hero { padding-bottom: 112px; }
+  .hero-art { bottom: 40px; }
+  .hero .hero-art img { -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+  .hero-in .hero-feats { margin-top: 36px; }
+  .hero-wrap { padding-bottom: 0; }
+}
+
+/* closing: no fade, slanted sculpture, buttons in the site font */
+.site .closing-sculpted .btn, .site .closing-sculpted .btn-line { font-family: var(--sans); font-weight: 600; letter-spacing: 0; font-feature-settings: normal; }
+.closing-balloon::after { display: none !important; }
+.closing-balloon picture { transform: rotate(-7deg); transform-origin: 60% 55%; }
+@media (min-width: 900px) { .closing-balloon { width: min(58%, 860px); right: clamp(20px, 3vw, 60px); } }
+
+/* simple what's included */
+.incl .d2 { margin-bottom: 28px; }
+.incl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 48px; grid-template-columns: 1fr; border-top: 1px solid rgba(8,8,8,.2); }
+.incl-list li { padding: 18px 0; border-bottom: 1px solid rgba(8,8,8,.2); }
+.incl-list h3 { margin: 0 0 4px; font-size: 1.125rem; letter-spacing: -.02em; color: #080808; }
+.incl-list p { margin: 0; color: #3c3933; font-size: 1rem; }
+@media (min-width: 800px) { .incl-list { grid-template-columns: 1fr 1fr; } }
+.site .incl > .in { display: block; }
+.incl .d2 { max-width: none; }
+.incl-list li:last-child:nth-child(odd) { grid-column: auto; }
+@media (min-width: 900px) { .closing-balloon { width: min(54%, 800px); } }

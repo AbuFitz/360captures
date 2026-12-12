@@ -48,22 +48,12 @@ export default async function Home() {
       <HowList />
     </div></section>
 
-    <section className="sec noir round wyg"><div className="in">
-      <h2 className="mega center">All of this,<br /><em>included.</em></h2>
-      <div className="anno">
-        <ul className="anno-l">{INCLUDED.slice(0, 3).map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
-        <figure className="anno-c">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={orb} alt="The 360 video booth with its LED enclosure lit" loading="lazy" decoding="async" />
-        </figure>
-        <ul className="anno-r">{INCLUDED.slice(3).map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
-      </div>
-      <p className="center"><a className="btn btn-gold" href="#packages">See packages</a></p>
+    <section className="sec cream incl"><div className="in">
+      <h2 className="d2">What&rsquo;s included</h2>
+      <ul className="incl-list">{INCLUDED.map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
     </div></section>
 
     <section className="sec cream"><div className="in">
-      <Title center a="Made for" b="every celebration" />
-      <p className="lead center sec-lead"><Sub long="Weddings, corporate nights, birthdays and prom: pick your occasion and see how the booth fits it." short="Pick your occasion." /></p>
       <EventPanels />
     </div></section>
 
@@ -71,7 +61,6 @@ export default async function Home() {
       <Title a="Pick your time" b="on the platform" />
       <PackageCards options={prices.options} compact />
       <h3 className="both">Every package includes</h3><ul className="chips">{INCLUDES.map((x) => <li key={x}>{x}</li>)}</ul>
-      <p className="fine">Enquire and we&rsquo;ll check your date. Nothing is booked until we confirm.</p>
     </div></section>
 
     <section id="moments" className="sec"><div className="in">
