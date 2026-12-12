@@ -43,3 +43,20 @@ Deliberately not used: covers with guests' names in overlays, a street shot, and
 
 ## Added social covers (client confirmed guests in them are fine to show)
 `welcome-sign.webp`, `anniversary-dance.webp`, `engagement.webp`, `engagement-friends.webp` — downloaded from the client's public Instagram covers (not hotlinked).
+
+## Event category artwork — approved 12 December 2026
+
+Abukar selected all four category images and explicitly requested adding them to `claude/lucid-tesla-q4z3oa`. These images illustrate event types on the homepage and `/events`; they are not evidence of the company's past bookings. The actual booth photos and social gallery remain separate.
+
+| Served file in `public/media/events/` | Source | Dimensions | Image description |
+|---|---|---|---|
+| `weddings.webp` | Owner upload `weddings(1).webp`, kept at its native resolution | 463×662 | Ivory wedding stage, chandeliers and floral aisle |
+| `corporate.webp` | Generated category artwork, simplified at owner's request: no stage, projectors, theatrical lighting or equipment | 960×1200 | Company dinner tables in a modest hotel dining room |
+| `birthdays.webp` | Owner-approved generated birthday cake image | 960×1200 | Ivory buttercream cake with lit 30 candles and balloons |
+| `proms-graduations.webp` | Owner-selected generated group photograph, retouched for hand, clutch and clothing detail | 960×1200 | Four young adult friends in formal evening wear outside a venue |
+
+Each has a `-small.webp` derivative, 400px wide (572px tall for weddings, 500px for the others). WebP quality 90; metadata removed. Native wedding image is not upscaled. Responsive `srcset` and lazy loading are used; images have reserved dimensions. Category labels provide the accessible link names, so the image alt is deliberately empty.
+
+The three generated images were made with the built-in image generation tool. Prom and corporate received detail passes before inclusion. The final corporate image replaces the earlier blue-lit stage version, which is not shipped. The birthday cake is unchanged from the approved image. Generated originals remain in the originating conversation.
+
+Art direction: retain the approved compositions and real photographic materials; corporate is a simple dinner room with coherent glassware and cutlery, birthday is a close cake detail, prom preserves the selected four friends while repairing small anatomical/accessory artifacts. Research references from the preceding image-selection pass: [ALARM awards dinner](https://www.alarmrisk.com/risk-awards-2026.html), [Stock Farm private parties](https://stockfarmbarn.co.uk/private-parties), and [Christine Constantine birthday photography](https://www.christineconstantine.co.uk/blog/-the-alligator-bar-at-louie-london-a-chic-spot-for-your-30th-birthday-celebration). Reference photographs are not shipped.
