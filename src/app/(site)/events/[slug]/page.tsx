@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = eventBySlug((await params).slug); if (!e) notFound();
   return (<>
-    <PageHead back={{ href: '/events', label: 'All events' }} kicker="Events" title={e.title} lead={e.lead} />
+    <PageHead back={{ href: '/events', label: 'All events' }} kicker="Events" tone="rose" title={e.title} lead={e.lead} />
     <section className="sec tight"><div className="in">
       <div className="acts" style={{ marginBottom: 48 }}><BookButton type={e.type}>Check your date</BookButton><Link className="btn btn-line" href="/events">All events</Link></div>
       <p style={{ marginBottom: 16, opacity: .75 }}>The booth as we set it up. See <Link href="/gallery">real clips and photos</Link> from past events.</p>

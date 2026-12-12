@@ -7,7 +7,7 @@ import { AREAS } from '@/lib/areas';
 export const metadata: Metadata = { title: 'Contact', description: 'Planning an event? Email 360 Captures & Events or send an enquiry about your date, venue and guest numbers.' };
 export default function Contact() {
   return (<>
-    <PageHead kicker="Contact" title={<>Get in <em>touch</em></>} lead="Planning an event? Tell us what you have in mind." />
+    <PageHead kicker="Contact" tone="azure" title={<>Let&rsquo;s plan <em>your day</em></>} lead="Planning an event? Tell us what you have in mind and we’ll take it from there." short="Tell us what you have in mind." />
     <section className="sec tight"><div className="in">
       <a className="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
       <div className="acts" style={{ margin: '28px 0 64px' }}><BookButton>Send an enquiry</BookButton></div>

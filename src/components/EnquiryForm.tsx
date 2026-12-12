@@ -72,9 +72,9 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
     const t = v[k]?.trim() ?? '';
     switch (k) {
       case 'event_type': return t ? '' : 'Choose an event type';
-      case 'preferred_date': return dateNotSet || t ? '' : 'Choose a date, or tap “Not sure yet”';
+      case 'preferred_date': return dateNotSet || t ? '' : 'Choose a date, or tap “I don’t have a date yet”';
       case 'venue_name': return t.length >= 2 ? '' : 'Enter the venue, or the town if it isn’t decided';
-      case 'guest_count': return guestUnknown || (Number(t) >= 1) ? '' : 'Enter a guest count, or tap “Not sure yet”';
+      case 'guest_count': return guestUnknown || (Number(t) >= 1) ? '' : 'Enter a guest count, or tap “I’m not sure of numbers yet”';
       case 'name': return t.length >= 2 ? '' : 'Enter your name';
       case 'email': return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? '' : 'Enter a valid email address';
       case 'phone': return t.replace(/\D/g, '').length >= 9 ? '' : 'Enter a phone number we can reach you on';
@@ -157,7 +157,7 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
       {cur === 'preferred_date' && (
         <Q t="When is it?" hint="A rough date is fine. We’ll check availability.">
           {!dateNotSet && <DatePicker date={v.preferred_date} time={v.preferred_start} onDate={(d) => put('preferred_date', d)} onTime={(t) => put('preferred_start', t)} />}
-          <label className="check"><input type="checkbox" checked={dateNotSet} onChange={(e) => { setDateNotSet(e.target.checked); setErrors((o) => { const n = { ...o }; delete n.preferred_date; return n; }); }} />Not sure yet</label>{err('preferred_date')}
+          <button type="button" className="notsure" aria-pressed={dateNotSet} onClick={() => { setDateNotSet(!dateNotSet); setErrors((o) => { const n = { ...o }; delete n.preferred_date; return n; }); }}><i aria-hidden="true" />I don&rsquo;t have a date yet</button>{err('preferred_date')}
         </Q>)}
 
       {cur === 'venue_name' && (
@@ -168,7 +168,7 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
       {cur === 'guest_count' && (
         <Q t="Roughly how many guests?">
           <input id="guest_count" type="number" inputMode="numeric" min={1} disabled={guestUnknown} value={guestUnknown ? '' : v.guest_count} onChange={(e) => put('guest_count', e.target.value)} {...inv('guest_count')} aria-label="Number of guests" />
-          <label className="check"><input type="checkbox" checked={guestUnknown} onChange={(e) => { setGuestUnknown(e.target.checked); setErrors((o) => { const n = { ...o }; delete n.guest_count; return n; }); }} />Not sure yet</label>{err('guest_count')}
+          <button type="button" className="notsure" aria-pressed={guestUnknown} onClick={() => { setGuestUnknown(!guestUnknown); setErrors((o) => { const n = { ...o }; delete n.guest_count; return n; }); }}><i aria-hidden="true" />I&rsquo;m not sure of numbers yet</button>{err('guest_count')}
         </Q>)}
 
       {cur === 'name' && <Q t="What’s your name?"><input id="name" type="text" autoComplete="name" value={v.name} onChange={(e) => put('name', e.target.value)} {...inv('name')} aria-label="Full name" />{err('name')}</Q>}

@@ -11,9 +11,9 @@ const WALL: Photo[] = [SOCIAL[0], PHOTOS.enclosure, SOCIAL[1], SOCIAL[4], PHOTOS
 
 export default function GalleryPage() {
   return (<>
-    <PageHead kicker="Gallery" title={<>The booth, <em>in action</em></>} lead="Our equipment at real venues, and moments from our Instagram and TikTok." />
+    <PageHead kicker="Gallery" tone="violet" title={<>The booth, <em>in action</em></>} lead="Our kit at real venues, plus moments from our Instagram and TikTok." short="Real venues, real moments." />
     <section className="sec tight"><div className="in"><Gallery items={WALL} className="masonry" /></div></section>
-    <section className="sec noir round"><div className="in"><h2 className="d2">Always <em>on the move</em></h2></div><MediaReel /><div className="in"><Follow /></div></section>
+    <section className="sec noir round t-violet"><div className="in"><h2 className="d2">Straight from <em>the dance floor</em></h2></div><MediaReel /><div className="in"><Follow /></div></section>
     <Closing />
   </>);
 }

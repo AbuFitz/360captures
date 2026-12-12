@@ -9,7 +9,7 @@ const INCLUDES = ['Props', 'Custom filters', 'Instant video sharing', 'On-site s
 export default async function Packages() {
   const prices = await getHireOptions();
   return (<>
-    <PageHead kicker="Packages" title={<>Pick your time <em>on the platform</em></>} lead="Choose how long you want the booth. We’ll confirm availability for your date when you enquire." />
+    <PageHead kicker="Packages" tone="gold" title={<>Pick your time <em>on the platform</em></>} lead="Choose how long the booth stays. Enquire and we’ll check your date; nothing is booked until we confirm." short="Choose your time. We’ll check your date." />
     <section className="sec noir round"><div className="in">
       <PackageCards options={prices.options} />
       <h2 className="both">Every package includes</h2>

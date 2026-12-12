@@ -7,23 +7,28 @@ import { Arrow, IconFacebook, IconInstagram, IconTikTok } from './Icons';
 import { SITE } from '@/lib/site';
 
 export const STEPS = [
-  ['Step on', 'Guests step onto the platform, alone or in a group, and strike a pose, dance or grab a prop.'],
-  ['We spin', 'A camera arm circles the platform and films a smooth 360° clip in a few seconds.'],
-  ['Share it', 'The clip becomes slow-motion video with music and effects, ready to share straight away.'],
+  ['Step on', 'Solo, as a couple or with the whole crew: pose, dance or grab a prop.'],
+  ['We spin', 'The camera arm glides around the platform and films a smooth 360° clip in seconds.'],
+  ['Share it', 'Slow motion, your music and effects, on their phone before they leave the platform.'],
 ] as const;
+
+/** Long copy on desktop, a shorter line on phones (so the page isn't a wall of text). */
+export function Sub({ long, short }: { long: React.ReactNode; short: React.ReactNode }) {
+  return <><span className="sub-l">{long}</span><span className="sub-s">{short}</span></>;
+}
 
 export function Steps() {
   return <ol className="steps">{STEPS.map(([h, p], i) => <li key={h}><span className="num bal" aria-hidden="true"><Balloon n={String(i + 1)} /></span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>;
 }
 
 export const INCLUDED = [
-  ['LED enclosure', 'A lit enclosure around the platform, so every clip has atmosphere before a filter is applied.'],
-  ['4K slow-motion video', 'Sharp 360° clips with the music of your choice laid over them.'],
-  ['Custom filters', 'Overlays and looks tailored to your event. Tell us what you have in mind.'],
-  ['Props', 'Something to hold, wear and show off with while the arm spins.'],
-  ['Wireless set-up', 'No trailing cables, so we can set up where your event actually is.'],
-  ['Instant sharing', 'AirDrop, email, SMS and more, so guests leave with their clip.'],
-  ['On-site staff', 'Our team set up, run the booth throughout your event and pack down.'],
+  ['LED enclosure', 'A glowing frame around the platform, so every clip looks like a moment before a filter is added.'],
+  ['4K slow motion', 'Crisp 360° clips set to the music you choose.'],
+  ['Custom filters', 'Overlays and looks made for your event. Names, dates, colours: tell us your idea.'],
+  ['Props', 'Something to hold, wear and show off while the arm spins.'],
+  ['Wireless set-up', 'No trailing cables, so the booth fits where your party actually is.'],
+  ['Instant sharing', 'AirDrop, email, SMS and more. Guests leave with their clip.'],
+  ['On-site team', 'We set up, run the booth all event and pack down. You just enjoy it.'],
 ] as const;
 
 export function Included() {
@@ -80,32 +85,34 @@ export function Follow() {
   );
 }
 
-export function Closing({ title = <>Tell us the date. <em>We&rsquo;ll bring the booth.</em></> }: { title?: React.ReactNode }) {
+export function Closing({ title = <>Got a date? <em>We&rsquo;ll bring the party.</em></> }: { title?: React.ReactNode }) {
   return (
     <section className="sec closing foil round closing-sculpted"><ClosingBalloon /><div className="in">
       <h2 className="d2">{title}</h2>
-      <p>Date, venue and rough guest numbers is all we need to check availability. An enquiry isn&rsquo;t a confirmed booking.</p>
+      <p><Sub long={<>Send us your date, venue and rough guest numbers and we&rsquo;ll check availability. An enquiry isn&rsquo;t a confirmed booking.</>} short={<>Date, venue, rough numbers: that&rsquo;s all we need. An enquiry isn&rsquo;t a booking yet.</>} /></p>
       <div className="acts"><BookButton>Check your date</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
     </div></section>
   );
 }
 
-export function PageHead({ kicker, title, lead, back }: { kicker: string; title: React.ReactNode; lead?: string; back?: { href: string; label: string } }) {
-  return <section className="ph"><div className="in">{back && <Link className="back" href={back.href}>{back.label}</Link>}<p className="kick">{kicker}</p><h1 className="d1">{title}</h1>{lead && <p className="lead">{lead}</p>}</div></section>;
+export type Tone = 'gold' | 'azure' | 'rose' | 'violet';
+export function PageHead({ kicker, title, lead, short, tone = 'gold', back }: { kicker: string; title: React.ReactNode; lead?: string; short?: string; tone?: Tone; back?: { href: string; label: string } }) {
+  return <section className={`ph t-${tone}`}><div className="in">{back && <Link className="back" href={back.href}>{back.label}</Link>}<p className="kick">{kicker}</p><h1 className="d1">{title}</h1>{lead && <p className="lead">{short ? <Sub long={lead} short={short} /> : lead}</p>}</div></section>;
 }
 
-/** Editorial image panels for the event types, using the client's own imagery. */
+const EV_TONE: Record<string, [string, string]> = { weddings: ['#ff9bc8', '#ffd0a8'], corporate: ['#7cc4ff', '#8ef0e0'], birthdays: ['#b99cff', '#ff9bd6'], 'proms-graduations': ['#f6dc8e', '#ff9f7a'] };
+const EV_LINE: Record<string, string> = { weddings: 'Every guest gets a turn, from the first dance to the last song.', corporate: 'The talking point people queue for, film and share.', birthdays: 'The party piece: props, music and a clip of every group.', 'proms-graduations': 'A big night, in the outfits, under the lights.' };
+/** Colour-coded event cards (each type has its own light), no stock imagery. */
 export function EventPanels() {
   return (
-    <ul className="panels">
-      {EVENT_PAGES.map((e, i) => (
-        <li key={e.slug}><Link href={`/events/${e.slug}`} className="panel">
-          <span className="panel-n">{String(i + 1).padStart(2, '0')}</span>
-          <span className="panel-t">{e.name}</span>
-          <span className="panel-d">{e.lead.split('.')[0]}.</span>
-          <span className="ev-go" aria-hidden="true"><Arrow /></span>
+    <ul className="evc">
+      {EVENT_PAGES.map((e) => { const [a, b] = EV_TONE[e.slug] ?? ['#f6dc8e', '#ff9f7a']; return (
+        <li key={e.slug}><Link href={`/events/${e.slug}`} className="evc-card" style={{ '--ca': a, '--cb': b } as React.CSSProperties}>
+          <span className="evc-t">{e.name}</span>
+          <span className="evc-d">{EV_LINE[e.slug] ?? `${e.lead.split('.')[0]}.`}</span>
+          <span className="evc-go" aria-hidden="true"><Arrow /></span>
         </Link></li>
-      ))}
+      ); })}
     </ul>
   );
 }
