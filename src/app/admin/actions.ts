@@ -24,6 +24,8 @@ async function go(back: string, work: () => Promise<string | { to: string; msg?:
   redirect(err ? withQ(back, q(err, 'error')) : msg ? withQ(to, q(msg, 'ok')) : to);
 }
 const mgr = async () => requireManager();
+/** Only ever return to a portal page of ours (never an external or protocol-relative URL). */
+const safeBack = (f: FormData, fallback: string) => { const b = String(f.get('back') ?? ''); return /^\/admin(\/[a-z0-9_\-\/]*)?$/i.test(b) ? b : fallback; };
 const run = <T,>(m: Member & { userId: string }, roles: Role[], fn: (c: pg.PoolClient) => Promise<T>) => asMember(m.userId, roles, fn);
 const MG: Role[] = ['owner', 'manager'];
 
@@ -153,7 +155,7 @@ export async function bookingAction(f: FormData) {
       else if (op === 'reschedule') await c.query(`select app.reschedule_booking($1,$2,$3,$4,$5)`, [m.userId, id, localInputToUtc(s(f, 'start')), localInputToUtc(s(f, 'end')), v]);
       else if (op === 'details') await c.query(`select app.update_booking_details($1,$2,$3::jsonb,$4)`, [m.userId, id, JSON.stringify({
         venue_name: s(f, 'venue_name'), venue_address: s(f, 'venue_address'), venue_postcode: s(f, 'venue_postcode'), guest_count: s(f, 'guest_count'),
-        quote_pence: pence(f, 'quote'), payment_status: s(f, 'payment_status') || undefined, staff_instructions: s(f, 'staff_instructions'),
+        quote_pence: pence(f, 'quote'), staff_instructions: s(f, 'staff_instructions'),
         arrival_at: s(f, 'arrival') ? localInputToUtc(s(f, 'arrival')) : '' }), v]);
       else throw new Error('unknown op');
     });
@@ -176,11 +178,11 @@ export async function addTask(f: FormData) {
 // ---------- availability / settings / packages ----------
 export async function createBlock(f: FormData) {
   const m = await mgr();
-  await go('/admin/settings', async () => { await run(m, MG, (c) => c.query(`select app.create_resource_block($1,$2,$3,$4,$5,$6)`, [m.userId, s(f, 'resource_id'), localInputToUtc(s(f, 'start')), localInputToUtc(s(f, 'end')), s(f, 'kind'), s(f, 'note')])); return 'Block created.'; });
+  await go(safeBack(f, '/admin/settings'), async () => { await run(m, MG, (c) => c.query(`select app.create_resource_block($1,$2,$3,$4,$5,$6)`, [m.userId, s(f, 'resource_id'), localInputToUtc(s(f, 'start')), localInputToUtc(s(f, 'end')), s(f, 'kind'), s(f, 'note')])); return 'Block created.'; });
 }
 export async function releaseBlock(f: FormData) {
   const m = await mgr();
-  await go('/admin/settings', async () => { await run(m, MG, (c) => c.query(`select app.release_resource_block($1,$2)`, [m.userId, s(f, 'id')])); return 'Block released.'; });
+  await go(safeBack(f, '/admin/settings'), async () => { await run(m, MG, (c) => c.query(`select app.release_resource_block($1,$2)`, [m.userId, s(f, 'id')])); return 'Block released.'; });
 }
 export async function saveSettings(f: FormData) {
   const m = await requireOwner();

@@ -36,7 +36,7 @@ export default async function NewBooking({ searchParams }: { searchParams: Promi
           <div className="row2"><div className="field"><label htmlFor="package_id">Package</label><select id="package_id" name="package_id" defaultValue=""><option value="">{e?.package_snapshot ? `Keep: ${e.package_snapshot.name}` : 'None'}</option>{data.pkgs.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div><div className="field"><label htmlFor="quote">Quoted total (£)</label><input id="quote" name="quote" type="number" step="0.01" min="0" defaultValue={e?.quote_pence != null ? e.quote_pence / 100 : ''} /></div></div>
           <div className="field"><label htmlFor="staff_instructions">Instructions for crew (visible to assigned staff)</label><textarea id="staff_instructions" name="staff_instructions" style={{ minHeight: 70 }} /></div>
         </fieldset>
-        <fieldset><legend>Status</legend><div className="choice"><label><input type="radio" name="status" value="tentative" defaultChecked />Tentative hold — blocks the slot for {data.s.hold_hours} hours, not confirmed</label><label><input type="radio" name="status" value="confirmed" />Confirmed booking</label></div></fieldset>
+        <fieldset><legend>Status</legend><div className="choice"><label><input type="radio" name="status" value="tentative" defaultChecked />Put on hold: keeps the date free for {data.s.hold_hours} hours, not confirmed yet</label><label><input type="radio" name="status" value="confirmed" />Confirmed booking</label></div></fieldset>
         <button className="btn btn-primary" type="submit" style={{ justifySelf: 'start' }}>Create booking</button>
       </form>
     </>

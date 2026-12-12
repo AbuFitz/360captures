@@ -31,9 +31,8 @@ export function AdminNav({ newCount, children }: { newCount: number; children?: 
     <nav aria-label="Management" className="pt-rail-nav">
       {ITEMS.map(({ href, label, Icon }) => (
         <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}>
-          <Icon size={18} strokeWidth={on(href) ? 2.2 : 1.8} aria-hidden="true" /><span>{label}</span>
-          {href === '/admin/enquiries' && newCount > 0 && <span className="badge" aria-label={`${newCount} new`}>{newCount}</span>}
-        </Link>
+          <span className="ni"><Icon size={17} strokeWidth={on(href) ? 2.2 : 1.8} aria-hidden="true" />{href === '/admin/enquiries' && newCount > 0 && <i className="nb" aria-label={`${newCount} new`}>{newCount > 9 ? '9+' : newCount}</i>}</span><span className="nl">{label}</span>
+          </Link>
       ))}
     </nav>
     <nav aria-label="Main" className="pt-tabs">

@@ -4,7 +4,8 @@ import { requireManager } from '@/lib/auth';
 import { asMember } from '@/lib/db';
 import { getBooking } from '@/lib/queries';
 import { duration, fDate, fDateTime, gbp, utcToLocalInput } from '@/lib/format';
-import { ACTION_LABEL, BK_STATUS, Flash, Pill, evType } from '@/components/admin/bits';
+import { CalendarDays, Clock, Lock, MapPin, Package, PartyPopper, PoundSterling, Truck, Users } from 'lucide-react';
+import { ACTION_LABEL, BK_STATUS, Fact, Facts, Flash, Pill, evType } from '@/components/admin/bits';
 import { addNote, addTask, assignStaff, bookingAction, unassignStaff } from '../../../actions';
 export const metadata = { title: 'Booking' };
 
@@ -27,21 +28,31 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
         {(b.venue_postcode || b.venue_name) && <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.venue_name, b.venue_postcode].filter(Boolean).join(' '))}`}>Directions</a>}
         <a className="btn btn-ghost" href={`/admin/bookings/${b.id}/ics`}>Add to calendar</a>
       </nav>
-      {b.status === 'tentative' && <div className="notice warn flash"><strong>Tentative hold — not confirmed.</strong> The booth is held until {fDateTime(b.hold_expires_at)}; after that the slot is released automatically.</div>}
+      {b.status === 'tentative' && <div className="notice warn flash"><strong>On hold, not confirmed yet.</strong> The booth is held until {fDateTime(b.hold_expires_at)}; after that the slot is released automatically.</div>}
       <div className="pt-grid g2">
         <div className="stack">
-          <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Event</h2>
-            <dl className="kv"><dt>When</dt><dd>{fDateTime(b.start_at)} → {fDateTime(b.end_at)} <span className="muted">({duration(Math.round((+b.end_at - +b.start_at) / 60000))})</span></dd>
-              <dt>Booth reserved</dt><dd>{fDateTime(b.reserved_from)} → {fDateTime(b.reserved_until)} <span className="muted">(setup {b.setup_minutes}m, teardown {b.teardown_minutes}m, travel {b.travel_minutes}m each way)</span></dd>
-              <dt>Arrival</dt><dd>{b.arrival_at ? fDateTime(b.arrival_at) : '—'}</dd><dt>Venue</dt><dd>{b.venue_name}{b.venue_address ? `, ${b.venue_address}` : ''}{b.venue_postcode ? `, ${b.venue_postcode}` : ''}{b.venue_postcode && <> · <a className="tlink" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.venue_postcode)}`}>Directions</a></>}</dd>
-              <dt>Type · guests</dt><dd>{evType(b.event_type)} · {b.guest_count ?? 'not sure'}</dd><dt>Customer</dt><dd>{b.name} · <a href={`mailto:${b.email}`}>{b.email}</a> · <a href={`tel:${b.phone.replace(/\s/g, '')}`}>{b.phone}</a></dd>
-              <dt>Package</dt><dd>{b.package_snapshot ? `${b.package_snapshot.name} (${duration(b.package_snapshot.duration_minutes)})` : '—'}</dd><dt>Quote · payment</dt><dd>{gbp(b.quote_pence)} · {b.payment_status.replace('_', ' ')} <span className="muted">(manual record, no payments taken)</span></dd></dl>
-          </section>
+          <section className="pt-card"><h2 className="card-title">Customer</h2>
+            <div className="who"><span className="avatar" aria-hidden>{String(b.name).trim().charAt(0).toUpperCase()}</span><div><strong>{b.name}</strong><div className="muted"><a href={`mailto:${b.email}`}>{b.email}</a> · <a href={`tel:${String(b.phone).replace(/\s/g, '')}`}>{b.phone}</a></div></div></div></section>
+          <section className="pt-card"><h2 className="card-title">Event</h2>
+            <Facts cols={2}>
+              <Fact icon={CalendarDays} label="Date">{new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'Europe/London' }).format(b.start_at)}</Fact>
+              <Fact icon={Clock} label="Time">{new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'Europe/London' }).format(b.start_at)} to {new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'Europe/London' }).format(b.end_at)} <span className="muted">({duration(Math.round((+b.end_at - +b.start_at) / 60000))})</span></Fact>
+              <Fact icon={PartyPopper} label="Type">{evType(b.event_type)}</Fact>
+              <Fact icon={Users} label="Guests">{b.guest_count ?? 'Not sure yet'}</Fact>
+              <Fact icon={Package} label="Package">{b.package_snapshot ? `${b.package_snapshot.name} (${duration(b.package_snapshot.duration_minutes)})` : 'Not chosen'}</Fact>
+              <Fact icon={PoundSterling} label="Agreed price">{b.quote_pence != null ? gbp(b.quote_pence) : 'Not set'}</Fact>
+            </Facts></section>
+          <section className="pt-card"><h2 className="card-title">Venue and timing</h2>
+            <Facts cols={2}>
+              <Fact icon={MapPin} label="Venue" wide>{b.venue_name}{b.venue_address ? `, ${b.venue_address}` : ''}{b.venue_postcode ? `, ${b.venue_postcode}` : ''}{b.venue_postcode && <> · <a className="tlink" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.venue_postcode)}`}>Directions</a></>}</Fact>
+              <Fact icon={Truck} label="Crew arrival">{b.arrival_at ? fDateTime(b.arrival_at) : 'Not set'}</Fact>
+              <Fact icon={Lock} label="Booth kept free">{fDateTime(b.reserved_from)} to {fDateTime(b.reserved_until)} <span className="muted">(setup {b.setup_minutes}m, pack-down {b.teardown_minutes}m, travel {b.travel_minutes}m each way)</span></Fact>
+            </Facts></section>
           {live && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Edit details</h2>
             <form action={bookingAction} className="form"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="details" />
               <div className="row2"><div className="field"><label htmlFor="venue_name">Venue</label><input id="venue_name" name="venue_name" type="text" defaultValue={b.venue_name} /></div><div className="field"><label htmlFor="venue_postcode">Postcode</label><input id="venue_postcode" name="venue_postcode" type="text" defaultValue={b.venue_postcode ?? ''} /></div></div>
               <div className="row2"><div className="field"><label htmlFor="venue_address">Address</label><input id="venue_address" name="venue_address" type="text" defaultValue={b.venue_address ?? ''} /></div><div className="field"><label htmlFor="arrival">Crew arrival (UK time)</label><input id="arrival" name="arrival" type="datetime-local" defaultValue={b.arrival_at ? utcToLocalInput(b.arrival_at) : ''} /></div></div>
-              <div className="row2 row3"><div className="field"><label htmlFor="guest_count">Guests</label><input id="guest_count" name="guest_count" type="number" min="1" defaultValue={b.guest_count ?? ''} /></div><div className="field"><label htmlFor="quote">Quote (£)</label><input id="quote" name="quote" type="number" step="0.01" min="0" defaultValue={b.quote_pence != null ? b.quote_pence / 100 : ''} /></div><div className="field"><label htmlFor="payment_status">Payment (manual)</label><select id="payment_status" name="payment_status" defaultValue={b.payment_status}><option value="unpaid">Unpaid</option><option value="deposit_paid">Deposit paid</option><option value="paid">Paid</option></select></div></div>
+              <div className="row2"><div className="field"><label htmlFor="guest_count">Guests</label><input id="guest_count" name="guest_count" type="number" min="1" defaultValue={b.guest_count ?? ''} /></div><div className="field"><label htmlFor="quote">Agreed price (£)</label><input id="quote" name="quote" type="number" step="0.01" min="0" defaultValue={b.quote_pence != null ? b.quote_pence / 100 : ''} /></div></div>
               <div className="field"><label htmlFor="staff_instructions">Instructions for crew (visible to assigned staff only)</label><textarea id="staff_instructions" name="staff_instructions" defaultValue={b.staff_instructions} style={{ minHeight: 70 }} /></div>
               <button className="btn btn-ghost" type="submit" style={{ justifySelf: 'start' }}>Save details</button></form></section>}
           <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Crew</h2>
@@ -56,7 +67,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
         </div>
         <div className="stack">
           {b.status === 'tentative' && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>Confirm</h2><form action={bookingAction}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="confirm" /><button className="btn btn-primary" type="submit">Confirm booking</button></form></section>}
-          {b.status === 'confirmed' && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>After the event</h2><form action={bookingAction}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="complete" /><button className="btn btn-ghost" type="submit">Mark completed</button></form></section>}
+          {b.status === 'confirmed' && <section className="pt-card"><h2 style={{ marginBottom: 10 }}>After the event</h2><form action={bookingAction}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="complete" /><button className="btn btn-ghost" type="submit">Mark as done</button></form></section>}
           {live && <section className="pt-card"><details className="fold"><summary><h2>Reschedule</h2></summary>
             <form action={bookingAction} className="form"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="reschedule" />
               <div className="field"><label htmlFor="rs">New start (UK time)</label><input id="rs" name="start" type="datetime-local" required defaultValue={utcToLocalInput(b.start_at)} /></div><div className="field"><label htmlFor="re">New end</label><input id="re" name="end" type="datetime-local" required defaultValue={utcToLocalInput(b.end_at)} /></div>

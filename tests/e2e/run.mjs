@@ -59,7 +59,7 @@ try {
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-enquiry-1440.png`, fullPage: true });
 
   // 3. convert → confirmed, conflicting manual booking refused with explanation
-  await own.p.click('text=Convert to booking');
+  await own.p.click('text=Create booking');
   await own.p.fill('#wp-date', '2027-06-12'); await own.p.click('.wp-chips button:has-text("2:00pm")'); await own.p.click('.wp-chips button:has-text("4 hours")'); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
   await own.p.waitForSelector('text=Booking confirmed.'); const bookingUrl = own.p.url(); ok('enquiry converted to confirmed booking');
   await own.p.goto(`${BASE}/admin/bookings/new`);
@@ -109,7 +109,7 @@ try {
   await own.p.click('summary:has-text("Reschedule")'); await own.p.fill('#rs', '2027-06-20T14:00'); await own.p.fill('#re', '2027-06-20T18:00'); await own.p.click('button:has-text("Reschedule")'); await own.p.waitForSelector('text=Rescheduled.'); ok('booking rescheduled');
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-booking-1440.png`, fullPage: true });
   await own.p.goto(`${BASE}/admin/calendar`); await own.p.waitForSelector('.fc-view'); await own.p.screenshot({ path: `${SHOTS}/e2e-admin-calendar-1440.png`, fullPage: true });
-  await own.p.goto(`${BASE}/admin/settings`); await own.p.click('button:has-text("Process pending now")'); await own.p.waitForSelector('text=failed');
+  await own.p.goto(`${BASE}/admin/settings`); await own.p.click('button:has-text("Try sending now")'); await own.p.waitForSelector('text=Failed');
   const failed = (await db.query(`select count(*)::int n from app.notification_outbox where state='failed' and attempts=1 and last_error like '%simulated%'`)).rows[0].n;
   assert.ok(failed > 0); assert.equal((await db.query(`select status from app.bookings where public_ref is not null and id=(select id from app.bookings where enquiry_id is not null)`)).rows[0].status, 'confirmed'); ok('notification failures are recorded for retry and never change bookings');
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-settings-1440.png`, fullPage: true });

@@ -12,7 +12,7 @@ let n = 0, code = 0; const ok = (s) => console.log('✓', s, ++n && '');
 const audit = async (p, label) => {
   await p.waitForTimeout(700);
   const r = await p.evaluate(() => {
-    const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !e.closest('[hidden]'); };
+    const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !e.closest('[hidden]') && !(e.closest('details:not([open]) > :not(summary)')); };
     const small = [...document.querySelectorAll('a[href],button,summary,select,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea')].filter(vis).filter((e) => !e.closest('.sr,.pt-rail-nav,thead') && getComputedStyle(e).position !== 'absolute' && !(e.tagName === 'A' && e.closest('p,dd,li') && e.getBoundingClientRect().height < 44 && getComputedStyle(e).display === 'inline'))
       .filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => (e.textContent || e.name || e.tagName).trim().slice(0, 24) + ':' + Math.round(e.getBoundingClientRect().height));
     const fonts = [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea')].filter(vis).filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.name || e.id);

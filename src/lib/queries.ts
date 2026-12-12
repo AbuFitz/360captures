@@ -65,7 +65,7 @@ export async function getBooking(c0: C, id: string) {
 }
 export async function calendarItems(c0: C) {
   const c = serial(c0);
-  const bookings = (await c.query(`select b.id, b.public_ref, b.status, b.start_at, b.end_at, b.reserved_from, b.reserved_until, b.venue_name, ct.name,
+  const bookings = (await c.query(`select b.id, b.public_ref, b.status, b.start_at, b.end_at, b.reserved_from, b.reserved_until, b.venue_name, b.venue_postcode, b.event_type, b.guest_count, ct.name, ct.phone,
       (select string_agg(s.display_name, ', ') from app.booking_assignments ba join app.staff_members s on s.id=ba.staff_id where ba.booking_id=b.id and ba.status in ('assigned','acknowledged')) as crew
       from app.bookings b join app.contacts ct on ct.id=b.contact_id where b.status in ('tentative','confirmed','completed') and b.end_at > now() - interval '120 days'`)).rows;
   const blocks = (await c.query(`select id, kind, reserved_from, reserved_until, private_note from app.resource_reservations where kind<>'booking' and released_at is null and reserved_until > now() - interval '120 days'`)).rows;
