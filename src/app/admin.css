@@ -181,3 +181,50 @@
 .ad .ad-scrim { background: rgba(20,23,15,.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .ad .ad-tabs a:focus-visible, .ad .ad-tabs button:focus-visible, .ad .ad-more a:focus-visible, .ad .ad-more button:focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
 .ad .ad-side .ad-more .ad-out { padding: 0 14px; }
+
+/* ---- Black theme: rail, buttons, tab bar, sign-in (actual client logo) ---- */
+.ad { --olive: #0c0c0d; --lime: #ffffff; --gold: #c8a65d; }
+.ad .ad-side { background: #0c0c0d; }
+.ad .ad-side .ad-brand { display: block; padding: 4px 6px 0; }
+.ad .ad-side .ad-brand img { display: block; margin: 0 auto; max-width: 100%; height: 104px !important; object-fit: contain; }
+.ad .ad-side .ad-rail-nav a { color: #b9b9bd; }
+.ad .ad-side .ad-rail-nav a[aria-current="page"] { background: #fff; color: #0c0c0d; }
+.ad .ad-side .ad-rail-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.ad .ad-side .badge { background: var(--gold); color: #0c0c0d; }
+.ad .ad-side .who span, .ad .poweredby.light { color: #8d8d92; }
+.ad .btn-primary { background: #0c0c0d; border-color: #0c0c0d; color: #fff; box-shadow: 0 10px 22px -12px rgba(0,0,0,.6); }
+.ad .btn-primary:hover { background: #26262a; border-color: #26262a; }
+.ad .btn-primary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ad .pill.new { background: #0c0c0d; color: #fff; }
+.ad .fc .fc-button-primary { background: #0c0c0d; border-color: #0c0c0d; }
+.ad .fc .fc-button-primary:not(:disabled).fc-button-active, .ad .fc .fc-button-primary:not(:disabled):active { background: #26262a; border-color: #26262a; }
+/* phone */
+.ad .ad-bar { background: #0c0c0d; margin: 10px 10px 0; border-radius: 22px; padding: 6px 16px 6px 12px; }
+.ad .ad-bar .ad-brand img { height: 52px !important; width: auto; display: block; }
+.ad .ad-bar-user { color: #b9b9bd; }
+.ad .ad-tabs { background: #0c0c0d; border-color: #26262a; box-shadow: 0 20px 40px -16px rgba(0,0,0,.6); }
+.ad .ad-side .ad-tabs a, .ad .ad-side .ad-tabs button { color: #a5a5aa; }
+.ad .ad-side .ad-tabs a[aria-current="page"], .ad .ad-side .ad-tabs button[aria-current="page"], .ad .ad-side .ad-tabs [aria-current="page"]:hover { background: #fff; color: #0c0c0d; }
+.ad .ad-side .ad-tabs a:hover, .ad .ad-side .ad-tabs button:hover { background: rgba(255,255,255,.1); }
+.ad .ad-tabs .dot { background: var(--gold); color: #0c0c0d; }
+.ad .ad-tabs a:focus-visible, .ad .ad-tabs button:focus-visible { outline-color: var(--gold); }
+.ad .ad-side .ad-more a[aria-current="page"] { background: #0c0c0d; color: #fff; }
+/* sign-in / setup / invite / reset */
+.ad .login-wrap { background: #0c0c0d; }
+.ad .pmark { flex-direction: column; align-items: center; gap: 0; margin: -8px 0 10px; }
+.ad .login-wrap .login-card { box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); }
+.ad .pmark-sub { color: #6b6b70; font-size: .8125rem; letter-spacing: .02em; margin-top: -10px; }
+.ad .login-wrap .poweredby { color: #8d8d92; } .ad .login-wrap .poweredby img { filter: brightness(0) invert(.85); }
+.ad .pmark { background: #0c0c0d; border-radius: 22px; padding: 10px 12px 14px; margin: 0 0 14px; }
+.ad .pmark-sub { color: #9a9a9f; margin-top: -8px; }
+.ad.login-wrap { background: #0c0c0d; }
+.ad .pmark-sub { margin-top: 2px; }
+.ad .pmark img { height: 112px !important; }
+.ad .login-wrap .login-card, .ad.login-wrap .login-card { background: #fff; }
+.ad input[type=checkbox], .ad input[type=radio] { accent-color: #0c0c0d; }
+.ad .ad-bar { padding: 4px 16px 4px 10px; min-height: 68px; }
+.ad .ad-bar .ad-brand img { height: 60px !important; }
+.ad .pill.ok { background: #efe6cf; color: #5a4614; }
+.ad .ad-bar { padding: 8px 16px 8px 10px; min-height: 0; overflow: visible; }
+.ad .ad-bar .ad-brand { display: block; line-height: 0; padding: 0; min-height: 0; }
+.ad .ad-bar .ad-brand img { height: 64px !important; }
