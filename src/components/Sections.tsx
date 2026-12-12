@@ -90,7 +90,7 @@ export function Closing({ title = <>Bring the booth to <em>your event.</em></> }
     <section className="sec closing foil round closing-sculpted"><ClosingBalloon /><div className="in">
       <h2 className="d2">{title}</h2>
       <p><Sub long={<>Send us the date, venue and roughly how many guests, and we&rsquo;ll check availability. Nothing is booked until we confirm.</>} short={<>Date, venue, rough numbers. Nothing is booked until we confirm.</>} /></p>
-      <div className="acts"><BookButton>Enquire now</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
+      <div className="acts"><BookButton>Book now</BookButton><a className="btn btn-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
     </div></section>
   );
 }
