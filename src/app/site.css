@@ -895,3 +895,15 @@ dialog.vp::backdrop { background: rgba(4,3,8,.92); backdrop-filter: blur(6px); }
 .sec.tight:has(.about-collage) { padding-top: 40px; overflow: hidden; }
 .pst { width: min(66vw, 280px); margin: 10px 0 40px; }
 .site .evc-card { color: #fff; } .site .evc-t { color: #fff; } .site .evc-d { color: rgba(255,255,255,.78); }
+
+/* packages: plain price cards */
+.hires { display: grid; gap: 16px; }
+.hire { display: grid; gap: 20px; padding: 28px; border-radius: 20px; background: #141210; border: 1px solid rgba(255,255,255,.14); color: #fff; }
+.hire h3 { margin: 0; font: 800 clamp(1.8rem, 1.2rem + 2vw, 2.6rem)/1 var(--head); letter-spacing: -.04em; }
+.hire dl { margin: 0; display: grid; gap: 0; }
+.hire dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.14); }
+.hire dt { color: rgba(255,255,255,.78); font-size: 1rem; }
+.hire dd { margin: 0; font: 700 clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem)/1 var(--head); letter-spacing: -.03em; color: #fff; }
+.hire-note { margin: 0; color: rgba(255,255,255,.78); }
+.hire .btn { justify-self: stretch; text-align: center; justify-content: center; }
+@media (min-width: 700px) { .hires { grid-template-columns: repeat(2, 1fr); gap: 20px; } .hire .btn { justify-self: start; } }

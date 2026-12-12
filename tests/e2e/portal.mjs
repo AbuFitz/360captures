@@ -88,20 +88,20 @@ try {
   const pub = await mk(1280, 900);
   await own.p.goto(`${BASE}/admin/pricing`); await own.p.waitForSelector('text=Without LED enclosure');
   assert.equal(await own.p.inputValue('#h4-plain'), '400'); assert.equal(await own.p.inputValue('#h4-led'), '600'); ok('pricing page shows the approved starting prices');
-  await pub.p.goto(`${BASE}/packages`); assert.match(await pub.p.locator('.pks').innerText(), /£400[\s\S]*£600|£600[\s\S]*£400/); 
+  await pub.p.goto(`${BASE}/packages`); assert.match(await pub.p.locator('.hires').innerText(), /£400[\s\S]*£600|£600[\s\S]*£400/); 
   await own.p.fill('#h4-plain', '425.50'); await own.p.fill('#h4-led', '640');
   await own.p.locator('section:has(h2:text("4 hours")) button:has-text("Save changes")').click(); await settle(own.p);
   assert.match(await flash(own.p), /Saved the 4-hour price/); ok('owner saves a new price');
-  await pub.p.goto(`${BASE}/packages`); const txt = await pub.p.locator('.pks').innerText(); assert.match(txt, /£425\.50/); assert.match(txt, /£640/); assert.ok(!/£400\b/.test(txt)); ok('packages page shows the new price straight away');
-  await pub.p.goto(BASE); await pub.p.waitForSelector('#packages'); assert.match(await pub.p.locator('#packages .pks').innerText(), /£425\.50/); ok('home page shows the new price');
+  await pub.p.goto(`${BASE}/packages`); const txt = await pub.p.locator('.hires').innerText(); assert.match(txt, /£425\.50/); assert.match(txt, /£640/); assert.ok(!/£400\b/.test(txt)); ok('packages page shows the new price straight away');
+  await pub.p.goto(BASE); await pub.p.waitForSelector('#packages'); assert.match(await pub.p.locator('#packages .hires').innerText(), /£425\.50/); ok('home page shows the new price');
   await pub.p.goto(`${BASE}/book`); await pub.p.waitForSelector('text=Tell us about the hire'); assert.match(await pub.p.locator('.chipsel').first().innerText(), /from £425\.50/); ok('booking form shows the new price too');
   await db.query(`select app.log(null,null,null,'noop')`);
   await own.p.fill('#hnew-hours', '8'); await own.p.fill('#hnew-plain', '700');
   await own.p.locator('section:has(h2:text("Add a length")) button:has-text("Add this length")').click(); await settle(own.p);
-  await pub.p.goto(`${BASE}/packages`); const t8 = await pub.p.locator('.pks').innerText(); assert.match(t8, /8 hours/); assert.match(t8, /£700/); ok('a new 8-hour length appears; with no LED price it shows a single rate');
+  await pub.p.goto(`${BASE}/packages`); const t8 = await pub.p.locator('.hires').innerText(); assert.match(t8, /8 hours/); assert.match(t8, /£700/); ok('a new 8-hour length appears; with no LED price it shows a single rate');
   await pub.p.goto(`${BASE}/book`); await pub.p.waitForSelector('text=Tell us about the hire'); assert.match(await pub.p.locator('.chipsel').first().innerText(), /8 hours/); ok('the new length is offered in the booking form');
   await own.p.locator('section:has(h2:text("6 hours")) input[name=published]').uncheck(); await own.p.locator('section:has(h2:text("6 hours")) button:has-text("Save changes")').click(); await settle(own.p);
-  await pub.p.goto(`${BASE}/packages`); assert.ok(!/6 hours/.test(await pub.p.locator('.pks').innerText())); ok('a hidden length disappears from the website but stays in the portal');
+  await pub.p.goto(`${BASE}/packages`); assert.ok(!/6 hours/.test(await pub.p.locator('.hires').innerText())); ok('a hidden length disappears from the website but stays in the portal');
   // bypass the browser-side min and send a negative price: the server must refuse
   await own.p.goto(`${BASE}/admin/pricing`);
   await own.p.evaluate(() => { const f = document.querySelector('#h4-plain'); f.removeAttribute('min'); });
@@ -115,7 +115,7 @@ try {
   assert.ok(await mg.p.locator('#h4-plain').isDisabled()); ok('price fields are read-only for managers');
   const hist = await own.p.goto(`${BASE}/admin/pricing`).then(() => own.p.locator('.tl').innerText()); assert.match(hist, /changed the 4-hour price/); ok('price changes are listed with who made them');
   for (const h of [4, 8, 6]) { await db.query('delete from app.hire_options where hours=$1', [h]); }
-  await pub.p.goto(`${BASE}/packages`); assert.match(await pub.p.locator('.pks').innerText(), /Get a quote/); ok('with no prices published the site asks for an enquiry instead of showing numbers');
+  await pub.p.goto(`${BASE}/packages`); assert.match(await pub.p.locator('.hires').innerText(), /Get a quote/); ok('with no prices published the site asks for an enquiry instead of showing numbers');
   await db.query(`insert into app.hire_options (hours, plain_pence, led_pence, sort_order) values (4,40000,60000,1),(6,55000,75000,2)`);
 
   // ---------- phone layout ----------
