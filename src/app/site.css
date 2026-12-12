@@ -832,16 +832,21 @@ dialog.sheet > * { max-width: none; width: auto; margin: 0; }
 .sub-l { display: none; } .sub-s { display: inline; }
 @media (min-width: 900px) { .sub-l { display: inline; } .sub-s { display: none; } }
 
-/* event colour cards */
-.evc { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.evc-card { position: relative; display: grid; gap: 8px; align-content: end; min-height: 150px; padding: 22px 64px 22px 22px; border-radius: 24px; color: #14110c; overflow: hidden; isolation: isolate; text-decoration: none; background: linear-gradient(150deg, #1a160d, #0a0907 70%); border: 1px solid rgba(217,180,95,.35); box-shadow: 0 18px 40px -24px rgba(0,0,0,.6); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.evc-card::before { content: ''; position: absolute; width: 70%; aspect-ratio: 1; right: -20%; top: -30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(217,180,95,.45), transparent); z-index: -1; }
-.evc-t { font: 800 clamp(1.4rem, 1.1rem + 1.2vw, 2rem)/1.05 var(--head); letter-spacing: -.035em; }
-.evc-d { font-size: .95rem; line-height: 1.4; max-width: 24em; color: rgba(20,17,12,.78); }
-.evc-go { position: absolute; right: 18px; top: 18px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(110deg, #c99a3a, #f6dc8e); color: #080808; }
-@media (hover: hover) { .evc-card:hover { transform: translateY(-4px); border-color: #d9b45f; } }
-@media (min-width: 640px) { .evc { grid-template-columns: repeat(2, 1fr); } .evc-card { min-height: 190px; } }
-@media (min-width: 1000px) { .evc { grid-template-columns: repeat(4, 1fr); gap: 16px; } .evc-card { min-height: 280px; padding-right: 22px; } }
+/* Event photographs: full portrait compositions with a quiet, readable caption area. */
+.evc { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.evc > li { min-width: 0; }
+.site .evc-card { position: relative; display: grid; align-content: end; aspect-ratio: 4 / 5; padding: 24px; border-radius: 24px; color: #fff; overflow: hidden; isolation: isolate; text-decoration: none; background: #201e19; box-shadow: 0 14px 28px -20px rgba(0,0,0,.45); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.site .evc-image { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.evc-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,8,7,.08) 0%, transparent 32%, rgba(8,8,7,.12) 48%, rgba(8,8,7,.78) 74%, rgba(8,8,7,.96) 100%); pointer-events: none; }
+.evc-copy { display: grid; gap: 10px; }
+.evc-t { display: flex; align-items: end; min-height: 2.1em; max-width: 12ch; font: 800 clamp(1.6rem, 1.1rem + 1.2vw, 2rem)/1.05 var(--head); letter-spacing: -.035em; text-wrap: balance; }
+.site .evc-d { display: block; min-height: 2.8em; font-size: .9375rem; line-height: 1.4; max-width: 26em; color: #e9e6df; }
+.evc-go { position: absolute; right: 18px; top: 18px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #f0ce78; color: #17140c; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.site .evc-card:focus-visible { outline: 3px solid #9b721c; outline-offset: 5px; }
+@media (hover: hover) { .evc-card:hover { transform: translateY(-4px); } .evc-card:hover .evc-image { transform: scale(1.035); } }
+@media (min-width: 640px) { .evc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+@media (min-width: 1000px) { .evc { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .site .evc-card { aspect-ratio: 5 / 7; padding: 22px; } }
+@media (prefers-reduced-motion: reduce) { .site .evc-card, .site .evc-image { transition: none; } .evc-card:hover, .evc-card:hover .evc-image { transform: none; } }
 
 /* "what happens next" strip */
 
@@ -894,7 +899,7 @@ dialog.vp::backdrop { background: rgba(4,3,8,.92); backdrop-filter: blur(6px); }
 .ph::before { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .sec.tight:has(.about-collage) { padding-top: 40px; overflow: hidden; }
 .pst { width: min(66vw, 280px); margin: 10px 0 40px; }
-.site .evc-card { color: #fff; } .site .evc-t { color: #fff; } .site .evc-d { color: rgba(255,255,255,.78); }
+.site .evc-t { color: #fff; }
 
 /* packages: plain price cards */
 .hires { display: grid; gap: 16px; }

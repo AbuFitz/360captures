@@ -1,7 +1,9 @@
-/** Event pages. Copy is written for the site; media is the client's own (see docs/MEDIA-MANIFEST.md). */
-export type EventPage = { slug: string; name: string; type: 'wedding' | 'corporate' | 'private' | 'other'; title: string; lead: string; points: [string, string][]; media: string[]; short: string; ideas: [string, string][]; timeline: [string, string][]; faq: [string, string][]; photos: number[] };
+/** Category artwork and real booth media have separate provenance; see docs/MEDIA-MANIFEST.md. */
+type EventCardImage = { src: string; small: string; width: number; height: number; position: string };
+export type EventPage = { slug: string; name: string; type: 'wedding' | 'corporate' | 'private' | 'other'; title: string; lead: string; points: [string, string][]; media: string[]; cardImage: EventCardImage; short: string; ideas: [string, string][]; timeline: [string, string][]; faq: [string, string][]; photos: number[] };
 export const EVENT_PAGES: EventPage[] = [
   { slug: 'weddings', name: 'Weddings', type: 'wedding', title: 'A 360 booth for your wedding', lead: 'Give every guest a turn on the platform, from the first dance to the last song, and send everyone home with a slow-motion clip of their night.',
+    cardImage: { src: '/media/events/weddings.webp', small: '/media/events/weddings-small.webp', width: 463, height: 662, position: '50% 36%' },
     points: [['Everyone joins in', 'The platform takes groups, so guests can step on together.'], ['Your look', 'Custom filters and overlays can carry your names, date or monogram.'], ['Runs itself, with us on hand', 'Our staff operate the booth throughout, so you and your guests just enjoy it.']],
     short: 'Every guest gets a turn, from the first dance to the last song.',
     ideas: [['Your names and date', 'An overlay carrying your names and the date turns every clip into a keepsake.'], ['Monogram or colours', 'Match the florals, the stationery or the colour scheme of the day.'], ['Your song', 'Choose the music that plays over the clips, whether that is your first dance or the song that gets everyone up.'], ['Props to suit', 'Props that fit the mood, from classic to silly. Tell us the vibe.']],
@@ -10,6 +12,7 @@ export const EVENT_PAGES: EventPage[] = [
     photos: [2, 6, 7],
     media: ['/media/booth-enclosure.webp', '/media/booth-platform.webp'] },
   { slug: 'corporate', name: 'Corporate events', type: 'corporate', title: '360 video booth for corporate events', lead: 'A talking point for launches, parties and away days: something people queue for, film, and share.',
+    cardImage: { src: '/media/events/corporate.webp', small: '/media/events/corporate-small.webp', width: 960, height: 1200, position: '50% 42%' },
     points: [['On-brand', 'Custom filters and overlays can carry your logo and colours.'], ['Easy to host', 'Wireless set-up, on-site staff and a compact footprint: tell us the venue and we will talk through the space.'], ['Shareable on the day', 'Clips go to guests straight away, so your event travels beyond the room.']],
     short: 'The talking point people queue for, film and share.',
     ideas: [['Logo and brand colours', 'An overlay in your colours keeps every shared clip on brand.'], ['A message or hashtag', 'Add a tagline, event name or hashtag to the overlay so clips carry it further.'], ['A launch or campaign look', 'Ask about a filter built around a product, a campaign or a theme.'], ['Party or away-day mode', 'For team parties, pick the music and props and let people loosen up.']],
@@ -18,6 +21,7 @@ export const EVENT_PAGES: EventPage[] = [
     photos: [3, 1, 0],
     media: ['/media/booth-enclosure.webp', '/media/booth-platform.webp'] },
   { slug: 'birthdays', name: 'Birthdays', type: 'private', title: '360 video booth for birthday parties', lead: 'The party piece for milestone birthdays and everything in between: props, music and a clip of every group.',
+    cardImage: { src: '/media/events/birthdays.webp', small: '/media/events/birthdays-small.webp', width: 960, height: 1200, position: '50% 44%' },
     points: [['Props and music', 'Pick the soundtrack for the clips, and use the props to get everyone moving.'], ['Any age', 'Tell us the occasion and the age group and we will talk through what suits.'], ['Your theme', 'Ask about custom filters to match your colours or theme.']],
     short: 'The party piece: props, music and a clip of every group.',
     ideas: [['Name and age', 'An overlay with their name and the big number makes the clip theirs.'], ['Theme and colours', 'Match the decorations, the dress code or the theme of the night.'], ['Their playlist', 'Pick the soundtrack for the clips from the songs they love.'], ['Props for the group', 'Props get shy guests moving and give everyone something to do.']],
@@ -26,6 +30,7 @@ export const EVENT_PAGES: EventPage[] = [
     photos: [5, 4, 0],
     media: ['/media/booth-enclosure.webp', '/media/booth-platform.webp'] },
   { slug: 'proms-graduations', name: 'Proms & graduations', type: 'private', title: '360 video booth for proms and graduations', lead: 'Big nights deserve a big clip to remember them by, with friends, in the outfits, under the lights.',
+    cardImage: { src: '/media/events/proms-graduations.webp', small: '/media/events/proms-graduations-small.webp', width: 960, height: 1200, position: '50% 30%' },
     points: [['Built for groups', 'Friends step on together and the camera arm circles the lot of them.'], ['Instant sharing', 'Clips go straight to phones, which is exactly how this crowd wants them.'], ['LED lighting', 'The lit enclosure makes even a school hall look like an event.']],
     short: 'A big night, in the outfits, under the lights.',
     ideas: [['Year and school colours', 'An overlay with the year, the name of the night or the school colours.'], ['Prom theme', 'Match the theme the committee has chosen.'], ['Graduation look', 'Caps, gowns and a clip to match the day.'], ['Group spins', 'Friends step on together. The more, the better the clip.']],
