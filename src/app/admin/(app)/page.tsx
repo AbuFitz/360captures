@@ -3,7 +3,7 @@ import { requireManager } from '@/lib/auth';
 import { asMember } from '@/lib/db';
 import { dashboard } from '@/lib/queries';
 import { fDateTime, fDate } from '@/lib/format';
-import { ACTION_LABEL, evType } from '@/components/admin/bits';
+import { actionLabel, evType } from '@/components/admin/bits';
 
 const ago = (d: Date) => { const h = Math.floor((Date.now() - +new Date(d)) / 36e5); return h < 1 ? 'just now' : h < 24 ? `${h}h ago` : `${Math.floor(h / 24)}d ago`; };
 export default async function Overview() {
@@ -31,7 +31,7 @@ export default async function Overview() {
           {d.tentative.length > 0 && <section className="pt-card"><h2 className="card-title">Dates on hold</h2><ul className="attn">{d.tentative.map((b: any) => <li key={b.id}><div><b>{b.name}</b><span>Event {fDateTime(b.start_at)} · held until {fDateTime(b.hold_expires_at)}</span></div><Link className="btn btn-ghost btn-sm" href={`/admin/bookings/${b.id}`}>Open</Link></li>)}</ul></section>}
         </div>
         <section className="pt-card"><h2 className="card-title">Recent activity</h2>
-          <ul className="tl">{d.activity.map((a: any, i: number) => <li key={i}><time>{fDateTime(a.created_at)}</time>{ACTION_LABEL[a.action] ?? a.action}{a.display_name ? ` — ${a.display_name}` : ''}</li>)}</ul>
+          <ul className="feed">{d.activity.map((a: any, i: number) => <li key={i}><b>{actionLabel(a.action)}</b><span>{a.display_name ? `${a.display_name} · ` : ''}<time title={fDateTime(a.created_at)}>{ago(a.created_at)}</time></span></li>)}</ul>
         </section>
       </div>
     </>

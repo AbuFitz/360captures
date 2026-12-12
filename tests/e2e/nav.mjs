@@ -47,8 +47,9 @@ try {
     await more.click(); const sheet = p.locator('#pt-more'); assert.ok(await sheet.isVisible());
     assert.equal(await more.getAttribute('aria-expanded'), 'true');
     const items = await sheet.locator('a,button').evaluateAll((els) => els.map((e) => ({ t: e.textContent.trim(), h: e.getBoundingClientRect().height, a: getComputedStyle(e).justifyContent })));
+    assert.match(items[0].t, /Your profile/); items.shift();
     assert.deepEqual(items.map((i) => i.t), ['Customers', 'Pricing', 'Team', 'Settings', 'Sign out']);
-    for (const i of items) { assert.ok(i.h >= 44, `${i.t} height`); assert.match(i.a, /start/, `${i.t} aligned`); }
+    for (const i of items) { assert.ok(i.h >= 44, `${i.t} height`); if (i.t !== 'Sign out') assert.match(i.a, /start/, `${i.t} aligned`); }
     const sb = await sheet.boundingBox(); assert.ok(sb.y >= 0 && sb.x >= 0 && sb.x + sb.width <= w, 'sheet inside viewport');
     ok(`${w}px: More sheet lists Customers, Pricing, Team, Settings, Sign out`);
     await p.keyboard.press('Escape'); assert.equal(await sheet.count(), 0); ok(`${w}px: Escape closes the sheet`);

@@ -5,7 +5,7 @@ import { asMember } from '@/lib/db';
 import { getBooking } from '@/lib/queries';
 import { duration, fDate, fDateTime, gbp, utcToLocalInput, venueLine, venueParts, mapsUrl } from '@/lib/format';
 import { CalendarDays, Clock, Lock, MapPin, Package, PartyPopper, PoundSterling, Truck, Users } from 'lucide-react';
-import { ACTION_LABEL, BK_STATUS, Fact, Facts, Flash, Pill, evType } from '@/components/admin/bits';
+import { actionLabel, BK_STATUS, Fact, Facts, Flash, Pill, evType } from '@/components/admin/bits';
 import { addNote, addTask, assignStaff, bookingAction, unassignStaff } from '../../../actions';
 export const metadata = { title: 'Booking' };
 
@@ -77,7 +77,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
             <form action={bookingAction} className="form"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="version" value={b.version} /><input type="hidden" name="op" value="cancel" /><div className="field"><label htmlFor="reason">Reason</label><input id="reason" name="reason" type="text" required /></div>
               <p className="muted small">Releases the booth and crew. Assigned crew are queued a cancellation notice. The customer is not emailed automatically.</p><button className="btn btn-danger" type="submit" style={{ justifySelf: 'start' }}>Cancel booking</button></form></details></section>}
           {b.status === 'cancelled' && <section className="pt-card"><p><strong>Cancelled</strong> {b.cancelled_at && fDate(b.cancelled_at)} — {b.cancel_reason}</p></section>}
-          <section className="pt-card"><h2 style={{ marginBottom: 8 }}>History</h2><ul className="tl">{d.activity.map((a: any) => <li key={a.id}><time>{fDateTime(a.created_at)}{a.display_name ? ` · ${a.display_name}` : ''}</time>{ACTION_LABEL[a.action] ?? a.action}</li>)}</ul></section>
+          <section className="pt-card"><h2 style={{ marginBottom: 8 }}>History</h2><ul className="tl">{d.activity.map((a: any) => <li key={a.id}><time>{fDateTime(a.created_at)}{a.display_name ? ` · ${a.display_name}` : ''}</time>{actionLabel(a.action)}</li>)}</ul></section>
         </div>
       </div>
     </>

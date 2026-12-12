@@ -16,7 +16,7 @@ const ITEMS = [
 ] as const;
 const TABS = ['/admin', '/admin/enquiries', '/admin/calendar', '/admin/bookings'];
 
-export function AdminNav({ newCount, children }: { newCount: number; children?: React.ReactNode }) {
+export function AdminNav({ newCount, children, profile }: { newCount: number; children?: React.ReactNode; profile?: React.ReactNode }) {
   const p = usePathname();
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [p]);
@@ -46,8 +46,9 @@ export function AdminNav({ newCount, children }: { newCount: number; children?: 
     {more && <>
       <button type="button" className="pt-scrim" aria-label="Close menu" onClick={() => setMore(false)} />
       <div id="pt-more" className="pt-more" role="dialog" aria-label="More">
+        {profile}
         {ITEMS.filter((i) => !TABS.includes(i.href)).map(({ href, label, Icon }) => <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined}><Icon size={20} aria-hidden="true" />{label}</Link>)}
-        {children}
+        <div className="more-out">{children}</div>
       </div>
     </>}
   </>);

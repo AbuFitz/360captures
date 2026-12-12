@@ -33,7 +33,10 @@ export const ACTION_LABEL: Record<string, string> = {
   'booking.created': 'Booking created', 'booking.confirmed': 'Booking confirmed', 'booking.rescheduled': 'Booking rescheduled', 'booking.cancelled': 'Booking cancelled', 'booking.completed': 'Marked completed',
   'booking.updated': 'Details updated', 'booking.hold_expired': 'Hold ended', 'assignment.added': 'Crew assigned', 'assignment.removed': 'Crew removed', 'assignment.acknowledged': 'Assignment acknowledged', 'assignment.declined': 'Assignment declined',
   'package.saved': 'Package saved', 'block.created': 'Availability blocked', 'block.released': 'Block released', 'team.invited': 'Team invitation', 'team.invite_accepted': 'Invitation accepted', 'team.role_changed': 'Role changed', 'team.revoked': 'Access revoked',
+  'pricing.added': 'Price added', 'pricing.removed': 'Price removed', 'pricing.updated': 'Price updated', 'team.bootstrap_owner': 'Owner account set up',
 };
+/** Readable label for any action key, including ones without a hand-written entry. */
+export const actionLabel = (a: string) => ACTION_LABEL[a] ?? (() => { const t = a.replace(/[._]/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); })();
 
 /* ---------- facts: one consistent way to show "label + value" with an icon ---------- */
 import type { ReactNode } from 'react';

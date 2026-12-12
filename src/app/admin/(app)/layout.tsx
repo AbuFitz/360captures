@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogOut } from 'lucide-react';
 import { requireManager } from '@/lib/auth';
 import { query } from '@/lib/db';
 import { logout } from '../actions';
@@ -15,15 +16,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const m = await requireManager();
   const [{ n }] = await query<{ n: number }>(`select count(*)::int n from app.enquiries where status='new'`);
   const mine = (await photoIds()).has(m.id);
-  const out = <form action={logout}><button type="submit" className="pt-out">Sign out</button></form>;
+  const out = <form action={logout}><button type="submit" className="pt-out"><LogOut size={17} aria-hidden="true" />Sign out</button></form>;
   return (
     <div className="pt"><div className="pt-shell">
       <aside className="pt-side">
         <Link href="/admin" className="pt-brand" aria-label="Management home"><PortalLogo height={84} /></Link>
-        <AdminNav newCount={n}>{out}</AdminNav>
+        <AdminNav newCount={n} profile={<Link href="/admin/team" className="more-me"><Avatar id={m.id} name={m.display_name} has={mine} size={44} /><div><b>{m.display_name}</b><i>{m.role === 'owner' ? 'Owner' : 'Manager'} · Your profile</i></div></Link>}>{out}</AdminNav>
         <div className="sp" />
-        <Link href="/admin/team" className="me" aria-label="Your profile and photo"><Avatar id={m.id} name={m.display_name} has={mine} size={36} /><div><b>{m.display_name}</b><i>{m.role === 'owner' ? 'Owner' : 'Manager'}</i></div></Link>
-        <div className="pt-side-out">{out}</div>
+        <div className="acct">
+          <Link href="/admin/team" className="me" aria-label="Your profile and photo"><Avatar id={m.id} name={m.display_name} has={mine} size={40} /><div><b>{m.display_name}</b><i>{m.role === 'owner' ? 'Owner' : 'Manager'}</i></div></Link>
+          <div className="pt-side-out">{out}</div>
+        </div>
         <PoweredBy light />
       </aside>
       <div className="pt-stage">
