@@ -212,6 +212,7 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
           <div className="hp" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
         </Q>)}
 
+      {last && <p className="small muted">Sending an enquiry doesn&rsquo;t confirm a booking. We use your details only to reply. <Link className="tlink" href="/privacy">Privacy notice</Link>.</p>}
       <div className="wiz-foot">
         {i > 0 && <button type="button" className="wiz-back" onClick={() => go(i - 1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>Back</button>}
         {cur !== 'package_id' && cur !== 'event_type' && (
@@ -219,7 +220,6 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
             {busy ? (<><span className="spinner" aria-hidden="true" /> Sending…</>) : last ? (state === 'failed' ? 'Send enquiry again' : 'Send enquiry') : 'Continue'}
           </button>)}
       </div>
-      {last && <p className="small muted">Sending an enquiry doesn&rsquo;t confirm a booking. We use your details only to reply. <Link className="tlink" href="/privacy">Privacy notice</Link>.</p>}
       {(cur === 'package_id' || cur === 'event_type') && pkg && <p className="small muted">{pkg.name} selected.</p>}
     </form>
   );
