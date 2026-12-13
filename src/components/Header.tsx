@@ -27,7 +27,7 @@ export function Header({ brand }: { brand: React.ReactNode }) {
         <button type="button" className="nav-menu" onClick={open} aria-haspopup="dialog" aria-controls="site-menu" aria-label="Open menu"><span /><span /></button>
       </div>
       <dialog id="site-menu" ref={dlg} className="menu" aria-label="Site menu">
-        <div className="menu-top">{brand}<button type="button" className="nav-menu x" onClick={close} aria-label="Close menu"><span /><span /></button></div>
+        <div className="menu-top">{brand}<button type="button" autoFocus className="nav-menu x" onClick={close} aria-label="Close menu"><span /><span /></button></div>
         <nav aria-label="Mobile">
           {[{ href: '/', label: 'Home' }, ...SITE.nav].map((n) => <Link key={n.href} href={n.href} aria-current={cur(n.href)} onClick={close}>{n.label}</Link>)}
         </nav>

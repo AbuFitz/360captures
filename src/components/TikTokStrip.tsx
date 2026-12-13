@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { TIKTOK_IDS } from '@/lib/tiktok';
 import { SITE } from '@/lib/site';
 
-/** The client's own TikToks, playing muted in TikTok's official player. A player is mounted only while its tile is on screen. */
+/** The client's own TikToks, playing muted in TikTok's official player. A player is mounted shortly before its tile scrolls into view and then kept, so it is already playing on arrival. */
 function Tile({ id }: { id: string }) {
   const box = useRef<HTMLLIElement>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
     const el = box.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '0px 120px' });
+    // Start loading well before the tile is seen (a screen-and-a-half either way) and keep it loaded, so it is already playing when you scroll to it.
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { rootMargin: '1200px 900px' });
     io.observe(el); return () => io.disconnect();
   }, []);
   return (

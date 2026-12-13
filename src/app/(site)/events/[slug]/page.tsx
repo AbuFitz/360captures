@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BookButton } from '@/components/BookButton';
-import { Closing, INCLUDED, MOMENTS, PageHead, Title } from '@/components/Sections';
+import { Closing, EventPanels, INCLUDED, MOMENTS, PageHead, Title } from '@/components/Sections';
 import { PackageCards } from '@/components/PackageCards';
 import { EVENT_PAGES, eventBySlug } from '@/lib/events';
 import { getHireOptions } from '@/lib/pricing';
@@ -16,7 +16,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = eventBySlug((await params).slug); if (!e) notFound();
   const prices = await getHireOptions();
-  const others = EVENT_PAGES.filter((x) => x.slug !== e.slug);
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: e.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   return (<>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
@@ -65,7 +64,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
     <section className="sec tight"><div className="in">
       <p className="kick">More events</p>
-      <ul className="evc">{others.map((o) => <li key={o.slug}><Link href={`/events/${o.slug}`} className="evc-card"><span className="evc-t">{o.name}</span><span className="evc-d">{o.short}</span></Link></li>)}</ul>
+      <EventPanels exclude={e.slug} />
     </div></section>
     <Closing />
   </>);

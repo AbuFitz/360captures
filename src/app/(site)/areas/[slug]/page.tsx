@@ -2,10 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AreaMap } from '@/components/AreaMap';
-import { Closing, PageHead } from '@/components/Sections';
+import { Closing, EventPanels, PageHead } from '@/components/Sections';
 import { BookButton } from '@/components/BookButton';
 import { AREAS, areaBySlug } from '@/lib/areas';
-import { EVENT_PAGES } from '@/lib/events';
 import { SITE } from '@/lib/site';
 
 export function generateStaticParams() { return AREAS.map((a) => ({ slug: a.slug })); }
@@ -33,7 +32,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
     </div></section>
     <section className="sec tight"><div className="in">
       <h2 className="h3">Events in {a.name}</h2>
-      <ul className="chips">{EVENT_PAGES.map((e) => <li key={e.slug}><Link href={`/events/${e.slug}`}>{e.name}</Link></li>)}</ul>
+      <EventPanels />
       <h2 className="h3" style={{ marginTop: 48 }}>Nearby areas</h2>
       <ul className="chips">{a.nearby.map((s) => { const n = areaBySlug(s)!; return <li key={s}><Link href={`/areas/${s}`}>{n.name}</Link></li>; })}</ul>
       <h2 className="h3" style={{ marginTop: 48 }}>Questions</h2>

@@ -102,10 +102,10 @@ export function PageHead({ kicker, title, lead, short, tone = 'gold', back }: { 
 
 const EV_LINE: Record<string, string> = { weddings: 'Every guest gets a turn, from the first dance to the last song.', corporate: 'The talking point people queue for, film and share.', birthdays: 'The party piece: props, music and a clip of every group.', 'proms-graduations': 'A big night, in the outfits, under the lights.' };
 /** Owner-selected category artwork, distinct from the real event gallery. */
-export function EventPanels() {
+export function EventPanels({ exclude }: { exclude?: string } = {}) {
   return (
     <ul className="evc">
-      {EVENT_PAGES.map((e) => { return (
+      {EVENT_PAGES.filter((e) => e.slug !== exclude).map((e) => { return (
         <li key={e.slug}><Link href={`/events/${e.slug}`} className="evc-card">
           <img className="evc-image" src={e.cardImage.src}
             srcSet={`${e.cardImage.small} 400w, ${e.cardImage.src} ${e.cardImage.width}w`}

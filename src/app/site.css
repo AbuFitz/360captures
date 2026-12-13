@@ -1033,3 +1033,7 @@ html:has(.site), html:has(.site) body { background: #080808 !important; color-sc
 .nf-btn:hover { filter: brightness(1.08); }
 .nf-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.4); min-height: 44px; display: inline-flex; align-items: center; }
 .nf-link:hover { text-decoration-color: #fff; }
+
+/* opening the mobile menu must not ring the logo (focus moves to Close; mouse/touch focus shows no ring) */
+.menu :focus:not(:focus-visible) { outline: none; }
+.menu .nav-menu.x:focus:not(:focus-visible) { box-shadow: none; }
