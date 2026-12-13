@@ -114,7 +114,7 @@ try {
   const mg = await mk(); await login(mg.p, 'mgr@example.test', 'manager-password-1'); await mg.p.goto(`${BASE}/admin/pricing`);
   assert.equal(await mg.p.locator('button:has-text("Save changes")').count(), 0); assert.match(await mg.p.locator('.notice').first().innerText(), /Only the owner/); ok('a manager can see prices but has no way to change them');
   assert.ok(await mg.p.locator('#h4-plain').isDisabled()); ok('price fields are read-only for managers');
-  const hist = await own.p.goto(`${BASE}/admin/pricing`).then(() => own.p.locator('.tl').innerText()); assert.match(hist, /changed the 4-hour price/); ok('price changes are listed with who made them');
+  const hist = await own.p.goto(`${BASE}/admin/pricing`).then(() => own.p.locator('.hist').innerText()); assert.match(hist, /changed the 4-hour price/); ok('price changes are listed with who made them');
   for (const h of [4, 8, 6]) { await db.query('delete from app.hire_options where hours=$1', [h]); }
   await pub.p.goto(`${BASE}/packages`); assert.match(await pub.p.locator('.hires').innerText(), /Get a quote/); ok('with no prices published the site asks for an enquiry instead of showing numbers');
   await db.query(`insert into app.hire_options (hours, plain_pence, led_pence, sort_order) values (4,40000,60000,1),(6,55000,75000,2)`);

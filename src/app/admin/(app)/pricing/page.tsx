@@ -42,7 +42,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         </section>))}
       {isOwner && <section className="pt-card"><h2 style={{ marginBottom: 8 }}>Add a length of hire</h2><PriceForm isOwner /></section>}
       <section className="pt-card"><h2 style={{ marginBottom: 8 }}>Recent price changes</h2>
-        {history.length === 0 ? <div className="empty">No changes yet.</div> : <ul className="tl">{history.map((h: any, i: number) => <li key={i}><time>{fDateTime(h.created_at)}</time> {h.display_name ?? 'Someone'} {h.action === 'pricing.changed' ? 'changed' : h.action === 'pricing.added' ? 'added' : 'removed'} the {h.metadata.hours}-hour price{h.metadata.plain_pence != null ? ` (£${h.metadata.plain_pence / 100}${h.metadata.led_pence != null ? ` / £${h.metadata.led_pence / 100} with LED` : ''})` : ''}</li>)}</ul>}
+        {history.length === 0 ? <div className="empty">No changes yet.</div> : <ul className="hist">{history.map((h: any, i: number) => <li key={i}><time>{fDateTime(h.created_at)}</time> {h.display_name ?? 'Someone'} {h.action === 'pricing.changed' ? 'changed' : h.action === 'pricing.added' ? 'added' : 'removed'} the {h.metadata.hours}-hour price{h.metadata.plain_pence != null ? ` (£${h.metadata.plain_pence / 100}${h.metadata.led_pence != null ? ` / £${h.metadata.led_pence / 100} with LED` : ''})` : ''}</li>)}</ul>}
       </section>
     </div>
   </>);

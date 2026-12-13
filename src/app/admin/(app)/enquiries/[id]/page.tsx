@@ -70,7 +70,7 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
         </section>
         <section className="pt-card" aria-labelledby="nt-h"><h2 id="nt-h" className="card-title">Notes for the team</h2>
           <form action={addNote} className="form"><input type="hidden" name="enquiry_id" value={e.id} /><div className="field"><label htmlFor="body" className="sr">Add a note</label><textarea id="body" name="body" required maxLength={4000} placeholder="Add a note only the team can see" style={{ minHeight: 76 }} /></div><button className="btn btn-ghost" type="submit" style={{ justifySelf: 'start' }}>Save note</button></form>
-          {d.notes.length > 0 && <ul className="tl" style={{ marginTop: 14 }}>{d.notes.map((n: any) => <li key={n.id}><time>{n.display_name} · {fDateTime(n.created_at)}</time>{n.body}</li>)}</ul>}
+          {d.notes.length > 0 && <ul className="hist" style={{ marginTop: 14 }}>{d.notes.map((n: any) => <li key={n.id}><time>{n.display_name} · {fDateTime(n.created_at)}</time>{n.body}</li>)}</ul>}
         </section>
       </div>
     </>

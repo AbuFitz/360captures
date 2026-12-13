@@ -24,7 +24,7 @@ try {
     await p.locator('.fc-event[role=button]').first().click(); await p.waitForSelector('[role=dialog]'); await p.mouse.click(5, 5); await p.waitForTimeout(250);
     assert.equal(await p.locator('[role=dialog]').count(), 0); ok(`${w}px: tapping outside closes it`);
     await p.click('button:has-text("Show")'); await p.waitForSelector('[role=dialog]'); assert.match(await p.locator('[role=dialog]').innerText(), /What to show/); await p.keyboard.press('Escape'); ok(`${w}px: "Show" filter card opens`);
-    if (!mobile) { await p.locator('.fc-daygrid-day').nth(10).click(); await p.waitForSelector('[role=dialog]'); const d = await p.locator('[role=dialog]').innerText(); assert.match(d, /Add booking/); assert.match(d, /Block/i); assert.equal(p.url(), before); ok('1440px: clicking a day opens the day card with Add booking and Block'); await p.keyboard.press('Escape'); }
+    if (!mobile) { await p.locator('.fc-daygrid-day').nth(25).click(); await p.waitForSelector('[role=dialog]'); const d = await p.locator('[role=dialog]').innerText(); assert.match(d, /Add booking/); assert.match(d, /Block/i); assert.equal(p.url(), before); ok('1440px: clicking a day opens the day card with Add booking and Block'); await p.keyboard.press('Escape'); }
     await p.screenshot({ path: `/tmp/claude-0/s/253767063526/scratchpad/audit/cal-${w}.png` });
     await ctx.close();
   }

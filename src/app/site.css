@@ -1029,7 +1029,7 @@ html:has(.site), html:has(.site) body { background: #080808 !important; color-sc
 .nf h1 { margin: 0; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; font-weight: 700; }
 .nf p { margin: 0; color: rgba(255,255,255,.72); font-size: 1.0625rem; line-height: 1.55; max-width: 44ch; }
 .nf-acts { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
-.nf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: linear-gradient(135deg, #f1d58a, #c9a24b); color: #17130a; font-weight: 700; font-size: 1rem; text-decoration: none; }
+.nf-btn { border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: linear-gradient(135deg, #f1d58a, #c9a24b); color: #17130a; font-weight: 700; font-size: 1rem; text-decoration: none; }
 .nf-btn:hover { filter: brightness(1.08); }
 .nf-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.4); min-height: 44px; display: inline-flex; align-items: center; }
 .nf-link:hover { text-decoration-color: #fff; }
