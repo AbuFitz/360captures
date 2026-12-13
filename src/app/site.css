@@ -1019,3 +1019,17 @@ html:has(.site), html:has(.site) body { background: #080808 !important; color-sc
 .site .vf-list button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--hair); background: rgba(255,255,255,.04); color: #fff; font: inherit; cursor: pointer; }
 .site .vf-list button:hover, .site .vf-list button:focus-visible { border-color: var(--gold); background: rgba(217,180,95,.1); }
 .site .vf-list b { font-weight: 650; } .site .vf-list span { font-size: .875rem; color: var(--mut); }
+
+/* 404 */
+.nf { position: fixed; inset: 0; z-index: 50; overflow: auto; background: #080808; color: #fff; display: flex; flex-direction: column; padding: max(24px, env(safe-area-inset-top)) 24px 32px; font-family: var(--sans, 'Plus Jakarta Sans', system-ui, sans-serif); }
+.nf-logo { align-self: flex-start; display: block; width: 110px; }
+.nf-logo img { width: 100%; height: auto; display: block; }
+.nf-body { margin: auto; width: 100%; max-width: 560px; display: grid; gap: 14px; padding: 40px 0; }
+.nf .nf-code { margin: 0; max-width: none; font-size: clamp(5rem, 22vw, 9rem); font-weight: 800; line-height: .9; letter-spacing: -.04em; background: linear-gradient(135deg, #f1d58a, #c9a24b 55%, #8a6a22); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nf h1 { margin: 0; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; font-weight: 700; }
+.nf p { margin: 0; color: rgba(255,255,255,.72); font-size: 1.0625rem; line-height: 1.55; max-width: 44ch; }
+.nf-acts { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+.nf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: linear-gradient(135deg, #f1d58a, #c9a24b); color: #17130a; font-weight: 700; font-size: 1rem; text-decoration: none; }
+.nf-btn:hover { filter: brightness(1.08); }
+.nf-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.4); min-height: 44px; display: inline-flex; align-items: center; }
+.nf-link:hover { text-decoration-color: #fff; }
