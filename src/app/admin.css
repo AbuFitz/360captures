@@ -797,3 +797,52 @@
 .pt tr.rowlink td:first-child a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .pt tr.rowlink:hover { background: rgba(12,106,73,.05); }
 .pt tr.rowlink td:first-child a:focus-visible::after { outline: 2px solid #0c6a49; outline-offset: -2px; }
+
+/* notices: icon badge + clear text (replaces the flat yellow bar) */
+.pt .notice { position: relative; padding: 12px 16px 12px 56px; border-radius: 18px; background: rgba(255,255,255,.86); border: 1px solid rgba(14,16,22,.08); box-shadow: 0 10px 24px -18px rgba(14,16,22,.35); font-size: .9375rem; line-height: 1.4; color: #14170f; }
+.pt .notice::before { content: "!"; position: absolute; left: 14px; top: 12px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 .9375rem var(--body); background: #f5e2a6; color: #6a4a00; }
+.pt .notice.ok { background: rgba(255,255,255,.86); } .pt .notice.ok::before { content: "\2713"; background: #d5eadf; color: #0c6a49; }
+.pt .notice.bad { background: rgba(255,255,255,.86); } .pt .notice.bad::before { background: #f6d6cb; color: #8f2a0f; }
+.pt .notice > div > b, .pt .notice > b { display: block; font-weight: 650; }
+.pt .notice > div > span { display: block; color: #50555e; font-size: .875rem; }
+.pt .notice.action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pt .notice.action > div { flex: 1 1 200px; }
+.pt .notice.test { padding-top: 9px; padding-bottom: 9px; font-size: .875rem; background: rgba(255,255,255,.6); box-shadow: none; }
+.pt .notice.test::before { content: "T"; top: 9px; width: 26px; height: 26px; font-size: .8125rem; background: #14170f; color: #fff; }
+
+/* portal: gradient behind the phone status bar / safe area too */
+html:has(.pt) { background: linear-gradient(160deg, #dbe6f4 0%, #f1f4f9 42%, #f6efe0 100%) fixed; }
+html:has(.pt) body { background: transparent; }
+
+/* filter panel dates: stay inside the sheet, equal width, readable */
+.pt .fp-dates { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pt .fp-dates .field { min-width: 0; }
+.pt .fp-dates input[type=date] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 48px; font-size: 1rem; -webkit-appearance: none; appearance: none; text-align: left; display: block; }
+.pt .fp-dates input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+.pt .fpanel, .pt .fp-body { overflow-x: hidden; box-sizing: border-box; }
+.pt .fp-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.pt .notice.warn, .pt .notice.warn.action, .pt .notice.warn.test { background: rgba(255,255,255,.86); }
+.pt .notice.warn.test { background: rgba(255,255,255,.6); }
+.pt .notice.action > div { flex: 1 1 160px; }
+.pt .notice.action .btn { flex: none; }
+
+/* portal is always light: phones in dark mode must not restyle inputs, selects, chips or buttons */
+html:has(.pt), .pt, .pt * { color-scheme: light; }
+.pt .wp-chips button, .pt .chip, .pt .vf-go, .pt .btn-ghost, .pt button.btn:not(.btn-primary):not(.btn-danger) { color: #0c0c0d; }
+.pt .wp-chips button[aria-pressed="true"], .pt .chip[aria-pressed="true"], .pt .chip.on { color: #fff; }
+.pt .wp-chips button { background: #fff; }
+.pt .wp-chips button[aria-pressed="true"] { background: #0c0c0d; }
+.pt select, .pt input, .pt textarea { background-color: #fff; color: #0c0c0d; }
+.pt input::placeholder, .pt textarea::placeholder { color: #8a8f99; opacity: 1; }
+.pt .ns .btn:not(.btn-primary):not(.btn-danger) { color: #fff !important; background: transparent; }
+.pt .bw-ro { margin: 0; padding: 12px 14px; border-radius: 14px; background: #f1f2f5; font-weight: 600; }
+.pt .bw-ask { margin: 0 0 6px; font-size: .875rem; color: #50555e; }
+.pt .bw-ask b { color: #0c6a49; }
+.pt .bw-price { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: #f1f2f5; margin-bottom: 14px; font-size: .875rem; color: #50555e; }
+.pt .bw-price > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt .bw-price button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #0c0c0d; background: #fff; color: #0c0c0d; font: 600 .9375rem var(--body); cursor: pointer; }
+.pt .bw-price button:hover { background: #0c0c0d; color: #fff; }
+/* keep wizard content inside its card */
+.pt .bw section, .pt .bw .field, .pt .vf { min-width: 0; max-width: 100%; }
+.pt .vf-row input { width: 0; flex: 1 1 0; min-width: 0; }
+.pt .vf-go { flex: none; }

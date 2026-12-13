@@ -5,11 +5,14 @@ import { WhenPicker } from './WhenPicker';
 import { VenueFinder } from '@/components/VenueFinder';
 import type { DayHours } from '@/lib/hours';
 
-type Enq = { id: string; public_ref: string; name: string; email: string; venue_name: string; venue_address?: string | null; venue_town?: string | null; venue_postcode?: string | null; preferred_start?: string | null; quote_pence?: number | null; package_snapshot?: { name?: string } | null } | null;
-type Props = { action: (f: FormData) => void | Promise<void>; enq: Enq; pkgs: { id: string; name: string }[]; eventTypes: Record<string, string>; settings: { setup_minutes: number; teardown_minutes: number; travel_minutes: number; hold_hours: number }; day: string; time: string; hours?: DayHours[] };
+type Enq = { id: string; public_ref: string; name: string; email: string; venue_name: string; venue_address?: string | null; venue_town?: string | null; venue_postcode?: string | null; preferred_start?: string | null; quote_pence?: number | null; package_snapshot?: { name?: string } | null; message?: string | null } | null;
+type Price = { hours: number; plain_pence: number; led_pence: number | null };
+const gbp0 = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0 })}`;
+type Props = { action: (f: FormData) => void | Promise<void>; enq: Enq; pkgs: { id: string; name: string }[]; eventTypes: Record<string, string>; settings: { setup_minutes: number; teardown_minutes: number; travel_minutes: number; hold_hours: number }; day: string; time: string; hours?: DayHours[]; prices?: Price[] };
 
 /** Step-by-step booking creation. Every field stays in the form (inactive steps are only hidden), so the existing server action receives the same FormData as before. */
-export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day, time, hours }: Props) {
+export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day, time, hours, prices = [] }: Props) {
+  const [hrs, setHrs] = useState(0);
   const steps = [...(enq ? [] : ['Customer']), 'When', 'Venue', 'Details', 'Confirm'];
   const [i, setI] = useState(0);
   const [sum, setSum] = useState<[string, string][]>([]);
@@ -26,6 +29,7 @@ export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day,
   const go = (n: number) => { setI(n); requestAnimationFrame(() => { form.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); form.current?.querySelector<HTMLElement>(`[data-step="${steps[n]}"] input:not([type=hidden]),[data-step="${steps[n]}"] select`)?.focus({ preventScroll: true }); }); };
   const next = () => {
     if (!valid()) return;
+    if (cur === 'Venue') { const a = val('start'), b = val('end'); if (a && b) setHrs(Math.round((+new Date(b) - +new Date(a)) / 36e5)); }
     if (i + 1 === steps.length - 1) {
       const when = val('start'), end = val('end');
       const pk = form.current?.elements.namedItem('package_id') as HTMLSelectElement | null;
@@ -75,14 +79,16 @@ export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day,
         <VenueFinder onPick={(p) => { const set = (n: string, v: string) => { const el = form.current?.elements.namedItem(n) as HTMLInputElement | null; if (el && v) { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); d?.set?.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); } }; if (!enq) set('venue_name', p.venue_name); set('venue_address', p.venue_address); set('venue_town', p.venue_town); set('venue_postcode', p.venue_postcode); }} />
         {!enq && <><div className="field"><label htmlFor="venue_name">Venue name</label><input id="venue_name" name="venue_name" type="text" required /></div>
           <div className="field"><label htmlFor="event_type">Event type</label><select id="event_type" name="event_type" defaultValue="other">{Object.entries(eventTypes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></>}
-        {enq && <p className="muted">{enq.venue_name}</p>}
+        {enq && <div className="field"><label>Venue name</label><p className="bw-ro">{enq.venue_name}</p></div>}
         <div className="field"><label htmlFor="venue_address">Street address</label><input id="venue_address" name="venue_address" type="text" defaultValue={enq?.venue_address ?? ''} /></div>
         <div className="bw-two"><div className="field"><label htmlFor="venue_town">Town or city</label><input id="venue_town" name="venue_town" type="text" defaultValue={enq?.venue_town ?? ''} /></div><div className="field"><label htmlFor="venue_postcode">Postcode</label><input id="venue_postcode" name="venue_postcode" type="text" defaultValue={enq?.venue_postcode ?? ''} /></div></div>
       </section>
 
       <section data-step="Details" hidden={cur !== 'Details'}>
-        <h2>Package and notes</h2>
-        <div className="field"><label htmlFor="package_id">Package</label><select id="package_id" name="package_id" defaultValue=""><option value="">{enq?.package_snapshot?.name ? `Keep: ${enq.package_snapshot.name}` : 'None'}</option>{pkgs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+        <h2>Price and notes</h2>
+        {enq?.message?.match(/Hire preference: ([^;.]+)/) && <p className="bw-ask">Customer asked about <b>{enq.message.match(/Hire preference: ([^;.]+)/)?.[1]}</b>{enq.message.match(/LED enclosure: ([^;.]+)/) ? <>, LED enclosure: <b>{enq.message.match(/LED enclosure: ([^;.]+)/)?.[1]}</b></> : null}</p>}
+        {pkgs.length > 0 && <div className="field"><label htmlFor="package_id">Package</label>{enq?.package_snapshot?.name && <p className="bw-ask">Customer asked about <b>{enq.package_snapshot.name}</b></p>}<select id="package_id" name="package_id" defaultValue={(enq?.package_snapshot?.name && pkgs.find((p) => p.name === enq.package_snapshot?.name)?.id) || ''}><option value="">{enq?.package_snapshot?.name && !pkgs.some((p) => p.name === enq.package_snapshot?.name) ? `Keep: ${enq.package_snapshot.name}` : 'No package'}</option>{pkgs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>}
+        {(() => { const o = prices.find((x) => x.hours === hrs); if (!o) return null; const set = (n: number) => { const el = form.current?.elements.namedItem('quote') as HTMLInputElement | null; if (el) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, String(n / 100)); el.dispatchEvent(new Event('input', { bubbles: true })); } }; return <div className="bw-price"><span>Your price for {hrs} {hrs === 1 ? 'hour' : 'hours'}</span><div><button type="button" onClick={() => set(o.plain_pence)}>Use {gbp0(o.plain_pence)}</button>{o.led_pence != null && <button type="button" onClick={() => set(o.led_pence as number)}>With LED {gbp0(o.led_pence)}</button>}</div></div>; })()}
         <div className="field"><label htmlFor="quote">Agreed price (£)</label><input id="quote" name="quote" type="number" step="0.01" min="0" inputMode="decimal" defaultValue={enq?.quote_pence != null ? enq.quote_pence / 100 : ''} /></div>
         <div className="field"><label htmlFor="staff_instructions">Instructions for crew <span className="muted">(visible to assigned staff)</span></label><textarea id="staff_instructions" name="staff_instructions" style={{ minHeight: 90 }} /></div>
       </section>

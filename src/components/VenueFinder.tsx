@@ -22,7 +22,7 @@ export function VenueFinder({ onPick, label = 'Find the venue', hint = 'Type the
     <div className="vf">
       <label htmlFor={id}>{label}</label>
       <div className="vf-row">
-        <input id={id} type="search" enterKeyHint="search" autoComplete="off" placeholder="e.g. The Grove Watford" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); void search(); } }} />
+        <input id={id} type="search" enterKeyHint="search" autoComplete="off" placeholder="Venue name or address" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); void search(); } }} />
         <button type="button" className="vf-go" onClick={() => void search()} disabled={busy} aria-label="Search"><Search size={18} aria-hidden="true" /><span>{busy ? 'Searching…' : 'Search'}</span></button>
       </div>
       {!hits && !msg && <p className="vf-hint">{hint}</p>}
