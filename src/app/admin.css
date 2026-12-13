@@ -846,3 +846,25 @@ html:has(.pt), .pt, .pt * { color-scheme: light; }
 .pt .bw section, .pt .bw .field, .pt .vf { min-width: 0; max-width: 100%; }
 .pt .vf-row input { width: 0; flex: 1 1 0; min-width: 0; }
 .pt .vf-go { flex: none; }
+
+/* customer page: linked records */
+.pt .clist { list-style: none; margin: 0; padding: 0; display: grid; }
+.pt .clist li + li { border-top: 1px solid var(--pt-line); }
+.pt .crow { display: grid; gap: 4px; padding: 14px 6px; margin: 0 -6px; border-radius: 14px; color: inherit; text-decoration: none; min-height: 48px; }
+.pt .crow:hover, .pt .crow:focus-visible { background: rgba(12,106,73,.06); }
+.pt .crow-main { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.pt .crow-main b { font-weight: 650; }
+.pt .crow-sub { font-size: .875rem; color: #50555e; line-height: 1.4; overflow-wrap: anywhere; }
+.pt tr.rowlink td:first-child a { color: inherit; font-weight: 600; text-decoration: none; }
+.pt .cust-grid { align-items: start; }
+.pt .cust-dup { margin-bottom: 16px; }
+.pt .kv li { grid-template-columns: 112px minmax(0, 1fr); }
+.pt .kv li > span { white-space: nowrap; }
+@media (max-width: 899px) { .pt .qa .btn-primary { flex: 1 1 100%; } }
+.pt .kvl { list-style: none; margin: 0; padding: 0; display: block; }
+.pt .kvl li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid rgba(12,12,13,.08); min-height: 48px; }
+.pt .kvl li:first-child { border-top: 0; }
+.pt .kvl li > span { color: #50555e; white-space: nowrap; }
+.pt .kvl li > a, .pt .kvl li > b { overflow-wrap: anywhere; min-width: 0; }
+.pt .qa { flex-wrap: wrap; }
+.pt .notice .tlink { display: inline; min-height: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; color: inherit; }

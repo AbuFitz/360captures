@@ -109,3 +109,14 @@ export async function settingsData(c0: C) {
   ]);
   return { settings: s.rows[0], resources: res.rows, blocks: blocks.rows, outbox: outbox.rows, connections: conns.rows, hours: hrs.rows as DayHours[] };
 }
+
+/** One customer with everything linked to them: enquiries, bookings, and other records that share the email. */
+export async function getCustomer(c0: C, id: string) {
+  const c = serial(c0);
+  const ct = (await c.query(`select id, name, email, phone, created_at from app.contacts where id=$1`, [id])).rows[0];
+  if (!ct) return null;
+  const enquiries = (await c.query(`select id, public_ref, status, event_type, preferred_date, date_not_set, venue_name, venue_town, created_at from app.enquiries where contact_id=$1 order by created_at desc`, [id])).rows;
+  const bookings = (await c.query(`select id, public_ref, status, event_type, start_at, end_at, venue_name, venue_town, quote_pence from app.bookings where contact_id=$1 order by start_at desc`, [id])).rows;
+  const same = (await c.query(`select id, name, phone, created_at from app.contacts where lower(email)=lower($1) and id<>$2 order by created_at`, [ct.email, id])).rows;
+  return { ct, enquiries, bookings, same };
+}

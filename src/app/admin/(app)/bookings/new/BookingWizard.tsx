@@ -8,10 +8,10 @@ import type { DayHours } from '@/lib/hours';
 type Enq = { id: string; public_ref: string; name: string; email: string; venue_name: string; venue_address?: string | null; venue_town?: string | null; venue_postcode?: string | null; preferred_start?: string | null; quote_pence?: number | null; package_snapshot?: { name?: string } | null; message?: string | null } | null;
 type Price = { hours: number; plain_pence: number; led_pence: number | null };
 const gbp0 = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0 })}`;
-type Props = { action: (f: FormData) => void | Promise<void>; enq: Enq; pkgs: { id: string; name: string }[]; eventTypes: Record<string, string>; settings: { setup_minutes: number; teardown_minutes: number; travel_minutes: number; hold_hours: number }; day: string; time: string; hours?: DayHours[]; prices?: Price[] };
+type Props = { action: (f: FormData) => void | Promise<void>; enq: Enq; pkgs: { id: string; name: string }[]; eventTypes: Record<string, string>; settings: { setup_minutes: number; teardown_minutes: number; travel_minutes: number; hold_hours: number }; day: string; time: string; hours?: DayHours[]; prices?: Price[]; prefill?: { name: string; email: string; phone: string } | null };
 
 /** Step-by-step booking creation. Every field stays in the form (inactive steps are only hidden), so the existing server action receives the same FormData as before. */
-export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day, time, hours, prices = [] }: Props) {
+export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day, time, hours, prices = [], prefill }: Props) {
   const [hrs, setHrs] = useState(0);
   const steps = [...(enq ? [] : ['Customer']), 'When', 'Venue', 'Details', 'Confirm'];
   const [i, setI] = useState(0);
@@ -56,9 +56,9 @@ export function BookingWizard({ action, enq, pkgs, eventTypes, settings: s, day,
 
       {!enq && <section data-step="Customer" hidden={cur !== 'Customer'}>
         <h2>Who is it for?</h2><p className="muted">We use this to contact them about the booking.</p>
-        <div className="field"><label htmlFor="name">Name</label><input id="name" name="name" type="text" autoComplete="off" required /></div>
-        <div className="field"><label htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" required /></div>
-        <div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div>
+        <div className="field"><label htmlFor="name">Name</label><input id="name" name="name" type="text" autoComplete="off" required defaultValue={prefill?.name} /></div>
+        <div className="field"><label htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" required defaultValue={prefill?.phone} /></div>
+        <div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" required defaultValue={prefill?.email} /></div>
       </section>}
 
       <section data-step="When" hidden={cur !== 'When'}>
