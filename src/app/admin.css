@@ -867,4 +867,4 @@ html:has(.pt), .pt, .pt * { color-scheme: light; }
 .pt .kvl li > span { color: #50555e; white-space: nowrap; }
 .pt .kvl li > a, .pt .kvl li > b { overflow-wrap: anywhere; min-width: 0; }
 .pt .qa { flex-wrap: wrap; }
-.pt .notice .tlink { display: inline; min-height: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; color: inherit; }
+.pt .notice .tlink { border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; color: inherit; }
