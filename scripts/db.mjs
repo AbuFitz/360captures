@@ -27,7 +27,6 @@ export async function resetDatabase(connectionString = url, { includeDev = true 
   const files = [...(includeDev ? [path.join(root, 'supabase/dev/00_supabase_shim.sql')] : []),
     ...sqlFiles('supabase/migrations')];
   for (const f of files) { await c.query(fs.readFileSync(f, 'utf8')); }
-  await c.query(`insert into app.resources (name) values ('360 photo booth')`);
   await c.end();
   return files.map((f) => path.relative(root, f));
 }
