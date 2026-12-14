@@ -9,3 +9,5 @@ export const Arrow = () => <svg viewBox="0 0 20 20" width="18" height="18" fill=
 
 export const IconFacebook = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 8h2.5V4.5H14A3.5 3.5 0 0 0 10.5 8v2H8v3.5h2.5V21H14v-7.5h2.5L17 10h-3V8.5c0-.3.2-.5.5-.5Z" /></svg>;
 export const IconLayers = () => <svg fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.5 9 5-9 5-9-5z" /><path d="m3 12.5 9 5 9-5" /><path d="m3 17 9 5 9-5" /></svg>;
+
+export const IconWhatsApp = () => <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 8 19.3l-4.5 1.2Z" /><path d="M9 8.6c.2-.5.6-.5.9-.4l.8 1.8c.1.3-.5 1-.7 1.2.6 1.2 1.6 2.100 2.900 2.700.2-.3.8-1 1.100-.9l1.800.9c.2.3 0 .8-.3 1.200-.6.700-1.600.900-2.800.4-2.100-.9-3.700-2.600-4.400-4.200-.3-.8-.2-1.700.1-2.100Z" /></svg>;
