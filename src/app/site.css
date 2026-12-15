@@ -1044,13 +1044,12 @@ html:has(.site), html:has(.site) body { background: #080808 !important; color-sc
 .wa-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.45); }
 .wa-btn:focus-visible, .wa-panel a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .wa-panel { order: -1; width: min(340px, calc(100vw - 32px)); padding: 18px; border-radius: 22px; background: #121212; color: #fff; border: 1px solid rgba(61,220,132,.35); box-shadow: 0 18px 48px rgba(0,0,0,.6); animation: wa-in .22s cubic-bezier(.2,.8,.2,1); }
-.wa-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.wa-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .wa-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #1fa855; color: #fff; } .wa-ico svg { width: 24px; height: 24px; }
 .wa-head strong { display: block; font: 700 1rem/1.25 var(--head); } .wa-head span:not(.wa-ico) { display: block; margin-top: 4px; font-size: .86rem; line-height: 1.4; color: var(--mut); }
 .wa-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .wa-panel li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--hair); background: rgba(255,255,255,.04); color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem; }
 .wa-panel li a:hover { border-color: #3ddc84; background: rgba(61,220,132,.1); } .wa-panel li a svg { color: #3ddc84; flex: none; }
-.wa-num { margin: 16px 2px 2px; font-size: .8rem; color: var(--mut); }
 @keyframes wa-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 body.menu-open .wa { display: none; }
 @media (prefers-reduced-motion: reduce) { .wa-btn { transition: none; } .wa-btn:hover { transform: none; } .wa-panel { animation: none; } }
