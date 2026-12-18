@@ -180,16 +180,6 @@ body.menu-open .dock { display: none; }
 .draft-banner + .ph { padding-top: 40px; }
 
 /* footer */
-.foot { border-top: 1px solid var(--hair); padding: 64px var(--pad) 28px; background: #080808; }
-.foot-grid { display: grid; gap: 40px; }
-.foot-brand p { color: var(--mut); max-width: 22em; margin-top: 16px; }
-.foot h2 { font: 500 .875rem/1 var(--sans); color: var(--mut); margin-bottom: 14px; }
-.foot nav { display: grid; justify-items: start; }
-.foot nav a, .foot nav .flink, .foot-grid > div:last-child > a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; color: #fff; } .foot nav a:hover, .foot .flink:hover { text-decoration: underline; }
-.foot-base { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: .875rem; color: var(--mut); }
-.foot-base a { display: inline-block; padding: 12px 2px; }
-@media (min-width: 800px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
-@media (max-width: 959px) { .foot { padding-bottom: 110px; } }
 
 @media (prefers-reduced-motion: reduce) { .site * { transition-duration: .01ms !important; } .menu[open], .sheet { animation: none !important; } }
 
@@ -926,7 +916,6 @@ dialog.vp::backdrop { background: rgba(4,3,8,.92); backdrop-filter: blur(6px); }
   .nav .brand { justify-self: start; } .nav-r { justify-self: end; }
   .nav-links { gap: 6px; } .nav-links a { padding: 11px 24px; font-size: 1rem; }
 }
-.foot nav[aria-label="Footer"] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-content: start; } .foot nav[aria-label="Footer"] h2 { grid-column: 1 / -1; }
 
 /* event pages */
 .evp { display: grid; gap: 12px; margin-top: 36px; }
@@ -1053,3 +1042,29 @@ html:has(.site), html:has(.site) body { background: #080808 !important; color-sc
 @keyframes wa-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 body.menu-open .wa { display: none; }
 @media (prefers-reduced-motion: reduce) { .wa-btn { transition: none; } .wa-btn:hover { transform: none; } .wa-panel { animation: none; } }
+
+/* Footer */
+.foot { border-top: 1px solid var(--hair); padding: 64px var(--pad) 28px; background: #080808; }
+.foot-grid { display: grid; gap: 40px; }
+.foot-brand { display: grid; justify-items: start; align-content: start; gap: 16px; }
+.foot-brand p { color: var(--mut); max-width: 24em; margin: 0; }
+.foot-brand .soc { margin-top: 4px; }
+.foot h2 { font: 600 .8125rem/1 var(--sans); color: var(--mut); margin: 0 0 14px; }
+.foot-links { display: grid; justify-items: start; align-content: start; }
+.foot-contact { display: grid; justify-items: start; align-content: start; }
+.foot-contact .btn { margin-bottom: 10px; }
+.foot-links a, .foot-contact > a:not(.btn) { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+.foot-links a:hover, .foot-contact > a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
+.foot-base { margin-top: 48px; padding-top: 8px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; font-size: .875rem; color: var(--mut); }
+.foot-base > span { display: inline-flex; align-items: center; min-height: 44px; }
+.foot-legal { gap: 4px; margin-right: -8px; } .foot-legal a { padding: 0 8px; min-width: 44px; justify-content: center; display: inline-flex; align-items: center; min-height: 44px; color: var(--mut); text-decoration: none; } .foot-legal a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 800px) { .foot-grid { grid-template-columns: 1.5fr 1fr 1.2fr; gap: 56px; } }
+@media (max-width: 959px) { .foot { padding-bottom: 110px; } }
+.sheet-x { display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 0; }
+
+
+/* "Not sure": a plain button under the choices */
+.chipsel .opt.unsure { grid-column: 1 / -1; justify-self: start; width: auto; min-height: 44px; padding: 0 22px; border-radius: 999px !important; flex-direction: row !important; align-items: center; justify-content: center; background: transparent !important; }
+.chipsel .opt.unsure b { font-size: .9375rem; font-weight: 600; }
+.chipsel .opt.unsure[aria-pressed="true"] { border-color: transparent !important; background: linear-gradient(110deg, #c99a3a, #f1d27f 50%, #d9a944) !important; }
+@media (max-width: 420px) { .chipsel .opt.unsure { min-height: 44px; padding: 0 22px; } .chipsel .opt.unsure b { font-size: .9375rem; } }

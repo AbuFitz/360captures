@@ -166,9 +166,9 @@ export function EnquiryForm({ packages, hireOptions = [], initialPackage, initia
       {cur === 'hire' && (
         <Q t="Tell us about the hire" hint="Both include props and custom filters. You can change this later.">
           <div className="grp-l" id="g-hire">Length of hire</div>
-          <div className="chipsel" role="group" aria-labelledby="g-hire">{[...hireOptions.map((o) => [String(o.hours), hoursLabel(o.hours), `from ${gbpWhole(o.plain)}`]), ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.hire === val} onClick={() => put('hire', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div>
+          <div className="chipsel" role="group" aria-labelledby="g-hire">{[...hireOptions.map((o) => [String(o.hours), hoursLabel(o.hours), `from ${gbpWhole(o.plain)}`]), ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className={`opt${val === 'unsure' ? ' unsure' : ''}`} aria-pressed={v.hire === val} onClick={() => put('hire', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div>
           {hireOptions.some((o) => o.led != null) && <><div className="grp-l" id="g-enc">LED enclosure</div>
-          <div className="chipsel" role="group" aria-labelledby="g-enc">{[['with', 'With enclosure', 'The full lit look'], ['without', 'Without', 'Platform and arm'], ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className="opt" aria-pressed={v.enclosure === val} onClick={() => put('enclosure', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div></>}
+          <div className="chipsel" role="group" aria-labelledby="g-enc">{[['with', 'With enclosure', 'The full lit look'], ['without', 'Without', 'Platform and arm'], ['unsure', 'Not sure', '']].map(([val, t, sub]) => <button type="button" key={val} className={`opt${val === 'unsure' ? ' unsure' : ''}`} aria-pressed={v.enclosure === val} onClick={() => put('enclosure', val)}><b>{t}</b>{sub && <span>{sub}</span>}</button>)}</div></>}
         </Q>)}
 
       {cur === 'event_type' && (

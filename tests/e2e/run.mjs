@@ -9,11 +9,13 @@ const DB = 'postgres://postgres@localhost:54329/captures_e2e', PORT = 3611, BASE
 const SHOTS = 'docs/qa/screenshots';
 await resetDatabase(DB);
 const db = new pg.Client({ connectionString: DB }); await db.connect();
-const env = { ...process.env, DATABASE_URL: DB, AUTH_MODE: 'local', MAIL_TRANSPORT: 'test-failing', PORT: String(PORT), CRON_SECRET: 'e2e-secret', SITE_URL: BASE };
+const env = { ...process.env, DATABASE_URL: DB, AUTH_MODE: 'local', MAIL_TRANSPORT: 'test-failing', PORT: String(PORT), CRON_SECRET: 'e2e-secret', SITE_URL: BASE, PUBLIC_DATA_TTL: '1' };
 await new Promise((res, rej) => { const s = spawn('node', ['scripts/seed.mjs', 'owner@example.test', 'owner-password-1'], { env, stdio: 'inherit' }); s.on('exit', (c) => (c ? rej(new Error('seed')) : res())); });
 const pkg = (await db.query(`insert into app.packages (name,duration_minutes,price_pence,published) values ('E2E test package',180,null,true) returning id`)).rows[0].id;
 const server = spawn('npx', ['next', 'start', '-p', String(PORT)], { env, stdio: 'ignore' });
 for (let i = 0; i < 40; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
+// public data is cached on disk between runs; let it expire so this run's package is picked up
+await new Promise((r) => setTimeout(r, 1500)); await fetch(BASE).catch(() => {}); await new Promise((r) => setTimeout(r, 1500));
 
 const results = []; const ok = (name) => { results.push(name); console.log('✓', name); };
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
@@ -73,7 +75,7 @@ try {
   await own.p.goto(`${BASE}/admin/bookings/new`); await own.p.waitForLoadState('networkidle');
   await own.p.fill('#name', 'Second Cust'); await own.p.fill('#phone', '07999 999999'); await own.p.fill('#email', 's@example.test'); await own.p.click('button:has-text("Next")');
   await own.p.fill('#wp-date', '2027-06-12'); await own.p.click('.wp-chips button:has-text("4:00pm")'); await own.p.click('.wp-chips button:has-text("4 hours")'); await own.p.click('button:has-text("Next")');
-  await own.p.fill('#venue_name', 'Other Hall'); await own.p.click('button:has-text("Next")'); await own.p.click('button:has-text("Next")'); await own.p.waitForTimeout(500); assert.ok(await own.p.locator(".bw-sum").isVisible()); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
+  await own.p.fill('#venue_name', 'Other Hall'); await own.p.click('button:has-text("Next")'); await own.p.click('button:has-text("Next")'); await own.p.locator(".bw-sum").waitFor({ state: "visible", timeout: 15000 }); await own.p.check('input[value=confirmed]'); await own.p.click('button:has-text("Create booking")');
   await own.p.waitForSelector('text=already reserved'); ok('conflicting booking refused with a clear message'); 
   await own.p.screenshot({ path: `${SHOTS}/e2e-admin-conflict-1440.png`, fullPage: true });
 

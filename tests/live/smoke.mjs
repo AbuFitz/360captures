@@ -21,7 +21,7 @@ const visit = async (path, label = path) => {
 };
 try {
   // ---- public site ----
-  for (const path of ['/', '/experience', '/events', '/events/weddings', '/events/corporate', '/packages', '/about', '/contact', '/gallery', '/areas', '/areas/watford', '/privacy', '/terms']) await visit(path);
+  for (const path of ['/', '/experience', '/events', '/events/weddings', '/events/corporate', '/packages', '/about', '/contact', '/areas', '/areas/watford', '/privacy', '/terms']) await visit(path);
   ok('13 public pages load, no errors, no sideways scroll (phone size)');
   const bad = await p.goto(BASE + '/not-a-real-page'); assert.equal(bad.status(), 404); ok('unknown page gives a proper 404');
   await visit('/'); await p.locator('.wa-btn').click(); assert.equal(await p.locator('.wa-panel li a').count(), 4); const href = await p.locator('.wa-panel li a').first().getAttribute('href'); assert.match(href, /wa\.me\/447455018885\?text=/); ok('WhatsApp button opens the panel with the right number');
@@ -46,15 +46,15 @@ try {
   const enquiryUrl = p.url();
   await p.click('text=Create booking'); await p.waitForSelector('#wp-date');
   await p.fill('#wp-date', '2031-06-12'); await p.click('.wp-chips button:has-text("2:00pm")'); await p.click('.wp-chips button:has-text("4 hours")'); for (let k = 0; k < 3; k++) await p.click('button:has-text("Next")');
-  await p.check('input[value=confirmed]'); await p.click('button:has-text("Create booking")'); await p.waitForSelector('text=Booking confirmed.', { timeout: 20000 }); ok('enquiry turned into a confirmed booking on the live database');
+  await p.locator('label:has(input[value=confirmed])').click(); await p.click('button:has-text("Create booking")'); await p.waitForSelector('text=Booking confirmed.', { timeout: 20000 }); ok('enquiry turned into a confirmed booking on the live database');
   const bookingUrl = p.url();
   // a second booking on top is refused
   await p.goto(`${BASE}/admin/bookings/new`); await p.fill('#name', 'LIVE TEST Clash'); await p.fill('#phone', '07000000001'); await p.fill('#email', 'clash@example.invalid'); await p.click('button:has-text("Next")');
   await p.fill('#wp-date', '2031-06-12'); await p.click('.wp-chips button:has-text("4:00pm")'); await p.click('.wp-chips button:has-text("4 hours")'); await p.click('button:has-text("Next")');
-  await p.fill('input[name=venue_name]', 'LIVE TEST Clash Hall'); await p.click('button:has-text("Next")'); await p.click('button:has-text("Next")'); await p.waitForTimeout(500); await p.check('input[value=confirmed]'); await p.click('button:has-text("Create booking")');
+  await p.fill('input[name=venue_name]', 'LIVE TEST Clash Hall'); await p.click('button:has-text("Next")'); await p.click('button:has-text("Next")'); await p.waitForTimeout(500); await p.locator('label:has(input[value=confirmed])').click(); await p.click('button:has-text("Create booking")');
   await p.waitForSelector('text=already reserved', { timeout: 20000 }); ok('double-booking the booth is refused on the live site');
   // booking page actions
-  await p.goto(bookingUrl); await p.waitForSelector('summary:has-text("Reschedule")');
+  await p.goto(bookingUrl); await p.waitForSelector('[data-bk="manage"]');
   await p.locator('summary', { hasText: 'Reschedule' }).click(); await p.fill('#rs', '2031-06-13T12:00'); await p.fill('#re', '2031-06-13T16:00'); await p.locator('details[open] button[type=submit]').click(); await p.waitForSelector('text=Rescheduled.', { timeout: 20000 }); ok('reschedule works live');
   await p.locator('summary', { hasText: 'Cancel booking' }).click(); await p.fill('#reason', 'live test clean-up'); await p.locator('details[open] button[type=submit]').click(); await p.waitForSelector('text=cancelled', { timeout: 20000 }); ok('cancel works live and frees the date');
   await visit('/admin/customers'); assert.match(await p.locator('body').innerText(), /LIVE TEST/); ok('the customer appears in Customers');

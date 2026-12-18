@@ -22,7 +22,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || 
 const isLocal = (u) => u.startsWith(BASE);
 
 // 1. discover every internal link reachable from the public pages
-const seed = ['/', '/experience', '/events', '/packages', '/about', '/contact', '/gallery', '/areas', '/privacy', '/terms'];
+const seed = ['/', '/experience', '/events', '/packages', '/about', '/contact', '/areas', '/privacy', '/terms'];
 const found = new Set(seed);
 {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();

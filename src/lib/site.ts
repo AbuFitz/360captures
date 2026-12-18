@@ -17,7 +17,5 @@ export const SITE = {
   nav: [
     { href: '/experience', label: 'Experience' }, { href: '/events', label: 'Events' }, { href: '/packages', label: 'Packages' }, { href: '/about', label: 'About' }, { href: '/contact', label: 'Contact' },
   ],
-  footerNav: [
-    { href: '/gallery', label: 'Gallery' },
-  ],
+  footerNav: [] as { href: string; label: string }[],
 };
