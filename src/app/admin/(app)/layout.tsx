@@ -15,8 +15,9 @@ export const metadata = { title: { default: 'Management', template: '%s · Manag
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const m = await requireManager();
-  const [{ n }] = await query<{ n: number }>(`select count(*)::int n from app.enquiries where status='new'`);
-  const mine = (await photoIds()).has(m.id);
+  // two independent lookups: run them side by side so the page waits for one round trip, not two
+  const [[{ n }], photos] = await Promise.all([query<{ n: number }>(`select count(*)::int n from app.enquiries where status='new'`), photoIds()]);
+  const mine = photos.has(m.id);
   const out = <form action={logout}><button type="submit" className="pt-out"><LogOut size={17} aria-hidden="true" />Sign out</button></form>;
   return (
     <div className="pt"><div className="pt-shell">
@@ -28,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/team" className="me" aria-label="Your profile and photo"><Avatar id={m.id} name={m.display_name} has={mine} size={40} /><div><b>{m.display_name}</b><i>{m.role === 'owner' ? 'Owner' : 'Manager'}</i></div></Link>
           <div className="pt-side-out">{out}</div>
         </div>
-        <PoweredBy light />
+        <PoweredBy light dark />
       </aside>
       <div className="pt-stage">
         <header className="pt-bar"><Link href="/admin" className="pt-brand" aria-label="Management home"><PortalLogo height={52} /></Link><Link href="/admin/team" className="pt-bar-user" aria-label="Your profile and photo"><span>{m.display_name}</span><Avatar id={m.id} name={m.display_name} has={mine} size={32} /></Link></header>

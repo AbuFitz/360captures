@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { pool, query, type Role } from './db';
@@ -38,12 +39,13 @@ async function startSession(userId: string) {
   await setCookie(token);
 }
 
-export async function getSession(): Promise<Session | null> {
+/** Memoised per request: the layout and the page both ask, and each lookup is a network round trip to the database. */
+export const getSession = cache(async function getSession(): Promise<Session | null> {
   const t = (await cookies()).get(COOKIE)?.value;
   if (!t) return null;
   const r = await query(`select s.user_id, c.email from app.sessions s join app.credentials c on c.user_id = s.user_id where s.token_hash = $1 and s.expires_at > now()`, [sha256(t)]);
   return r[0] ? { userId: r[0].user_id, email: r[0].email } : null;
-}
+});
 
 /** True when too many recent failures for this email or address. Also prunes old rows. */
 export async function isThrottled(email: string, ip: string): Promise<boolean> {
@@ -112,13 +114,13 @@ export async function signOut() {
 }
 
 /** Active membership is read from the database on EVERY call. */
-export async function getMember(): Promise<Member | null> {
+export const getMember = cache(async function getMember(): Promise<Member | null> {
   const s = await getSession();
   if (!s) return null;
   const r = await query<Member>(
     `select id, display_name, role, viewer_scope, email from app.staff_members where user_id = $1 and active and revoked_at is null`, [s.userId]);
   return r[0] ?? null;
-}
+});
 
 export async function requireMember(roles: Role[], opts: { login?: string } = {}): Promise<Member & { userId: string }> {
   const s = await getSession();

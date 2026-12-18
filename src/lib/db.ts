@@ -60,8 +60,9 @@ export function toAppError(e: unknown): AppError | unknown {
 export async function asMember<T>(userId: string, roles: Role[], fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
   const c = await pool.connect();
   try {
-    await c.query('begin');
-    await c.query('select app.require_role($1, $2)', [userId, roles]);
+    // One round trip instead of two. userId comes from our own session table and roles from code; both are checked before being inlined.
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || roles.some((r) => !/^[a-z_]+$/.test(r))) throw new AppError('forbidden');
+    await c.query(`begin; select app.require_role('${userId}'::uuid, array[${roles.map((r) => `'${r}'`).join(',')}]::text[])`);
     const out = await fn(c);
     await c.query('commit');
     return out;

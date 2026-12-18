@@ -8,6 +8,7 @@ export function PortalMark() {
 export function PortalLogo({ height }: { height: number }) {
   return <Image src="/media/logo.webp" alt="360 Captures &amp; Events" width={1176} height={873} priority style={{ height, width: 'auto' }} />;
 }
-export function PoweredBy({ light = false }: { light?: boolean }) {
-  return <div className={light ? 'poweredby light' : 'poweredby'}><span>Portal by</span><Image src="/brand/onesimplesite.svg" alt="OneSimpleSite" width={96} height={20} style={{ height: 14, width: 'auto' }} /></div>;
+/** `dark` = use the white + light-green wordmark for dark backgrounds (welcome page, sidebar). */
+export function PoweredBy({ light = false, dark = false }: { light?: boolean; dark?: boolean }) {
+  return <div className={`poweredby${light ? ' light' : ''}${dark ? ' dk' : ''}`}><span>Portal by</span><Image src={dark ? '/brand/onesimplesite-dark.svg' : '/brand/onesimplesite.svg'} alt="OneSimpleSite" width={96} height={20} style={{ height: 14, width: 'auto' }} /></div>;
 }

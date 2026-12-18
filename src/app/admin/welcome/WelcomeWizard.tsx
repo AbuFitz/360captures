@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Clock, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
 import { HoursEditor } from '@/components/admin/HoursEditor';
 import type { DayHours } from '@/lib/hours';
 
@@ -17,7 +17,6 @@ export function WelcomeWizard({ action, name, hours }: Props) {
         <ol className="bw-bar" aria-label="Progress">{STEPS.map((t, n) => <li key={t} className={n < i ? 'done' : n === i ? 'on' : ''} aria-current={n === i ? 'step' : undefined}><span>{t}</span></li>)}</ol></div>
 
       <section hidden={i !== 0} className="wz">
-        <span className="wz-ic"><Sparkles size={22} aria-hidden="true" /></span>
         <h1>Welcome, {name.split(' ')[0]}</h1>
         <p className="lead">One quick thing before you start, so the booking calendar matches how you actually work.</p>
         <ul className="wz-list"><li><Clock size={18} aria-hidden="true" /><div><b>Your opening hours</b><span>Which days you take bookings and between what times. It takes about a minute, and you can change it any time in Settings.</span></div></li></ul>

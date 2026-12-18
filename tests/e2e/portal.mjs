@@ -11,7 +11,7 @@ const DB = 'postgres://postgres@localhost:54329/captures_e2e_portal', PORT = 361
 const CODE = 'e2e-setup-code-0123456789';
 await resetDatabase(DB);
 const db = new pg.Client({ connectionString: DB }); await db.connect();
-const env = { ...process.env, DATABASE_URL: DB, MAIL_TRANSPORT: 'test-failing', PORT: String(PORT), SITE_URL: BASE, SETUP_CODE: CODE };
+const env = { ...process.env, DATABASE_URL: DB, MAIL_TRANSPORT: 'test-failing', PORT: String(PORT), SITE_URL: BASE, SETUP_CODE: CODE, PUBLIC_DATA_TTL: '1' };
 const server = spawn('node', ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)], { env, stdio: 'ignore' });
 for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
 const scrypt = (pw) => { const salt = crypto.randomBytes(16); return `scrypt$${salt.toString('hex')}$${crypto.scryptSync(pw, salt, 64).toString('hex')}`; };
@@ -116,6 +116,8 @@ try {
   assert.ok(await mg.p.locator('#h4-plain').isDisabled()); ok('price fields are read-only for managers');
   const hist = await own.p.goto(`${BASE}/admin/pricing`).then(() => own.p.locator('.hist').innerText()); assert.match(hist, /changed the 4-hour price/); ok('price changes are listed with who made them');
   for (const h of [4, 8, 6]) { await db.query('delete from app.hire_options where hours=$1', [h]); }
+  // the site caches prices briefly (stale-while-revalidate), so a direct database edit shows on the request after the 1 s test window
+  await new Promise((r) => setTimeout(r, 1300)); await pub.p.goto(`${BASE}/packages`); await new Promise((r) => setTimeout(r, 1000));
   await pub.p.goto(`${BASE}/packages`); assert.match(await pub.p.locator('.hires').innerText(), /Get a quote/); ok('with no prices published the site asks for an enquiry instead of showing numbers');
   await db.query(`insert into app.hire_options (hours, plain_pence, led_pence, sort_order) values (4,40000,60000,1),(6,55000,75000,2)`);
 

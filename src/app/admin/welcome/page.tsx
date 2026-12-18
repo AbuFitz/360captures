@@ -16,7 +16,7 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
       <div className="welcome-logo"><PortalLogo height={64} /></div>
       <Flash error={sp.error} />
       <WelcomeWizard action={completeSetup} name={m.display_name} hours={d.hours} />
-      <PoweredBy />
+      <PoweredBy dark />
     </div></div>
   );
 }

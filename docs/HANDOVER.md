@@ -32,6 +32,12 @@ Do these in order. Tick each one.
 - [ ] In Resend, the sending domain `360captures-events.co.uk` shows **Verified** (SPF and DKIM). Until it does, emails will fail and be retried.
 - [ ] Redeploy after changing variables.
 
+**2b. Speed (do this, it is the biggest single win)**
+- [ ] In Supabase → Project Settings → Database, note the project **region** (for example "West EU (London)").
+- [ ] In Vercel → Project → Settings → Functions → **Function Region**, pick the nearest matching region (London = `lhr1`). If the website and portal run in a different continent from the database, every page waits on many slow round trips.
+- [ ] Use the Supabase **pooler** connection string (host contains `pooler.supabase.com`, port 6543 or 5432 "session") for `DATABASE_URL`, not the direct `db.<ref>.supabase.co` one. It is far friendlier to serverless functions.
+- [ ] Redeploy, then click through the portal on your phone. It should feel instant.
+
 **3. Check the content is true** (all editable by the owner afterwards)
 - [ ] Portal → **Pricing**: hire lengths and prices are the real ones.
 - [ ] Portal → **Settings**: opening hours, notification addresses, setup/pack-down/travel times.

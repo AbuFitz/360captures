@@ -3,7 +3,7 @@ import { after } from 'next/server';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type pg from 'pg';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { bypassSignIn } from '@/lib/test-bypass';
 import { beginSession, clientIp, consumePasswordLink, createCredential, credentialByEmail, getSession, isThrottled, passwordProblem, requireManager, requireMember, requireOwner, signIn, signOut, type Member } from '@/lib/auth';
 import { AppError, asMember, asStaffRole, pool, toAppError, type Role } from '@/lib/db';
@@ -224,7 +224,7 @@ export async function saveHireOption(f: FormData) {
     if (plain == null || !Number.isFinite(plain) || plain < 0) throw new AppError('invalid:price');
     if (led != null && (!Number.isFinite(led) || led < 0)) throw new AppError('invalid:price');
     await run(m, ['owner'], (c) => c.query(`select app.save_hire_option($1,$2,$3,$4,$5,$6)`, [m.userId, hours, plain, led, f.get('published') === 'on', n(f, 'sort') ?? hours]));
-    revalidatePath('/', 'layout');
+    revalidatePath('/', 'layout'); updateTag('site-data');
     return `Saved the ${hours}-hour price. The website updates within a minute.`;
   });
 }
@@ -232,7 +232,7 @@ export async function deleteHireOption(f: FormData) {
   const m = await requireOwner();
   await go('/admin/pricing', async () => {
     await run(m, ['owner'], (c) => c.query(`select app.delete_hire_option($1,$2)`, [m.userId, n(f, 'hours')]));
-    revalidatePath('/', 'layout');
+    revalidatePath('/', 'layout'); updateTag('site-data');
     return 'Price removed from the website.';
   });
 }
