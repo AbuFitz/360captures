@@ -868,3 +868,34 @@ html:has(.pt), .pt, .pt * { color-scheme: light; }
 .pt .kvl li > a, .pt .kvl li > b { overflow-wrap: anywhere; min-width: 0; }
 .pt .qa { flex-wrap: wrap; }
 .pt .notice .tlink { border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; color: inherit; }
+
+/* Booking page: action card + layout (desktop two columns, mobile one column with actions near the top) */
+.pt .stack { align-content: start; }
+.bk-manage { display: grid; gap: 4px; }
+.bk-manage > form .btn { width: 100%; justify-content: center; min-height: 46px; }
+.bk-manage details.fold { border-top: 1px solid #eceef2; margin-top: 10px; padding-top: 2px; }
+.bk-manage details.fold:first-of-type { margin-top: 14px; }
+.bk-manage details.fold > summary h2 { font-size: 1rem; }
+.bk-manage details.fold-danger > summary h2 { color: #8f2a0f; }
+.bk-manage details.fold-danger > summary::after { border-color: #8f2a0f; }
+.bk-manage .form { gap: 10px; }
+.bk-manage details.fold .btn { min-height: 44px; }
+.pt .addr + .tlink { display: table; margin-top: 8px; }
+@media (min-width: 1000px) { .bk-side { position: sticky; top: 16px; align-self: start; } }
+@media (max-width: 999px) {
+  .bk-grid { display: flex; flex-direction: column; gap: 14px; }
+  .bk-grid > .stack { display: contents; }
+  [data-bk="customer"] { order: 1; } [data-bk="event"] { order: 2; } [data-bk="manage"] { order: 3; } [data-bk="venue"] { order: 4; }
+  [data-bk="edit"] { order: 5; } [data-bk="crew"] { order: 6; } [data-bk="checklist"] { order: 7; } [data-bk="notes"] { order: 8; } [data-bk="history"] { order: 9; }
+}
+
+.pt .who-links { display: grid; gap: 0; margin-top: 4px; justify-items: start; }
+.pt .who-links a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+@media (max-width: 699px) {
+  .pt .assign-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pt .assign-row .field:first-of-type { grid-column: 1 / -1; width: auto !important; min-width: 0 !important; }
+  .pt .assign-row .field { width: auto !important; min-width: 0 !important; }
+  .pt .assign-row .btn { align-self: end; justify-content: center; min-height: 46px; }
+}
+/* tablets and touch laptops (700px+): keep every button at least 44px tall; phones already use 46-48px */
+@media (min-width: 700px) and (pointer: coarse), (min-width: 700px) and (max-width: 899px) { .pt .btn, .pt button.btn { min-height: 44px; } }
