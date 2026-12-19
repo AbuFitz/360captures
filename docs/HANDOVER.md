@@ -34,7 +34,7 @@ Do these in order. Tick each one.
 
 **2b. Speed (do this, it is the biggest single win)**
 - [ ] In Supabase → Project Settings → Database, note the project **region** (for example "West EU (London)").
-- [ ] In Vercel → Project → Settings → Functions → **Function Region**, pick the nearest matching region (London = `lhr1`). If the website and portal run in a different continent from the database, every page waits on many slow round trips.
+- [ ] Function region: this project's Supabase database is in `eu-west-1` (Ireland), so Vercel functions must run in Dublin (`dub1`). It is set in `vercel.json` (`"regions": ["dub1"]`), so it follows the code to a new Vercel account. If the database is ever moved, change both. A website and database on different continents make every page wait on many slow round trips.
 - [ ] Use the Supabase **pooler** connection string (host contains `pooler.supabase.com`, port 6543 or 5432 "session") for `DATABASE_URL`, not the direct `db.<ref>.supabase.co` one. It is far friendlier to serverless functions.
 - [ ] Redeploy, then click through the portal on your phone. It should feel instant.
 
