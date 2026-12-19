@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireManager } from '@/lib/auth';
 import { asMember } from '@/lib/db';
 import { getBooking } from '@/lib/queries';
-import { duration, fDate, fDateTime, gbp, utcToLocalInput, venueLine, venueParts, mapsUrl } from '@/lib/format';
+import { duration, fDate, fDateTime, gbp, utcToLocalInput, venueLine, venueParts, mapsUrl, calendarLinks } from '@/lib/format';
 import { CalendarDays, Clock, Lock, MapPin, Package, PartyPopper, PoundSterling, Truck, Users } from 'lucide-react';
 import { actionLabel, BK_STATUS, Fact, Facts, Flash, Pill, evType } from '@/components/admin/bits';
 import { addNote, addTask, assignStaff, bookingAction, unassignStaff } from '../../../actions';
@@ -26,7 +26,12 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
         <a className="btn btn-ghost" href={`tel:${String(b.phone).replace(/\s/g, '')}`}>Call</a>
         <a className="btn btn-ghost" href={`mailto:${b.email}`}>Email</a>
         {venueLine(b) && <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={mapsUrl(b)}>Directions</a>}
-        <a className="btn btn-ghost" href={`/admin/bookings/${b.id}/ics`}>Add to calendar</a>
+        <details className="cal-menu"><summary className="btn btn-ghost">Add to calendar</summary>
+          <div className="cal-list">{(() => { const l = calendarLinks(b); return <>
+            <a href={l.google} target="_blank" rel="noopener noreferrer">Google Calendar</a>
+            <a href={l.outlook} target="_blank" rel="noopener noreferrer">Outlook.com</a>
+            <a href={l.microsoft365} target="_blank" rel="noopener noreferrer">Microsoft 365</a>
+            <a href={`/admin/bookings/${b.id}/ics`}>Apple or other (.ics)</a></>; })()}</div></details>
       </nav>
       {b.status === 'tentative' && <div className="notice warn flash"><strong>On hold, not confirmed yet.</strong> The booth is held until {fDateTime(b.hold_expires_at)}; after that the slot is released automatically.</div>}
       <div className="pt-grid g2 bk-grid">

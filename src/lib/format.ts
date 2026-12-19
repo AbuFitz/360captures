@@ -34,3 +34,16 @@ export const venueParts = (v: Venue) => [v.venue_name, v.venue_address, v.venue_
 export const venueLine = (v: Venue) => venueParts(v).join(', ');
 /** Directions link built from the whole address, not just the postcode. */
 export const mapsUrl = (v: Venue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueLine(v))}`;
+
+/** "Add to calendar" links that need no API or login: each opens the calendar's own add-event page, pre-filled. The .ics link covers Apple and anything else. */
+export function calendarLinks(b: { public_ref: string; start_at: Date | string; end_at: Date | string; venue_name?: string | null; venue_address?: string | null; venue_town?: string | null; venue_postcode?: string | null }) {
+  const start = new Date(b.start_at), end = new Date(b.end_at);
+  const title = `360 booth: ${b.public_ref}`, where = venueLine(b as never) || '';
+  const g = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
+  return {
+    google: `https://calendar.google.com/calendar/render?${q({ action: 'TEMPLATE', text: title, dates: `${g(start)}/${g(end)}`, location: where })}`,
+    outlook: `https://outlook.live.com/calendar/0/deeplink/compose?${q({ path: '/calendar/action/compose', rru: 'addevent', subject: title, startdt: start.toISOString(), enddt: end.toISOString(), location: where })}`,
+    microsoft365: `https://outlook.office.com/calendar/0/deeplink/compose?${q({ path: '/calendar/action/compose', rru: 'addevent', subject: title, startdt: start.toISOString(), enddt: end.toISOString(), location: where })}`,
+  };
+}

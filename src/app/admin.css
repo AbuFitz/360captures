@@ -909,3 +909,9 @@ html:has(.pt), .pt, .pt * { color-scheme: light; }
 .pt .welcome-card .bw-nav { align-items: center; }
 .pt .welcome-card .bw-nav .btn { flex: 0 0 auto; height: 48px; min-height: 48px; padding: 0 22px; }
 @media (max-width: 899px) { .pt .welcome-card .bw-nav .btn-primary { flex: 1 1 auto; } }
+/* Add to calendar menu (plain links, no API) */
+.pt .cal-menu { position: relative; }
+.pt .cal-menu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; width: 100%; } .pt .cal-menu summary::-webkit-details-marker { display: none; }
+.pt .cal-list { position: absolute; z-index: 30; right: 0; top: calc(100% + 6px); min-width: 220px; background: #fff; border: 1px solid #dfe3ea; border-radius: 14px; box-shadow: 0 12px 32px rgba(10,20,15,.16); padding: 6px; display: grid; }
+.pt .cal-list a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #0e1311; text-decoration: none; font-weight: 600; } .pt .cal-list a:hover { background: #eef6f2; }
+@media (max-width: 719px) { .pt .qa .cal-menu:nth-child(odd) .cal-list { left: 0; right: auto; } .pt .qa .cal-menu .cal-list { min-width: 200px; } }

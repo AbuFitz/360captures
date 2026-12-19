@@ -11,10 +11,9 @@ export const metadata = { title: 'Settings' };
 export default async function Settings({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams; const m = await requireManager(); const isOwner = m.role === 'owner';
   const d = await asMember(m.userId, ['owner', 'manager'], settingsData); const s = d.settings; const t = getTransport();
-  const google = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET), ms = !!(process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET);
   return (<>
     <div className="pt-head"><h1>Settings</h1></div><Flash ok={sp.ok} error={sp.error} />
-    <div className="pt-grid g2">
+    <div className="pt-grid">
       <div className="stack">
         <section className="pt-card" id="hours"><h2 style={{ marginBottom: 4 }}>Opening hours</h2>
           <p className="muted small" style={{ marginBottom: 12 }}>The days and times you take bookings. The booking form uses these to suggest start times.{!s.hours_confirmed && ' These are placeholders until you save them.'}</p>
@@ -37,13 +36,6 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <p className="small">Email sending: <strong>{t.configured ? t.name : 'Not set up'}</strong>. {t.configured ? '' : 'Email is not connected yet, so nothing has been sent to customers or crew. Messages wait here until sending is set up.'}</p>
           <form action={runOutbox} style={{ margin: '10px 0' }}><button className="btn btn-ghost btn-sm" type="submit">Try sending now</button></form>
           {d.outbox.length === 0 ? <div className="empty">Nothing waiting.</div> : <div className="tbl-wrap"><table className="tbl"><thead><tr><th>What</th><th>To</th><th>Status</th><th>Attempts</th><th>Created</th></tr></thead><tbody>{d.outbox.map((o: any) => <tr key={o.id}><td>{o.kind.replaceAll('_', ' ')}</td><td>{o.recipient}</td><td><span className={`pill ${o.state === 'sent' ? 'ok' : o.state === 'pending' ? 'warn' : 'bad'}`}>{{ sent: 'Sent', pending: 'Waiting', failed: 'Failed' }[o.state as string] ?? o.state}</span>{o.last_error && <div className="muted small">{o.last_error}</div>}</td><td>{o.attempts}</td><td>{fDateTime(o.created_at)}</td></tr>)}</tbody></table></div>}</section>
-      </div>
-      <div className="stack">
-        <section className="pt-card"><h2 style={{ marginBottom: 8 }}>Google and Outlook calendars</h2>
-          <p className="muted small" style={{ marginBottom: 10 }}>Calendar links for your crew are in Team. Connecting Google or Outlook is not set up yet, and nothing syncs until it is.</p>
-          {[['Google Calendar', google], ['Microsoft Outlook / 365', ms]].map(([name, ok]) => (
-            <div key={String(name)} style={{ padding: '10px 0', borderTop: '1px solid #eceef2' }}><div className="row" style={{ justifyContent: 'space-between' }}><strong>{String(name)}</strong><span className={`pill ${ok ? 'warn' : 'off'}`}>{ok ? 'Keys added, not connected' : 'Not set up'}</span></div><p className="muted small">{ok ? 'No account is connected yet.' : 'Needs setting up with the owner’s Google or Microsoft account. Nothing syncs until then.'}</p></div>))}
-        </section>
       </div>
     </div>
   </>);
